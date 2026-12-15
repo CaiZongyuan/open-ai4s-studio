@@ -52,4 +52,11 @@ export const examples = {
   'delivery.acknowledge': { ...scope, deliveryId: 'delivery' },
   'delivery.cancel': { ...scope, deliveryId: 'delivery' },
   'comment.reply': { ...scope, deliveryId: 'delivery', message: 'Reviewed.' },
+  'draft.create': { ...scope, deliveryId: 'delivery', change: {
+    action: 'create', kind: 'annotation', name: 'Note', label: 'A', text: 'Proposed',
+  } },
+  'draft.apply': { ...scope, draftId: 'draft', expectedRevision: 1, change: {
+    action: 'update', kind: 'scene', target: first, display: { color: 'blue' },
+  } },
+  'draft.submit': { ...scope, draftId: 'draft', expectedRevision: 2, digest: 'a'.repeat(64) },
 };
