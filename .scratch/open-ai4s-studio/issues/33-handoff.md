@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** handoff
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed e78777e2a86efeb39845f04336d7236947de78b0 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review b071e0e3da1b1e4064ff78828fc0bb291858bfb2 Authenticated Claude CLI read-only handoff after web close. Retain rejected and failed attempts.
