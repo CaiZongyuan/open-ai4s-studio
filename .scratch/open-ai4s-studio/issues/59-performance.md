@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** performance
 
@@ -45,3 +45,5 @@
 ## Comments
 
 2026-12-15 PM claimed a0958150f4ec2da0eb754574c29df00668f2eaeb Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 29ba52b1c856e0d7c23a0ef40b2992a4b14fb4d7 Review preregistered raw timing and resource samples against 840ab63.
