@@ -48,4 +48,8 @@ export const examples = {
   'comment.create': { ...scope, target: ref, anchor, message: 'Review the selected site.' },
   'comment.send': { ...scope, commentId: 'comment', intent: 'ask', targetHostId: 'host', targetSessionId: 'session' },
   'comment.list': { ...scope, commentId: 'comment' },
+  'delivery.get': { ...scope, deliveryId: 'delivery' },
+  'delivery.acknowledge': { ...scope, deliveryId: 'delivery' },
+  'delivery.cancel': { ...scope, deliveryId: 'delivery' },
+  'comment.reply': { ...scope, deliveryId: 'delivery', message: 'Reviewed.' },
 };

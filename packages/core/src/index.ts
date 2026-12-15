@@ -5,8 +5,8 @@ import { openStore } from './store.js';
 import { createRegistry } from './registry.js';
 import type { OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity } from './access.js';
-export type { CurrentIdentity, Identity } from './access.js';
 export type { ViewerGrant } from './viewer.js';
+export type { CurrentIdentity, DeliveryAdapter, Identity } from './access.js';
 
 export async function createCore({ workspace, currentIdentity }: {
   workspace: string;
@@ -52,7 +52,17 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    deliveries: {
+      connect: storage.deliveries.connect,
+      get: (input: OperationInput<'delivery.get'>) => operations.call('delivery.get', input),
+      cancel: (input: OperationInput<'delivery.cancel'>, options: { idempotencyKey: string }) =>
+        operations.call('delivery.cancel', input, options),
+      acknowledge: (input: OperationInput<'delivery.acknowledge'>, options: { idempotencyKey: string }) =>
+        operations.call('delivery.acknowledge', input, options),
+    },
     comments: {
+      reply: (input: OperationInput<'comment.reply'>, options: { idempotencyKey: string }) =>
+        operations.call('comment.reply', input, options),
       create: (input: OperationInput<'comment.create'>, options: { idempotencyKey: string }): OperationOutput<'comment.create'> =>
         operations.call('comment.create', input, options),
       send: (input: OperationInput<'comment.send'>, options: { idempotencyKey: string }): OperationOutput<'comment.send'> =>

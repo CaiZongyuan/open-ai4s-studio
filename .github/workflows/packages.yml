@@ -21,4 +21,5 @@ jobs:
       - run: pnpm --filter @open-ai4s/cli test
       - run: node --test packages/core/test/observation.mjs
       - run: node --test packages/core/test/comments.mjs
+      - run: node --test packages/core/test/delivery.mjs
       - run: node --test packages/identity/test/identity.mjs packages/core/test/store.mjs packages/core/test/library.mjs packages/core/test/registry.mjs packages/core/test/ingest.mjs packages/core/test/selection.mjs packages/core/test/measurement.mjs packages/core/test/jobs.mjs packages/core/test/annotation.mjs packages/core/test/history.mjs
