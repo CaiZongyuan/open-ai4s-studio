@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** baseline
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/01-baseline in .worktrees/01-baseline. Evidence M0/01/ under the external evidence root.
+
+2026-12-15 PM in-review 4b62bee2e47ac3a4268fb694d6ae3dd902090296 PM replay of node docs/research/rehearsal.mjs. Missing participant path per #1.
