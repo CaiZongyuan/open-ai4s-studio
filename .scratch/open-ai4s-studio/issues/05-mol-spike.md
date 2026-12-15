@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** mol-spike
 
-**Integrated commit:** -
+**Integrated commit:** ed436f4c04019fb024eec4b77a9838ba00f16e2f
 
 **阶段** M0 · MOL-01 · US-05  
 **验收依据** 计划 v0.5 §6、§13.1、§14.1–14.2，Spec D03、D06 · T2、T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 从网页选择生成语义对象集合，再用该集合回显。
-- [ ] 重载及视图切换后两向集合与 04 一致，记录序列能力与销毁行为。
-- [ ] 复制体、无法表示对象、卸载后的迟到事件要能区分。
-- [ ] 出现身份分歧回报 04，并标记受影响能力未通过。
-- [ ] 最小网页和独立对照同时保留，重载前后核对语义目标及清理结果。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
+- [x] 从网页选择生成语义对象集合，再用该集合回显。
+- [x] 重载及视图切换后两向集合与 04 一致，记录序列能力与销毁行为。
+- [x] 复制体、无法表示对象、卸载后的迟到事件要能区分。
+- [x] 出现身份分歧回报 04，并标记受影响能力未通过。
+- [x] 最小网页和独立对照同时保留，重载前后核对语义目标及清理结果。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 705abd3edcbafa11f03eea649371342e9fe22424 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 7e3e7ea531dd792811ae39493e4376ef397ec9ef Two assembly operators, six browser clicks, late event review.
+
+2026-12-15 PM integrated 7e3e7ea531dd792811ae39493e4376ef397ec9ef Reviewer baseline. CI 49562375832. PM regenerated combined lock and replayed full build and six clicks at ed436f4, including remount, stale event and disposal. See apps/mol-spike/README.md.
