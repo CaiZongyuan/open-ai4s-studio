@@ -10,6 +10,7 @@ import { hydrate, anchorFor, pickOf } from './structure';
 import { Tree, Inspector, Tracks } from './panels';
 import { HistoryPanel } from './history';
 import { Comparison } from './comparison';
+import { notify } from './frame';
 import './studio.css';
 
 function App() {
@@ -28,7 +29,7 @@ function App() {
     try {
       const info = await request(retry ? '/reconnect' : '/session');
       setSession(info);
-      const preferred = localStorage.getItem('project');
+      const preferred = info.embedded ? info.projects[0].projectId : localStorage.getItem('project');
       setProject(info.projects.find(item => item.projectId === preferred) ?? info.projects[0]);
       setOffline(false);
       setError('');
@@ -49,7 +50,7 @@ function App() {
     const response = await fetch('/1HHO.cif');
     await load(new File([await response.blob()], '1HHO.cif'));
   }
-  const imports = session && !session.readOnly && <>
+  const imports = session && !session.embedded && !session.readOnly && <>
     <Button disabled={busy} onClick={() => file.current.click()}><Upload/>导入</Button>
     <input ref={file} hidden id="file" type="file" accept=".cif,.mmcif,.pdb" onChange={event => {
       const fileData = event.target.files[0];
@@ -62,7 +63,7 @@ function App() {
       localStorage.setItem('project', event.target.value); location.reload();
     }}>{session.projects.map(item => <option key={item.projectId} value={item.projectId}>{item.name}</option>)}</select></label>}</>;
   const empty = <div className="empty"><Box size={36}/><h1>{offline ? '服务离线' : session ? '项目中还没有结构' : '正在连接 Core…'}</h1>
-    {session && !session.readOnly && <Button className="primary" disabled={busy} onClick={sample}>载入 1HHO 示例</Button>}
+    {session && !session.embedded && !session.readOnly && <Button className="primary" disabled={busy} onClick={sample}>载入 1HHO 示例</Button>}
     {session?.readOnly && <p>当前项目为只读</p>}</div>;
   return <>
     {error && <div className="notice" role="alert">{error}
@@ -102,12 +103,19 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
   const loadId = useRef(0);
   const pickId = useRef(0);
   const delivered = useRef();
+  const announced = useRef(false);
+  useEffect(() => {
+    if (!session.embedded || !ready || !model || announced.current) return;
+    announced.current = true;
+    notify('ready', { structure: refOf(model.structure), scene: scene && refOf(scene) });
+  }, [ready, model, scene, session]);
   useEffect(() => {
     const event = selection?.event;
-    if (!event || event.projectId !== projectId || delivered.current === event.eventId) return;
+    if (!ready || !event || event.projectId !== projectId || delivered.current === event.eventId) return;
     delivered.current = event.eventId;
     window.dispatchEvent(new CustomEvent('studio-selection', { detail: structuredClone(event) }));
-  }, [selection, projectId]);
+    notify('selection.changed', { ...event, anchor: selection.anchor });
+  }, [selection, projectId, ready]);
   const trigger = useRef();
   const project = input => ({ ...input, projectId });
   const refresh = async () => {
@@ -196,7 +204,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       setResources(state?.display.resources ?? {});
       setTab(state?.display.track ?? '序列');
       setDirty(false); setReady(true);
-      localStorage.setItem(projectId, item.id);
+      if (!session.embedded) localStorage.setItem(projectId, item.id);
     } catch (error) { if (token === loadId.current) fail(error); }
     finally { if (token === loadId.current) setLoading(false); }
   }
@@ -216,7 +224,10 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       if (!live) return;
       const canWrite = !session.readOnly && operations.some(entry => entry.id === 'annotation.create');
       setWritable(canWrite);
-      const start = items.find(item => item.id === localStorage.getItem(projectId)) ?? items.find(item => item.kind === 'structure');
+      const preferred = session.embedded ? undefined : localStorage.getItem(projectId);
+      const start = session.scene ? await read('artifact.get', { projectId, ref: session.scene })
+        : items.find(item => item.id === preferred) ?? items.find(item => item.kind === 'structure');
+      if (!live) return;
       if (start) await open(start, items);
       else setLoading(false);
     }
@@ -224,6 +235,19 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     return () => { live = false; loadId.current++; pickId.current++; viewer.current.dispose(); };
   }, [projectId]);
   const handlePick = useRef();
+  useEffect(() => {
+    if (!session.embedded || !ready) return;
+    let active = true;
+    const locateSaved = async event => {
+      const token = ++pickId.current;
+      try {
+        const { anchor } = await read('selection.get', { projectId, ref: event.detail });
+        if (active && token === pickId.current) jump(anchor, 'host');
+      } catch (error) { if (active && token === pickId.current) fail(error); }
+    };
+    window.addEventListener('studio-locate', locateSaved);
+    return () => { active = false; window.removeEventListener('studio-locate', locateSaved); };
+  }, [session, ready, projectId, model, visible]);
   handlePick.current = event => {
     if (ready && visible) locate(anchorFor(model.indexes.get(event.instanceId), event.objectIds, event.granularity), false, true);
   };
@@ -286,7 +310,8 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       : await write('scene.create', project({ name, scene: payload }));
     await commit(result);
     const saved = await read('artifact.get', project({ ref: result.output.ref }));
-    setScene(saved); setDirty(false); localStorage.setItem(projectId, saved.id);
+    setScene(saved); setDirty(false);
+    if (!session.embedded) localStorage.setItem(projectId, saved.id);
   }
   async function exportMvs() {
     const { mvsj } = await read('scene.exportMVS', project({ ref: refOf(scene) }));
@@ -374,4 +399,6 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
   </div>;
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+const root = createRoot(document.getElementById('root'));
+window.addEventListener('studio-ended', () => root.render(<div className="empty">编辑会话已结束</div>), { once: true });
+root.render(<App/>);

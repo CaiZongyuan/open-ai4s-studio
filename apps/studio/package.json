@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:iframe": "node iframe/test.mjs",
     "test:review": "node review-test.mjs",
     "test:cases": "node case-test.mjs",
     "test:alpha2": "node alpha2/run.mjs",

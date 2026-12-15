@@ -5,7 +5,7 @@ const operations = { selection: 'selection.save', annotation: 'annotation.create
 function describe(anchor) {
   const { instance, objectIds } = anchor;
   const record = objectIds[0].split('.').at(-1);
-  return '实例 ' + instance.operatorId + ' · v' + instance.structure.revision + ' · 记录 ' + record +
+  return '实例 ' + (instance.operatorId ?? instance.instanceId) + ' · v' + instance.structure.revision + ' · 记录 ' + record +
     (objectIds.length > 1 ? ' 等 ' + objectIds.length + ' 个位置' : '');
 }
 

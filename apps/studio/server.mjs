@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { connectWorkspace } from '@open-ai4s/sdk';
 import * as service from '@open-ai4s/server';
+import { frameSessions } from './frame-sessions.mjs';
 
 const files = new Map([['/index.html', 'text/html'], ['/app.css', 'text/css'],
   ['/app.js', 'text/javascript'], ['/1HHO.cif', 'chemical/x-mmcif']]);
@@ -17,9 +18,10 @@ const writes = new Set(['project.create', 'structure.import', 'selection.save', 
 for (const id of ['comment.list', 'delivery.get', 'observation.bundle']) reads.add(id);
 for (const id of ['comment.send', 'delivery.cancel', 'candidate.accept', 'candidate.reject', 'record.archive']) writes.add(id);
 
-export async function startStudio({ workspace, discoveryDir, readOnly = false, port = 0, targets = [] }) {
+export async function startStudio({ workspace, discoveryDir, readOnly = false, port = 0, targets = [], embedOrigin }) {
   const destinations = targets.map(({ targetHostId, targetSessionId }) => ({ targetHostId, targetSessionId }));
   const connect = () => connectWorkspace({ workspace, discoveryDir }, service);
+  const frames = embedOrigin ? frameSessions(embedOrigin, () => client) : undefined;
   let client = await connect();
   let reconnect;
   async function replaceClient() {
@@ -35,15 +37,29 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
     const path = req.url === '/' ? '/index.html' : req.url;
     try {
       if (req.method === 'GET' && files.has(path)) {
-        const body = await readFile(new URL('dist' + path, import.meta.url));
+        let body = await readFile(new URL('dist' + path, import.meta.url));
+        if (path === '/index.html') {
+          res.setHeader('Content-Security-Policy', 'frame-ancestors ' + (embedOrigin || "'none'"));
+          if (frames) body = body.toString().replace('<title>', '<meta name="studio-host" content="' + embedOrigin + '"><title>');
+        }
         return res.writeHead(200, { 'content-type': files.get(path), 'cache-control': 'no-store' }).end(body);
       }
       if (req.method !== 'POST' || req.headers.origin !== 'http://' + host) return res.writeHead(403).end();
+      const grant = frames?.authorize(req.headers);
+      const denied = () => respond({ error: 'PERMISSION_DENIED' }, 403);
+      if (frames && !grant) return denied();
+      if (grant && path === '/active') return respond({ active: true });
+      const restricted = readOnly || grant?.access === 'read';
       if (path === '/reconnect') {
         reconnect ??= replaceClient().finally(() => { reconnect = undefined; });
         await reconnect;
       }
       if (path === '/session' || path === '/reconnect') {
+        if (grant) {
+          if (!frames.valid(grant)) return denied();
+          return respond({ workspaceId: client.workspaceId, projects: [grant.project], scene: grant.scene,
+            embedded: true, readOnly: restricted, targets: destinations, version: client.health.version });
+        }
         const { projects } = await client.projects.list();
         return respond({ workspaceId: client.workspaceId, projects, readOnly, targets: destinations, version: client.health.version });
       }
@@ -55,16 +71,25 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
         chunks.push(chunk);
       }
       const bytes = Buffer.concat(chunks);
-      if (path === '/upload' && !readOnly) {
+      if (frames && !frames.valid(grant)) return denied();
+      if (path === '/upload' && !restricted) {
         const projectId = req.headers['x-project-id'];
+        if (grant && projectId !== grant.projectId) return denied();
         return respond(await client.uploads.stage({ projectId, bytes }));
       }
       if (path !== '/call') return respond({ error: 'PERMISSION_DENIED' }, 403);
       const { id, input, options } = JSON.parse(bytes);
+      if (grant && (input?.projectId !== grant.projectId || id === 'project.create')) return denied();
       if (id === 'comment.send' && !destinations.some(target => target.targetHostId === input.targetHostId &&
           target.targetSessionId === input.targetSessionId)) return respond({ error: 'PERMISSION_DENIED' }, 403);
-      if (!reads.has(id) && (readOnly || !writes.has(id))) return respond({ error: 'PERMISSION_DENIED' }, 403);
-      return respond(await client.operations.invokeDynamic(id, input, options));
+      if (!reads.has(id) && (restricted || !writes.has(id))) return denied();
+      const result = await client.operations.invokeDynamic(id, input, options);
+      if (grant && !frames.valid(grant)) return denied();
+      if (grant && id === 'operation.list') {
+        result.output.operations = result.output.operations.filter(item => reads.has(item.id) ||
+          (!restricted && item.id !== 'project.create' && writes.has(item.id)));
+      }
+      return respond(result);
     } catch (error) {
       return respond({ error: error.code ?? 'SERVICE_OFFLINE', missing: error.missing, conflict: error.conflict,
         decision: error.decision }, error.status || 503);
@@ -84,7 +109,9 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
   } catch (error) { await client.close(); throw error; }
   return {
     url: 'http://127.0.0.1:' + server.address().port,
+    frames,
     async close() {
+      frames?.revoke();
       await server[Symbol.asyncDispose]();
       await reconnect?.catch(() => undefined);
       await client.close();
