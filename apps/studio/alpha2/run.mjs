@@ -10,6 +10,7 @@ import { createCore } from '../../../packages/core/dist/index.js';
 import { mountService } from '@open-ai4s/server';
 import { startStudio } from '../server.mjs';
 import { openSession } from './claude.mjs';
+import { openCodex } from './codex.mjs';
 import { monitor } from './monitor.mjs';
 import { openViews } from './bridge.mjs';
 
@@ -25,13 +26,16 @@ const discoveryDir = join(root, 'discovery');
 const cli = fileURLToPath(new URL('../../cli/dist/main.js', import.meta.url));
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const sessionId = randomUUID();
-const hostId = 'Claude Code';
+const codex = process.argv.includes('--codex-receiver');
+const receiverModel = process.argv.find(arg => arg.startsWith('--receiver-model='))?.split('=')[1];
+if (codex && !receiverModel) throw Error('Identify the active Codex runtime using --receiver-model=MODEL');
+const hostId = codex ? 'Codex runtime' : 'Claude Code';
 const human = { actorId: manual ? 'local-reviewer' : 'review-automation', actorType: 'human', can: () => true };
 const permissions = ['operation:read', 'project:read', 'artifact:read', 'comment:read', 'comment:reply',
   'delivery:receive', 'delivery:read', 'delivery:acknowledge', 'draft:write', 'draft:submit', 'viewer:snapshot'];
 let projectId;
 let granted = true;
-const agent = { actorId: 'claude-code', actorType: 'agent', hostId, sessionId,
+const agent = { actorId: codex ? 'codex-runtime' : 'claude-code', actorType: 'agent', hostId, sessionId,
   can: (permission, id) => granted && id === projectId && permissions.includes(permission) };
 const target = { targetHostId: hostId, targetSessionId: sessionId };
 let identity = human;
@@ -41,7 +45,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: !manual });
 const record = async (width, height) => browser.newPage({ viewport: { width, height }, recordVideo: { dir, size: { width, height } } });
 const page = await record(1440, 900);
 const terminal = await record(480, 900);
-const screen = await monitor(terminal, dir, cwd, manual);
+const screen = await monitor(terminal, dir, cwd, manual, hostId);
 const { log } = screen;
 page.setDefaultTimeout(15000);
 page.on('dialog', dialog => dialog.accept());
@@ -115,7 +119,7 @@ async function handoff(item, scene, views, iteration) {
   await writeFile(join(cwd, 'request.json'), JSON.stringify({ cli, workspace, discoveryDir, ...ref, sessionId, hostId, expected, scene, viewerId }));
   const turn = await session.ask('New CC0 1HHO display handoff ' + iteration + '. Follow the scientific-artifacts skill. Use observe now, then propose once. Return the exact candidate ID.');
   screen.poll();
-  assert.deepEqual(turn.tools, ['mcp__studio__observe', 'mcp__studio__propose']);
+  assert.deepEqual(turn.tools, codex ? ['observe', 'propose'] : ['mcp__studio__observe', 'mcp__studio__propose']);
   assert.throws(() => core.candidates.accept({ projectId, candidateId: 'test', digest: '0'.repeat(64) }, key('deny')),
     { code: 'PERMISSION_DENIED' });
   detach(); disconnect();
@@ -168,7 +172,7 @@ async function review(candidate, action) {
 
 async function run() {
   log('Alpha 2', { revision, mode: manual ? 'manual' : 'automation', participants: manual ? undefined : 0 });
-  session = await openSession(cwd, sessionId, log);
+  session = codex ? await openCodex(cwd, sessionId, log, dir, receiverModel) : await openSession(cwd, sessionId, log);
   const ready = await session.ask('Session setup only. No delivery yet. Use no tools and reply READY.');
   assert.equal(ready.tools.length, 0);
   ({ projectId } = core.projects.create({ name: '1HHO · CC0 审阅' }, key('project')));
@@ -227,7 +231,7 @@ finally {
     await terminal.close();
     await browser.close();
     await rename(mainPath, join(dir, 'studio.webm'));
-    await rename(monitorPath, join(dir, 'claude.webm'));
+    await rename(monitorPath, join(dir, codex ? 'codex.webm' : 'claude.webm'));
   } finally {
     await studio?.close();
     await server?.close();
