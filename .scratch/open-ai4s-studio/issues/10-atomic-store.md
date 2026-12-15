@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** atomic-store
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed da6c9cfc846d858934880ccf35a27717d35342ed Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 7d73dce646d59cd4c315940ce391ef36091790a4 Atomic storage and 3 real interruption points, cross-package validation.
