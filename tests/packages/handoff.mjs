@@ -96,6 +96,7 @@ async function exercise(client) {
     assert.equal(conflicts.length, 1);
     assert.equal(conflicts[0].reason.code, 'REVISION_CONFLICT');
     assert.deepEqual(conflicts[0].reason.conflict.currentRef, writes.at(-1).result.output.ref);
+    console.log(entry, 'annotation.update', conflicts[0].reason.code, conflicts[0].reason.conflict.currentRef);
     const documents = [];
     for (const { result } of writes.slice(1)) {
       const [ref] = result.receipt.resultRefs;
@@ -107,6 +108,7 @@ async function exercise(client) {
     const record = { workspaceId, projectId, catalogDigest, writes, documents, events };
     writeFileSync('../' + entry + '.json', JSON.stringify(record), { flag: 'wx' });
     console.log(entry, 'committed', writes.map(({ id, result }) => [id, result.receipt.receiptId, result.receipt.eventSequence]));
+    console.log(entry, 'fixed selection', selection.output.ref, 'receipt', selection.receipt.receiptId);
   }
 
   async function replay(origin) {
@@ -138,6 +140,7 @@ async function exercise(client) {
     assert.equal(distance.payload.unit, 'angstrom');
     assert.ok(Math.abs(distance.payload.value - 34.72525544902442) <= 0.001);
     assert.equal(edited.payload.text, last.input.text);
+    assert.equal(note.payload.text, 'Initial');
     assert.deepEqual(await read('events.subscribe', { projectId, after: 0 }), events);
     console.log(origin + ' -> ' + entry, 'replayed', last.result.output.ref, last.result.receipt,
       'anchor', saved.anchor.objectIds, 'SHA-256', source.asset.sha256, distance.payload.value, distance.payload.unit,
