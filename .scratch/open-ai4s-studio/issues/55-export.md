@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** export
 
-**Integrated commit:** -
+**Integrated commit:** 1d0660551ac63290ee5a23c265750a48b7119611
 
 **阶段** M5 · PROJ-01 · US-55  
 **验收依据** 计划 v0.5 §5.5、§13.2、§15 M5，Spec D10 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 完整包保留全部内容和协作历史，分享包只包含选定正式内容与必要历史，附带评论时带齐对应快照。
-- [ ] 两种模式均排除本地令牌和宿主凭据。
-- [ ] 导出期间并发编辑应固定一致的状态。
-- [ ] 缺依赖、无授权、不可分发或取消时报告具体阻塞并保持源项目完整，不能发布半包。
-- [ ] 在隔离工作区检查完整和分享两种范围，独立遍历固定引用并逐一解析。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 完整包保留全部内容和协作历史，分享包只包含选定正式内容与必要历史，附带评论时带齐对应快照。
+- [x] 两种模式均排除本地令牌和宿主凭据。
+- [x] 导出期间并发编辑应固定一致的状态。
+- [x] 缺依赖、无授权、不可分发或取消时报告具体阻塞并保持源项目完整，不能发布半包。
+- [x] 在隔离工作区检查完整和分享两种范围，独立遍历固定引用并逐一解析。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 5094c526348992d5b512b98e2fe5f8cd5f02d742 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 301649d374b5da775a049d849df3ac4594fe4fe1 Check full and scoped packages, cancellation, original IDs and asset closure.
+
+2026-12-15 PM integrated 301649d374b5da775a049d849df3ac4594fe4fe1 PM independently checked 3 package scopes and interrupted publish failures. CI 49655818261. Integrated 44 tests on 1d06605; Library AbortSignal, in-memory snapshot.
