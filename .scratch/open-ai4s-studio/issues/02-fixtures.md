@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** fixtures
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/02-fixtures in .worktrees/02-fixtures. Evidence M0/02/ under the external evidence root.
+
+2026-12-15 PM in-review 3f9b5c81ef3b6248394c67d6b38d415cafd453c9 Independent offline and replacement checks in progress.
