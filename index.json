@@ -1,0 +1,613 @@
+{
+  "revision": "38ef45986bb0255f3a5f959effba6671e20ea3a0",
+  "chapters": [
+    [
+      0,
+      "发问时固定原选区"
+    ],
+    [
+      69200,
+      "补投、取消和确认"
+    ],
+    [
+      133600,
+      "独立观察与显式跟随"
+    ],
+    [
+      206800,
+      "核对候选与决定"
+    ],
+    [
+      303000,
+      "区分旧来源和过期更新"
+    ],
+    [
+      399400,
+      "回放两次交接"
+    ]
+  ],
+  "rows": [
+    [
+      "00:00:00,000",
+      "00:00:20,000",
+      "sync.mp4",
+      3.7,
+      "#43",
+      "真实宿主 · 自动化审阅 · 参与者 0"
+    ],
+    [
+      "00:00:20,000",
+      "00:00:34,200",
+      "sync.mp4",
+      6.3,
+      "#37 #43",
+      "在没有保存选区时提问"
+    ],
+    [
+      "00:00:34,200",
+      "00:00:53,000",
+      "sync.mp4",
+      8,
+      "#37 #43",
+      "冻结来源、实例与完整对象集合"
+    ],
+    [
+      "00:00:53,000",
+      "00:01:09,200",
+      "sync.mp4",
+      10.2,
+      "#38 #43",
+      "改选 HEM 147，关闭原服务"
+    ],
+    [
+      "00:01:09,200",
+      "00:01:26,400",
+      "transfer.png",
+      0,
+      "#38 #43",
+      "实际回执 · 第 4 至 11 号事件"
+    ],
+    [
+      "00:01:26,400",
+      "00:01:44,200",
+      "sync.mp4",
+      11.9,
+      "#38 #43",
+      "恢复原会话 · 注入确认丢失"
+    ],
+    [
+      "00:01:44,200",
+      "00:01:59,600",
+      "sync.mp4",
+      14,
+      "#38 #43",
+      "原会话收件与确认分开记录"
+    ],
+    [
+      "00:01:59,600",
+      "00:02:13,600",
+      "sync.mp4",
+      17,
+      "#35 #43",
+      "身份授权与真实观察调用"
+    ],
+    [
+      "00:02:13,600",
+      "00:02:27,600",
+      "bridge/page@fb7df88172fc89d2152383f1a6c17fbc.webm",
+      0.7,
+      "#36",
+      "独立双视口 · 受控浏览器检查"
+    ],
+    [
+      "00:02:27,600",
+      "00:02:40,600",
+      "bridge/independent.png",
+      0,
+      "#36",
+      "独立相机与固定来源"
+    ],
+    [
+      "00:02:40,600",
+      "00:02:53,600",
+      "bridge/follow.png",
+      0,
+      "#36",
+      "明确开启跟随"
+    ],
+    [
+      "00:02:53,600",
+      "00:03:11,800",
+      "bridge/stop.png",
+      0,
+      "#35 #36",
+      "停止跟随，丢弃迟到画面"
+    ],
+    [
+      "00:03:11,800",
+      "00:03:26,800",
+      "sync.mp4",
+      18.8,
+      "#43",
+      "回到真实会话 · 原选区摘要核验"
+    ],
+    [
+      "00:03:26,800",
+      "00:03:43,800",
+      "sync.mp4",
+      21.8,
+      "#39 #43",
+      "回复、创建草稿、冻结候选"
+    ],
+    [
+      "00:03:43,800",
+      "00:04:03,000",
+      "sync.mp4",
+      27.95,
+      "#39 #43",
+      "真实提议 · 审阅角色自动操作"
+    ],
+    [
+      "00:04:03,000",
+      "00:04:16,000",
+      "sync.mp4",
+      29.65,
+      "#40 #43",
+      "第一轮 · 自动化采纳"
+    ],
+    [
+      "00:04:16,000",
+      "00:04:31,000",
+      "sync.mp4",
+      31,
+      "#43",
+      "第二次独立请求与重新连接"
+    ],
+    [
+      "00:04:31,000",
+      "00:04:47,000",
+      "sync.mp4",
+      36.5,
+      "#38 #39 #43",
+      "第二轮真实回复与提议"
+    ],
+    [
+      "00:04:47,000",
+      "00:05:03,000",
+      "sync.mp4",
+      49.5,
+      "#40 #43",
+      "第二轮 · 自动化填写拒绝理由"
+    ],
+    [
+      "00:05:03,000",
+      "00:05:21,600",
+      "review/page@8e12f439b4e09e8366c5b857c4f4f147.webm",
+      0.65,
+      "#42",
+      "受控案例 · 测试适配器与预置历史"
+    ],
+    [
+      "00:05:21,600",
+      "00:05:40,600",
+      "review/v3-v4.png",
+      0,
+      "#40 #42",
+      "当前 v4 · 新标注固定在 v3"
+    ],
+    [
+      "00:05:40,600",
+      "00:05:55,600",
+      "review/conflict.png",
+      0,
+      "#40 #42",
+      "修改既有标注 · 修订冲突"
+    ],
+    [
+      "00:05:55,600",
+      "00:06:12,400",
+      "review/race.png",
+      0,
+      "#40 #42",
+      "另一名审阅者先决定 · 并发复验"
+    ],
+    [
+      "00:06:12,400",
+      "00:06:26,400",
+      "review/offline.png",
+      0,
+      "#42",
+      "断线反馈 · 受控故障"
+    ],
+    [
+      "00:06:26,400",
+      "00:06:39,400",
+      "review/read-only.png",
+      0,
+      "#42",
+      "只读身份的可见范围"
+    ],
+    [
+      "00:06:39,400",
+      "00:06:57,400",
+      "archive.png",
+      0,
+      "#41 #43",
+      "真实会话 · 决定和归档事件"
+    ],
+    [
+      "00:06:57,400",
+      "00:07:14,000",
+      "sync.mp4",
+      50.6,
+      "#41 #43",
+      "研究记录回读 · 0 个命名选区，2 次收件"
+    ],
+    [
+      "00:07:14,000",
+      "00:07:29,600",
+      "archive.png",
+      0,
+      "#41 #43",
+      "核验范围 · 自动化审阅，真人参与 0"
+    ]
+  ],
+  "durationMs": 449600,
+  "rowsSchema": [
+    "start",
+    "end",
+    "source",
+    "seekSeconds",
+    "issues",
+    "subject"
+  ],
+  "receipts": [
+    {
+      "operationId": "comment.send",
+      "receiptId": "3d742dec-c84f-4bfe-aa3f-7f57d6f6bb22",
+      "eventSequence": 4
+    },
+    {
+      "operationId": "delivery.cancel",
+      "receiptId": "4e23aa94-d452-4092-b6b9-193924aca9f9",
+      "eventSequence": 5
+    },
+    {
+      "operationId": "comment.send",
+      "receiptId": "27de0a0b-d7ad-4bca-9a32-6c484f1b86f1",
+      "eventSequence": 6
+    },
+    {
+      "operationId": "delivery.delivered",
+      "receiptId": "12fce68d-7e5b-4049-88c7-1e86635d6e24",
+      "eventSequence": 7
+    },
+    {
+      "operationId": "delivery.acknowledge",
+      "receiptId": "b3a098f6-1e2c-45f7-85c3-fbda94dbdce8",
+      "eventSequence": 8
+    },
+    {
+      "operationId": "comment.reply",
+      "receiptId": "40343a1e-678f-4067-9664-e1cecf52c960",
+      "eventSequence": 9
+    },
+    {
+      "operationId": "draft.submit",
+      "receiptId": "06f480d4-9f32-47e4-8934-1155df6f2900",
+      "eventSequence": 11
+    },
+    {
+      "operationId": "candidate.accept",
+      "receiptId": "0c68e904-70d5-4533-861e-ff5b795107d1",
+      "eventSequence": 12
+    },
+    {
+      "operationId": "record.archive",
+      "receiptId": "51ce0769-4d8c-4d74-b891-6df2e9d03e35",
+      "eventSequence": 13
+    },
+    {
+      "operationId": "comment.send",
+      "receiptId": "4cd15c35-cd49-4b72-902f-642aa8ae7128",
+      "eventSequence": 14
+    },
+    {
+      "operationId": "delivery.delivered",
+      "receiptId": "940402b5-8266-47b0-b576-a0f13057e00e",
+      "eventSequence": 15
+    },
+    {
+      "operationId": "delivery.acknowledge",
+      "receiptId": "a05ca68b-ccf1-49d0-9e56-af8ef40dcf90",
+      "eventSequence": 16
+    },
+    {
+      "operationId": "comment.reply",
+      "receiptId": "bc8e95a7-4d97-4a4e-9cd3-f1ee75c08dc9",
+      "eventSequence": 17
+    },
+    {
+      "operationId": "draft.submit",
+      "receiptId": "d2562bcd-b7d9-4261-81ca-6c6a3003dbcb",
+      "eventSequence": 19
+    },
+    {
+      "operationId": "candidate.reject",
+      "receiptId": "00eb9521-76e5-49c2-9e7d-5ed8983437dd",
+      "eventSequence": 20
+    },
+    {
+      "operationId": "record.archive",
+      "receiptId": "bdeadfb1-54a2-402e-aad5-8d03b3a0240c",
+      "eventSequence": 21
+    }
+  ],
+  "host": {
+    "name": "Claude Code",
+    "version": "2.1.346",
+    "model": "zhipu/glm-5.3-flash[1m]",
+    "review": "automation",
+    "participants": 0
+  },
+  "decisions": [
+    {
+      "decision": {
+        "candidateId": "3e661b34-d74e-4541-9b5f-3410dce3c172",
+        "digest": "122069b7cf186a4212aa886a944abe3cb2e06bbb693055bb779cba49c154dbff",
+        "reviewerId": "review-automation",
+        "decidedAt": "2026-12-15T22:05:24.234Z",
+        "status": "accepted",
+        "resultRef": {
+          "id": "8bddbcfd-0322-43f7-b195-435b5b1c3c68",
+          "revision": 1
+        }
+      },
+      "digest": "122069b7cf186a4212aa886a944abe3cb2e06bbb693055bb779cba49c154dbff",
+      "positions": 43,
+      "revision": 1
+    },
+    {
+      "decision": {
+        "candidateId": "ca2a984c-087e-417a-8002-ec3ee99540d8",
+        "digest": "d38def9270ba5461341c316176bdb45afcc4b3cca930f6c394750167d0e0856d",
+        "reviewerId": "review-automation",
+        "decidedAt": "2026-12-15T22:05:44.678Z",
+        "status": "rejected",
+        "reason": "保留已有标注，避免重复。"
+      },
+      "digest": "d38def9270ba5461341c316176bdb45afcc4b3cca930f6c394750167d0e0856d",
+      "positions": 43,
+      "revision": 1
+    }
+  ],
+  "timeline": [
+    {
+      "ms": 72,
+      "stage": "Alpha 2",
+      "value": "自动化审阅 · 参与者 0"
+    },
+    {
+      "ms": 155,
+      "stage": "Claude Code",
+      "value": "2.1.346 (Claude Code)"
+    },
+    {
+      "ms": 859,
+      "stage": "Session",
+      "value": "zhipu/glm-5.3-flash[1m]"
+    },
+    {
+      "ms": 2351,
+      "stage": "Turn",
+      "value": "耗时 1556 ms"
+    },
+    {
+      "ms": 7629,
+      "stage": "离线 · 已冻结 A",
+      "value": "固定快照 · 身份已隐去"
+    },
+    {
+      "ms": 9763,
+      "stage": "离线 · 已冻结 A",
+      "value": "固定快照 · 身份已隐去"
+    },
+    {
+      "ms": 11569,
+      "stage": "改选 B · HEM 147",
+      "value": "关闭原 Studio 页面"
+    },
+    {
+      "ms": 13301,
+      "stage": "独立相机 · B 保持原位",
+      "value": "Agent → A · 43"
+    },
+    {
+      "ms": 13326,
+      "stage": "原会话收件 · 1",
+      "value": "固定快照 · 身份已隐去"
+    },
+    {
+      "ms": 13328,
+      "stage": "撤权检查",
+      "value": "PERMISSION_DENIED · 已重新授权"
+    },
+    {
+      "ms": 13362,
+      "stage": "Session",
+      "value": "zhipu/glm-5.3-flash[1m]"
+    },
+    {
+      "ms": 14708,
+      "stage": "Claude tool",
+      "value": "mcp__studio__observe"
+    },
+    {
+      "ms": 15460,
+      "stage": "operation.list",
+      "value": "36a5979b-9704-4b02-8afb-0ec314e2c54f"
+    },
+    {
+      "ms": 15929,
+      "stage": "delivery.get",
+      "value": "58683911-db4d-4351-a58b-bb76cf81c845"
+    },
+    {
+      "ms": 16554,
+      "stage": "delivery.acknowledge",
+      "value": "b3a098f6-1e2c-45f7-85c3-fbda94dbdce8"
+    },
+    {
+      "ms": 17022,
+      "stage": "selection.resolve",
+      "value": "e1e95e56-3a5b-415d-bb0d-66ada2e8c752"
+    },
+    {
+      "ms": 17642,
+      "stage": "observation.bundle",
+      "value": "916552a0-f173-4148-88c8-5dc3d97c4c0d"
+    },
+    {
+      "ms": 21119,
+      "stage": "Claude tool",
+      "value": "mcp__studio__propose"
+    },
+    {
+      "ms": 21846,
+      "stage": "comment.reply",
+      "value": "40343a1e-678f-4067-9664-e1cecf52c960"
+    },
+    {
+      "ms": 22313,
+      "stage": "draft.create",
+      "value": "c80e1307-dd56-4a15-8828-08162d838357"
+    },
+    {
+      "ms": 22937,
+      "stage": "draft.submit",
+      "value": "06f480d4-9f32-47e4-8934-1155df6f2900"
+    },
+    {
+      "ms": 25293,
+      "stage": "Turn",
+      "value": "耗时 11945 ms"
+    },
+    {
+      "ms": 25299,
+      "stage": "会话确认 · 已提交候选",
+      "value": "3e661b34-d74e-4541-9b5f-3410dce3c172"
+    },
+    {
+      "ms": 29724,
+      "stage": "Studio · accepted",
+      "value": "review-automation"
+    },
+    {
+      "ms": 32699,
+      "stage": "离线 · 已冻结 A",
+      "value": "固定快照 · 身份已隐去"
+    },
+    {
+      "ms": 34487,
+      "stage": "改选 B · HEM 147",
+      "value": "关闭原 Studio 页面"
+    },
+    {
+      "ms": 35963,
+      "stage": "独立相机 · B 保持原位",
+      "value": "Agent → A · 43"
+    },
+    {
+      "ms": 35989,
+      "stage": "原会话收件 · 2",
+      "value": "固定快照 · 身份已隐去"
+    },
+    {
+      "ms": 35989,
+      "stage": "撤权检查",
+      "value": "PERMISSION_DENIED · 已重新授权"
+    },
+    {
+      "ms": 36018,
+      "stage": "Session",
+      "value": "zhipu/glm-5.3-flash[1m]"
+    },
+    {
+      "ms": 36940,
+      "stage": "Claude tool",
+      "value": "mcp__studio__observe"
+    },
+    {
+      "ms": 37697,
+      "stage": "operation.list",
+      "value": "827b82f6-0f9d-4210-9fd8-08a0ba5eb5d4"
+    },
+    {
+      "ms": 38167,
+      "stage": "delivery.get",
+      "value": "7e867dc9-1bf2-481b-a839-b2ac818eff10"
+    },
+    {
+      "ms": 38635,
+      "stage": "delivery.acknowledge",
+      "value": "a05ca68b-ccf1-49d0-9e56-af8ef40dcf90"
+    },
+    {
+      "ms": 39256,
+      "stage": "selection.resolve",
+      "value": "1f447f58-ab81-4130-9f8b-7f5d1020562b"
+    },
+    {
+      "ms": 39876,
+      "stage": "observation.bundle",
+      "value": "acb55db7-24d7-4b46-9c92-b5c1118e4552"
+    },
+    {
+      "ms": 42195,
+      "stage": "Claude tool",
+      "value": "mcp__studio__propose"
+    },
+    {
+      "ms": 42823,
+      "stage": "comment.reply",
+      "value": "bc8e95a7-4d97-4a4e-9cd3-f1ee75c08dc9"
+    },
+    {
+      "ms": 43448,
+      "stage": "draft.create",
+      "value": "77df51ee-ee0d-4e1b-9145-aa5ee6e2b7a3"
+    },
+    {
+      "ms": 43916,
+      "stage": "draft.submit",
+      "value": "d2562bcd-b7d9-4261-81ca-6c6a3003dbcb"
+    },
+    {
+      "ms": 45739,
+      "stage": "Turn",
+      "value": "耗时 9737 ms"
+    },
+    {
+      "ms": 45745,
+      "stage": "会话确认 · 已提交候选",
+      "value": "ca2a984c-087e-417a-8002-ec3ee99540d8"
+    },
+    {
+      "ms": 50083,
+      "stage": "Studio · rejected",
+      "value": "review-automation"
+    },
+    {
+      "ms": 51920,
+      "stage": "记录回读 · 2 次",
+      "value": "已保存选区 0 · 收件 2"
+    }
+  ],
+  "sources": {
+    "live": "sync.mp4",
+    "controlled": [
+      "review/checks.json",
+      "bridge/bundle.json"
+    ]
+  }
+}
