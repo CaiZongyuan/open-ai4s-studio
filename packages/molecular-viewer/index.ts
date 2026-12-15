@@ -8,12 +8,19 @@ export type StructureSource = Readonly<{
   sha256: string;
   format: 'mmCIF' | 'PDB';
   assemblyId?: '1';
+  copies?: Readonly<Record<string, { id: string; revision: number }>>;
 }>;
+
+export interface ViewerSelection {
+  instanceId: string;
+  objectIds: string[];
+  granularity: 'atom' | 'residue' | 'chain' | 'component';
+}
 
 export type ViewerEvent = { source: StructureSource } & (
   | { type: 'loading' }
   | { type: 'ready'; atomCount: number; renderer: string; record: number }
-  | { type: 'selection'; instanceId: string; objectIds: string[] }
+  | ({ type: 'selection' } & ViewerSelection)
   | { type: 'error'; code: string }
 );
 export interface ViewerPorts {
@@ -105,7 +112,8 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
     cancel();
     controller = new AbortController();
     const { signal } = controller;
-    const source = Object.freeze({ ...input });
+    const source = Object.freeze(structuredClone(input));
+    frame.style.visibility = 'visible';
     const stage = document.createElement('div');
     stage.style.cssText = 'position:absolute;inset:0';
     frame.append(stage);
@@ -124,7 +132,8 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
       pending = await mountViewer(stage, new Uint8Array(bytes), anchor => {
         if (!signal.aborted && session) {
           session.select(anchor);
-          ports.emit({ type: 'selection', source, instanceId: anchor.instance.instanceId, objectIds: anchor.objectIds });
+          ports.emit({ type: 'selection', source, instanceId: anchor.instance.instanceId,
+            objectIds: anchor.objectIds, granularity: anchor.granularity });
         }
       }, error, undefined, source, signal);
       signal.throwIfAborted();
@@ -145,8 +154,28 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
     }
   }
 
+  function active() {
+    if (!session) throw new Error('VIEWER_UNAVAILABLE');
+    return session;
+  }
+
   return {
     load, cancel,
+    setGranularity(level: 'atom' | 'residue' | 'chain') { active().setGranularity(level); },
+    setVisible(visible: boolean) { frame.style.visibility = visible ? 'visible' : 'hidden'; },
+    setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol') {
+      return active().setStyle(type, color);
+    },
+    clearSelection() { active().plugin.managers.interactivity.lociSelects.deselectAll(); },
+    select(pick: ViewerSelection, focus = false) {
+      const current = active();
+      const index = [...current.indexes.values()].find(entry => entry.instance.instanceId === pick.instanceId);
+      if (!index) throw new Error('INSTANCE_MISMATCH');
+      const anchor = index.anchor(pick.objectIds, pick.granularity);
+      const selected = current.select(anchor);
+      if (focus) current.focus(anchor);
+      return selected.objectIds;
+    },
     reset() { session?.plugin.canvas3d!.requestCameraReset({ durationMs: 0 }); },
     dispose() {
       if (disposed) return;

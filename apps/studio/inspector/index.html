@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open AI4S Studio · 检查器</title>
+<link rel="stylesheet" href="inspector.css">
+<header><strong>Open AI4S <span>Studio</span></strong> <span>血红蛋白研究　/　复合物全景</span><button class="fold" data-panel="resources" aria-expanded="true">资源</button><button class="fold" data-panel="inspector" aria-expanded="true">检查器</button><button id="toggle" disabled>卸载</button></header>
+<main inert>
+  <aside class="resources">
+    <h2>项目资源</h2>
+    <h3>结构</h3>
+    <b>1HHO.cif　v1</b>
+    <div id="copies"></div>
+    <button id="both">定位 HEM 143</button>
+    <h3>距离测量</h3>
+    <div>血红素 · Fe 至 Fe</div><strong id="distance"></strong>
+  </aside>
+  <section>
+    <nav><b>三维结构</b>
+      <select id="representation" aria-label="表示"><option value="cartoon">丝带</option><option value="spacefill">空间填充</option></select>
+      <select id="color" aria-label="着色"><option value="chain-id">按链</option><option value="element-symbol">按元素</option></select>
+      <button id="visible">隐藏</button><button id="reset">复位</button>
+    </nav>
+    <div id="view"></div>
+    <div class="tools">拾取 <select id="level" aria-label="粒度"><option value="residue">残基</option><option value="atom">原子</option><option value="chain">链</option></select>
+      <button id="focus" disabled>聚焦</button><button id="clear">清除</button>
+    </div>
+  </section>
+  <aside class="inspector">
+    <h2>检查器</h2>
+    <output>正在载入结构…</output>
+    <button id="retry" hidden>重新解析</button>
+    <article hidden>
+      <h1></h1>
+      <dl></dl>
+      <details><summary>对象 ID</summary><code></code></details>
+      <button id="copy">复制固定引用</button>
+    </article>
+    <h3>打开固定引用</h3>
+    <textarea aria-label="固定引用" placeholder="粘贴项目内的固定引用"></textarea>
+    <button id="paste">定位引用</button>
+  </aside>
+</main>
+<footer>只读　·　当前会话　<span>方向键旋转　Shift + 方向键平移　Home 复位</span></footer>
+<script type="module" src="page.js"></script>
+</html>

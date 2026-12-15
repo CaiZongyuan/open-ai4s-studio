@@ -5,6 +5,7 @@ import { DefaultPluginSpec } from 'molstar/lib/mol-plugin/spec.js';
 import { StructureElement, type Structure, type Unit } from 'molstar/lib/mol-model/structure.js';
 import { OrderedSet } from 'molstar/lib/mol-data/int.js';
 import { Color } from 'molstar/lib/mol-util/color/index.js';
+import { createStructureRepresentationParams } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params.js';
 import type { StructureSource } from './index';
 
 type Index = Awaited<ReturnType<typeof loadStructure>>;
@@ -76,7 +77,9 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
   };
   const indexes = new Map<string, Index>();
   for (const operatorId of assemblyId ? ['1', '2'] : [undefined]) {
-    const index = await loadStructure(bytes, { structure: { id, revision }, format, assemblyId, operatorId });
+    const structure = operatorId && source?.copies ? source.copies[operatorId] : { id, revision };
+    if (!structure) throw new Error('AMBIGUOUS_OPERATOR');
+    const index = await loadStructure(bytes, { structure, format, assemblyId, operatorId });
     signal?.throwIfAborted();
     if (source && source.sha256 !== index.instance.sha256) throw new Error('DIGEST_MISMATCH');
     indexes.set(operatorId ?? 'deposited', index);
@@ -143,6 +146,13 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     return {
       plugin, indexes, structure, representation,
       getFirstLocation: Loci.getFirstLocation,
+      async setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol') {
+        const params = createStructureRepresentationParams(plugin, structure, { type, color });
+        await plugin.state.data.build().to(representation).update(params).commit();
+      },
+      focus(anchor: MolecularAnchor) {
+        plugin.managers.camera.focusLoci(lociOf(anchor));
+      },
       setGranularity(value: typeof granularity) { granularity = value; },
       select(anchor: MolecularAnchor) {
         if (disposed) throw new Error('VIEWER_DISPOSED');
