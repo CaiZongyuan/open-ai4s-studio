@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ship-m4
 
@@ -50,3 +50,5 @@ M4 成片、逐句字幕、配音、三套案例输入摘要、联动延迟与 P
 ## Comments
 
 2026-12-15 PM claimed 4b01c31bcfd1964a935b5e9f17560acd998f2b2c Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review c8c3e6cedec9c1cdbef389fe2313eee092e7fa63 Independent 5 chapter playback and 93 cues.
