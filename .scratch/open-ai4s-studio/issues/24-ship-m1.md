@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ship-m1
 
@@ -51,3 +51,5 @@ M1 章节成片、同步字幕、配音、重放材料与包摘要清单。
 ## Comments
 
 2026-12-15 PM claimed 3d28eaed1a5df1759c1c199f8b5680b2b44e7328 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 0be263029b860510aabe8ec7b2dc43fddb030d78 Six chapters, independent playback and receipt overlay verification.
