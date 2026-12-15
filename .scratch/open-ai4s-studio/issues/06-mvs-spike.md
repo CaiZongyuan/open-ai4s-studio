@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** mvs-spike
 
-**Integrated commit:** -
+**Integrated commit:** e001619d9b482cda765776936a4eff7e29a42079
 
 **阶段** M0 · MVS-01 · US-06  
 **验收依据** 计划 v0.5 §6、§13.1、§14.1–14.2，Spec D03、D06 · T2、T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 清空应用缓存并断网重开，逐项核对资源、选区、相机和支持的表示。
-- [ ] 给出可往返、仅预览与拒绝三类字段。
-- [ ] 未授权外链不能取数。
-- [ ] 无法表达的临时状态必须列出，损坏或缺少资产时说明丢失的内容和可恢复部分。
-- [ ] 最小网页和独立对照同时保留，重载前后核对语义目标及清理结果。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
+- [x] 清空应用缓存并断网重开，逐项核对资源、选区、相机和支持的表示。
+- [x] 给出可往返、仅预览与拒绝三类字段。
+- [x] 未授权外链不能取数。
+- [x] 无法表达的临时状态必须列出，损坏或缺少资产时说明丢失的内容和可恢复部分。
+- [x] 最小网页和独立对照同时保留，重载前后核对语义目标及清理结果。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 069e39096b5726fe590cd28bfde4790f34077185 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review f6c62d8cb758b4bf744c6f88d5272a04551d2d69 Independent offline browser checks.
+
+2026-12-15 PM integrated f6c62d8cb758b4bf744c6f88d5272a04551d2d69 PM independent review and replay on e001619. CI 49568034506. Browser pick and cold scene tests passed including 1123 IDs, camera and 4 refusal cases.
