@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { artifact, type Artifact, type ArtifactRef, type OperationInput, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
+import { importJobs, jobSchema } from './jobs.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -61,7 +62,8 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
       db.exec('CREATE TABLE workspace (id TEXT PRIMARY KEY) STRICT');
       db.prepare('INSERT INTO workspace VALUES (?)').run(randomUUID());
       db.exec('PRAGMA user_version = 2; COMMIT');
-    } else if (version !== 2) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    } else if (version !== 2 && version !== 3) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    if (version !== 3) db.exec(jobSchema);
     const workspaceId = db.prepare('SELECT id FROM workspace').get()?.id;
     if (typeof workspaceId !== 'string') fail('INVALID_INPUT', 'Missing workspace identifier.');
     const files = assetFiles(workspace);
@@ -75,6 +77,7 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
 }
 
 function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, currentIdentity?: CurrentIdentity) {
+  const jobs = importJobs(db, currentIdentity);
   function check(permission: string, projectId: string, actorId?: string) {
     const identity = requireIdentity(currentIdentity);
     if (actorId !== undefined && identity.actorId !== actorId) {
@@ -97,7 +100,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     }
   }
 
-  function commit(context: Context, operationId: string, requestDigest: string, publish: () => ArtifactRef[]): Receipt {
+  function commit(context: Context, operationId: string, requestDigest: string, publish: () => ArtifactRef[], jobId?: string): Receipt {
     const { projectId, actorId, idempotencyKey } = context;
     const previous = previousReceipt(context, operationId, requestDigest);
     if (previous) return previous;
@@ -113,6 +116,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       };
       db.prepare('INSERT INTO receipt VALUES (?, ?, ?, ?, ?, ?)')
         .run(projectId, actorId, operationId, idempotencyKey, receiptId, JSON.stringify(receipt));
+      if (jobId) jobs.finish(jobId, receipt);
       db.exec('COMMIT');
       return receipt;
     } catch (error) {
@@ -145,7 +149,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     return persistImport(context, input);
   }
 
-  function persistImport(context: Context, input: Import, details?: VerifiedImport) {
+  function persistImport(context: Context, input: Import, details?: VerifiedImport, jobId?: string) {
     context = { ...context };
     check('structure:import', context.projectId, context.actorId);
     const { projectId } = context;
@@ -156,6 +160,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       id, revision: 1, name, parserVersion, source: describe(source), index: describe(index),
     };
     const requestDigest = details?.requestDigest ?? digest(JSON.stringify(revision));
+    // A background request may have claimed this key while the foreground parser yielded.
+    if (!jobId && jobs.lookup(context, requestDigest)) {
+      fail('INVALID_INPUT', 'Replay the pending import by its original request.');
+    }
     return commit(context, 'structure.import', requestDigest, () => {
       if (details) {
         revision.details = { ...details, actorId: context.actorId, createdAt: new Date().toISOString() };
@@ -170,7 +178,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       link.run(projectId, id, revision.source.sha256);
       link.run(projectId, id, revision.index.sha256);
       return [{ id, revision: 1 }];
-    });
+    }, jobId);
   }
 
   function appendRevision(projectId: string, content: Artifact) {
@@ -287,8 +295,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
 
   function listReceipts(projectId: string): Receipt[] {
     check('events:read', projectId);
+    const visible = requireIdentity(currentIdentity).can('job:read', projectId) === true;
     return db.prepare(`SELECT content FROM receipt JOIN event USING (receipt_id)
-      WHERE receipt.project_id=? ORDER BY sequence`).all(projectId).map(row => JSON.parse(String(row.content)));
+      WHERE receipt.project_id=? AND (job_id IS NULL OR ?) ORDER BY sequence`)
+      .all(projectId, Number(visible)).map(row => JSON.parse(String(row.content)));
   }
 
   function inspectProject({ projectId }: { projectId: string }) {
@@ -301,10 +311,14 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
   function readEvents({ projectId, after }: { projectId: string; after: number }) {
     check('events:read', projectId);
     if (!Number.isSafeInteger(after) || after < 0) fail('INVALID_INPUT', 'Invalid event cursor.');
-    const events = db.prepare(`SELECT sequence, operation_id, receipt_id FROM event
-      WHERE project_id=? AND sequence>? ORDER BY sequence`).all(projectId, after).map(row => ({
+    const visible = requireIdentity(currentIdentity).can('job:read', projectId) === true;
+    const events = db.prepare(`SELECT sequence, operation_id, receipt_id, job_id, job_status FROM event
+      WHERE project_id=? AND sequence>? AND (job_id IS NULL OR ?) ORDER BY sequence`)
+      .all(projectId, after, Number(visible)).map(row => ({
       sequence: Number(row.sequence), projectId,
-      operationId: String(row.operation_id), receiptId: String(row.receipt_id),
+      operationId: String(row.operation_id),
+      ...(row.job_id ? { jobId: String(row.job_id), status: row.job_status as OperationOutput<'job.get'>['status'] } : {}),
+      ...(!row.job_id || row.job_status === 'succeeded' ? { receiptId: String(row.receipt_id) } : {}),
     }));
     return { events, cursor: events.at(-1)?.sequence ?? after };
   }
@@ -313,5 +327,5 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
-  return { store, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived, updateAnnotation };
+  return { store, jobs, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived, updateAnnotation };
 }

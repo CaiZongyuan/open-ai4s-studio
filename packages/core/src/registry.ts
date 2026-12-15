@@ -11,7 +11,7 @@ import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
 import packageInfo from '../package.json' with { type: 'json' };
 
-type Options = { version?: string; idempotencyKey?: string };
+type Options = { version?: string; idempotencyKey?: string; background?: boolean };
 type Result<Output> = { output: Output; receipt: Receipt };
 type Completion<Id, T> = Id extends 'structure.import' ? Promise<T> : T;
 type MaybeAsync<T> = T | Promise<T>;
@@ -112,6 +112,8 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     return { output: { projectId, name }, receipt };
   });
   bind('events.subscribe', input => ({ output: store.readEvents(input) }));
+  bind('job.get', input => ({ output: storage.jobs.get(input) }));
+  bind('job.cancel', (input, _identity, options) => storage.jobs.cancel(input, options.idempotencyKey));
 
   const ingest = ingestion(storage, currentIdentity);
   bind('artifact.list', ({ projectId, kind }) => ({ output: { refs: store.listArtifacts(projectId, true, kind) } }));
