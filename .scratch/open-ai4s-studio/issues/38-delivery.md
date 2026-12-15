@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** delivery
 
-**Integrated commit:** -
+**Integrated commit:** 1e31c8ed32ef61d581057c01b9447eed1a7ebd25
 
 **阶段** M3 · CMT-01 · US-38  
 **验收依据** 计划 v0.5 §9.3、§13.2，Spec D07 · T1、T3  
@@ -24,14 +24,14 @@
 
 ## Acceptance criteria
 
-- [ ] 有效原目标自动收到原投递与快照。
-- [ ] 宿主接收、会话确认、回复三个事件可区分。
-- [ ] 确认丢失后按原 ID 对账，重复事件只处理一次。
-- [ ] 取消与领取竞争只能有一个结果。
-- [ ] 已取消、过期、原会话消失、授权失效或迁入副本均不得自动发出。
-- [ ] 迟到通知不回退终态。
-- [ ] 用离线适配器验证进度与回读，重启和重复通知后核对最终事件数。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
+- [x] 有效原目标自动收到原投递与快照。
+- [x] 宿主接收、会话确认、回复三个事件可区分。
+- [x] 确认丢失后按原 ID 对账，重复事件只处理一次。
+- [x] 取消与领取竞争只能有一个结果。
+- [x] 已取消、过期、原会话消失、授权失效或迁入副本均不得自动发出。
+- [x] 迟到通知不回退终态。
+- [x] 用离线适配器验证进度与回读，重启和重复通知后核对最终事件数。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
 
 ## 复验与交接
 
@@ -50,3 +50,5 @@
 2026-12-15 PM claimed 73e4fb91b86c1aaaddac37c12ac324d07f5f22da Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review b4b3c8abb6e2d3a04c62f16f2aac642237a5a747 Delivery lifecycle and lost acknowledgement.
+
+2026-12-15 PM integrated b4b3c8abb6e2d3a04c62f16f2aac642237a5a747 PM independent lost acknowledgement, v4 replay, cancellation and duplicate checks. CI 49632262464; 9 tests on 1e31c8e. Adapter fixture, real host #43.
