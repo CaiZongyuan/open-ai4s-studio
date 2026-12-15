@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** release-core
 
-**Integrated commit:** -
+**Integrated commit:** 3e1f4df2fcbd7ad99ebc50b4ab084f4551993ee4
 
 **阶段** M5 · REL-01 · US-61  
 **验收依据** 计划 v0.5 §15 M5、附录 A.2，Spec D11 · T1–T4  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 候选版本、依赖、许可证、SBOM、摘要及兼容范围齐全。
-- [ ] 用独立调用端回放旧版样本、幂等和两种包，关闭再打开读取原内容。
-- [ ] 移除 Web、外部宿主、Python SDK 和 CLI 后仍能完成本票。
-- [ ] 未知版本、篡改包、越权写入按契约失败。
-- [ ] 任一关键失败不得声明通过。
-- [ ] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 候选版本、依赖、许可证、SBOM、摘要及兼容范围齐全。
+- [x] 用独立调用端回放旧版样本、幂等和两种包，关闭再打开读取原内容。
+- [x] 移除 Web、外部宿主、Python SDK 和 CLI 后仍能完成本票。
+- [x] 未知版本、篡改包、越权写入按契约失败。
+- [x] 任一关键失败不得声明通过。
+- [x] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 2316ead97acfa758799dfb4b5f3194999259b2b8 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 49321579d977362ee7116a336e7ded684dc0da18 Review independent RC pack, SBOM, versions and migration.
+
+2026-12-15 PM integrated 1bf2cbc16d65149ed943d1a063e9c4bf3c469ea2 Reviewer baseline, repaired embedded component edge 1bf2cbc. CI 49672602848. PM RC replay 3e1f4df passed migrations, isolation and both scopes. Public distribution license pending; local release only.
