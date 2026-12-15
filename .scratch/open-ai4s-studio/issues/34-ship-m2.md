@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ship-m2
 
@@ -52,3 +52,5 @@ M2 成片、字幕、口播、A 版关键帧、任务耗时与交接回执索引
 ## Comments
 
 2026-12-15 PM claimed ae2523ab41b3fb4c2dab5150835127dfda01b93d Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 3093a7aac4843edc8a5414751b47d1b71753ca45 Independently verified Chrome playback, 6 chapters, waveform and 101 cues.
