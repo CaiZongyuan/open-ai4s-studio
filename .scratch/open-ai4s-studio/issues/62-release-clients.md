@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** release-clients
 
-**Integrated commit:** -
+**Integrated commit:** ccc30557c2a2d3afccdb4d86a84144eaacab8c2e
 
 **阶段** M5 · REL-02 · US-62  
 **验收依据** 计划 v0.5 §15 M5、附录 A.2，Spec D11 · T1–T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 每个单元有版本、依赖、许可证、SBOM、摘要和兼容范围。
-- [ ] 声明文件无需工作区源码，Python 不要求额外科学运行栈，CLI 可被脚本解析。
-- [ ] 加入一个不兼容组合，应在写入前拒绝并说明范围。
-- [ ] 缺少可选能力有明确提示，任一单元失败单独列明。
-- [ ] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 每个单元有版本、依赖、许可证、SBOM、摘要和兼容范围。
+- [x] 声明文件无需工作区源码，Python 不要求额外科学运行栈，CLI 可被脚本解析。
+- [x] 加入一个不兼容组合，应在写入前拒绝并说明范围。
+- [x] 缺少可选能力有明确提示，任一单元失败单独列明。
+- [x] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed bf7f9c2fea70b958e3292e426f3c2f491bce498d Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 15d8605e5b0db5e8a6367fad38d65dfe0b5e5018 Verify client RC metadata and independent wheel, SDK, CLI.
+
+2026-12-15 PM integrated 15d8605e5b0db5e8a6367fad38d65dfe0b5e5018 PM isolated three-client replay and integrated build at ccc3055. Same revision and events. Incompatible protocol zero writes. CI 49675186463. UNLICENSED local candidate.
