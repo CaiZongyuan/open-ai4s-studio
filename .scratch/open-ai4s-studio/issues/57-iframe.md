@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** iframe
 
@@ -48,3 +48,5 @@
 ## Comments
 
 2026-12-15 PM claimed c14c52751a41b528ebbdf385d8d6d8ee471fa7b6 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 044a86f061fe124aec4ecfea2f2f19438cdc8f08 Iframe grant lifecycle and cross-origin browser review.
