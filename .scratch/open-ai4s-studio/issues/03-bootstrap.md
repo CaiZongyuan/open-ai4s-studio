@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** bootstrap
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/03-bootstrap in .worktrees/03-bootstrap. Evidence M0/03/ under the external evidence root.
+
+2026-12-15 PM in-review 408dd12363881898cbe90713cfc76aadb93140fa Packed consumer replay and Linux CI.
