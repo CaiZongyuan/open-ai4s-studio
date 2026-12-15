@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** selection
 
-**Integrated commit:** -
+**Integrated commit:** c748bf72ff74adfbec09a49ee9d735b197467f28
 
 **阶段** M1 · DOM-02 · US-14  
 **验收依据** 计划 v0.5 §5.1–5.4、§7、§14.1，Spec D03、D04 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 选区去重并保持粒度、作用域、来源、实例与版本。
-- [ ] 不同顺序的同一集合得到等价定位，改选不改变原选区。
-- [ ] 未知对象、越界、过期引用与跨项目混入分别返回可处理错误。
-- [ ] 缺项逐项说明，禁止自动改用最新修订。
-- [ ] 用固定样例和独立预期比较输入修订、对象集合、结果与单位。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 选区去重并保持粒度、作用域、来源、实例与版本。
+- [x] 不同顺序的同一集合得到等价定位，改选不改变原选区。
+- [x] 未知对象、越界、过期引用与跨项目混入分别返回可处理错误。
+- [x] 缺项逐项说明，禁止自动改用最新修订。
+- [x] 用固定样例和独立预期比较输入修订、对象集合、结果与单位。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 305f20ef8035f97d19cfe8e78460647f9131cbfa Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 5ee96a28c34bd86388b89beac4b64a51f282908c Canonical pinned selection and restart.
+
+2026-12-15 PM integrated 94107c68f6e20527a299ebda5deffd7a02215a20 Reviewer fixtures confirmed source read and write required after repair 94107c6. CI 49582857178. 17 tests passed on c748bf7.
