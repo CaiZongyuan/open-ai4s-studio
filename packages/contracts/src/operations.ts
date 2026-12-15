@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { comment, delivery, createComment, sendComment, listComments } from './comments.js';
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
@@ -99,6 +100,13 @@ export const operations = [
     bundleInput, bundle, kinds, ['LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE']),
   operation('viewer.snapshot', 'Capture an authorized viewer', 'read', ['project:read', 'artifact:read', 'viewer:snapshot'],
     snapshotInput, snapshot, ['scene'], ['LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE']),
+  operation('comment.create', 'Leave a project comment', 'comment-write', ['artifact:read', 'comment:write'],
+    createComment, object({ comment }), ['structure'], unresolved),
+  operation('comment.send', 'Freeze a comment for delivery to the specified session', 'comment-write',
+    ['artifact:read', 'comment:read', 'comment:write', 'comment:send'], sendComment,
+    object({ comment, delivery }), ['structure'], unresolved),
+  operation('comment.list', 'Read comments and immutable delivery snapshots', 'read', ['artifact:read', 'comment:read'],
+    listComments, object({ comments: z.array(comment), deliveries: z.array(delivery) }), ['structure']),
 ] as const;
 
 export type OperationId = typeof operations[number]['id'];

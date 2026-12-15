@@ -5,6 +5,7 @@ import { artifact, type Artifact, type ArtifactRef, type OperationInput, type Op
 import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 import { importJobs, jobSchema } from './jobs.js';
+import { commentSchema, discussion } from './comments.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -67,8 +68,9 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
       db.exec('CREATE TABLE workspace (id TEXT PRIMARY KEY) STRICT');
       db.prepare('INSERT INTO workspace VALUES (?)').run(randomUUID());
       db.exec('PRAGMA user_version = 2; COMMIT');
-    } else if (version !== 2 && version !== 3) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
-    if (version !== 3) db.exec(jobSchema);
+    } else if (version !== 2 && version !== 3 && version !== 4) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    if (Number(version) < 3) db.exec(jobSchema);
+    if (Number(version) < 4) db.exec(commentSchema);
     const workspaceId = db.prepare('SELECT id FROM workspace').get()?.id;
     if (typeof workspaceId !== 'string') fail('INVALID_INPUT', 'Missing workspace identifier.');
     const files = assetFiles(workspace);
@@ -351,7 +353,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
-  return { store, jobs, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived, revise };
+  return {
+    store, jobs, discussion: discussion(db, commit), persistImport, replayImport,
+    readAssetRecord, readRevision, readIndex, saveDerived, revise,
+  };
 }
 
 function revisedContent(current: Editable, change: Change): Editable {

@@ -51,6 +51,13 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    comments: {
+      create: (input: OperationInput<'comment.create'>, options: { idempotencyKey: string }): OperationOutput<'comment.create'> =>
+        operations.call('comment.create', input, options),
+      send: (input: OperationInput<'comment.send'>, options: { idempotencyKey: string }): OperationOutput<'comment.send'> =>
+        operations.call('comment.send', input, options),
+      list: (input: OperationInput<'comment.list'>): OperationOutput<'comment.list'> => operations.call('comment.list', input),
+    },
     observations: {
       bundle: (input: OperationInput<'observation.bundle'>): OperationOutput<'observation.bundle'> =>
         operations.call('observation.bundle', input),

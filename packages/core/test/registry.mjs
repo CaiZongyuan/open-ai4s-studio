@@ -120,6 +120,7 @@ test('opening a v1 workspace preserves references, source bytes and event histor
   await original.close();
   // Restore the original schema before workspace identity and job tracking.
   const db = new DatabaseSync(join(workspace, 'core.sqlite'));
+  db.exec('DROP TABLE delivery; DROP TABLE comment');
   db.exec('DROP TABLE import_job; ALTER TABLE event DROP COLUMN job_status; ALTER TABLE event DROP COLUMN job_id; DROP TABLE workspace; PRAGMA user_version = 1');
   db.close();
   const migrated = await createCore({ workspace, currentIdentity });
