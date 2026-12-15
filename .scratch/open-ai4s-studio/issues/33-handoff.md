@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** handoff
 
-**Integrated commit:** -
+**Integrated commit:** f5408428fbfb6e17e47d473be6a5f43209a71f50
 
 **阶段** M2 · HANDOFF-01 · US-33  
 **验收依据** 计划 v0.5 §11、§14、§15 M2，Spec D06、D11 · T2、T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 来源修订、实例、对象集合、摘要、标注目标和单位逐项匹配。
-- [ ] 固定案例零人工重建，按 01 同口径记录耗时与失败分母。
-- [ ] 替换错误作用域或缺失引用时拒绝，不得默认读 B。
-- [ ] 缺真实 Agent 证据时标记未验收，模拟结果单列。
-- [ ] 按冻结环境复测原案例，保留失败分母、原始时间线及可重复入口。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
+- [x] 来源修订、实例、对象集合、摘要、标注目标和单位逐项匹配。
+- [x] 固定案例零人工重建，按 01 同口径记录耗时与失败分母。
+- [x] 替换错误作用域或缺失引用时拒绝，不得默认读 B。
+- [x] 缺真实 Agent 证据时标记未验收，模拟结果单列。
+- [x] 按冻结环境复测原案例，保留失败分母、原始时间线及可重复入口。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed e78777e2a86efeb39845f04336d7236947de78b0 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review b071e0e3da1b1e4064ff78828fc0bb291858bfb2 Authenticated Claude CLI read-only handoff after web close. Retain rejected and failed attempts.
+
+2026-12-15 PM integrated b071e0e3da1b1e4064ff78828fc0bb291858bfb2 Candidate CI 49635397956. PM fresh Claude Code and offline viewer handoff at f540842. Selected at 6863 ms, confirmed 61679 ms, no manual rebuilding. Earlier failed host attempts retained.
