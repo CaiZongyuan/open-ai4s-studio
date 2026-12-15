@@ -33,7 +33,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.deepEqual(operations.call('workspace.inspect', {}), workspaceInfo);
   const admin = operations.list().operations;
   console.log('Admin', admin.map(item => item.id));
-  assert.equal(admin.length, 25);
+  assert.deepEqual(admin.map(item => item.id).sort(), catalog.operations.map(item => item.id).sort());
   for (const item of admin) {
     assert.deepEqual(item, catalog.operations.find(entry => entry.id === item.id));
     assert.deepEqual(operations.describe({ id: item.id, version }), item);

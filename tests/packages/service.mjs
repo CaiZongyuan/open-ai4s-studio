@@ -92,8 +92,24 @@ async function exercise(connection, form) {
   assert.deepEqual(await run('selection.get', { projectId, ...selection }), { anchor });
   const measurement = await run('measurement.create', { projectId, name: 'Distance', from: selection.ref, to: anchors[1] }, 'measure');
   const note = await run('annotation.create', { projectId, anchor, label: 'Test', name: 'N', text: 'First' }, 'note');
+  const observe = input => json('operations/observation.bundle', { method: 'POST', body: JSON.stringify({ input }) });
+  const { output: head } = await observe({ projectId, refs: [ref, selection.ref, note.ref, measurement.ref],
+    visual: true, pageSize: 2 });
+  assert.deepEqual(head.items.map(item => item.artifact.kind), ['structure', 'selection']);
   const change = { projectId, id: note.ref.id, expectedRevision: 1, text: 'Second' };
   const updated = await run('annotation.update', change, 'edit');
+  const { output: tail } = await observe({ projectId, cursor: head.nextCursor });
+  assert.equal(tail.observationId, head.observationId);
+  assert.equal(tail.items[0].artifact.payload.text, 'First');
+  assert.equal(tail.items[1].artifact.payload.value, measurement.value);
+  assert.equal(tail.items[2].code, 'VIEWER_UNAVAILABLE');
+  assert.equal(tail.completeness, 'partial');
+  const capture = await rejected(503, 'operations/viewer.snapshot', { method: 'POST', body: JSON.stringify({ input: scope }) });
+  assert.equal(capture.code, 'VIEWER_UNAVAILABLE');
+  const limit = await rejected(413, 'operations/observation.bundle', { method: 'POST',
+    body: JSON.stringify({ input: { projectId, maxBytes: 1 } }) });
+  assert.equal(limit.code, 'LIMIT_EXCEEDED');
+  console.log(form, 'observation', head.observationId, 'fixed', tail.items[0].evidence, capture.code, limit.code);
   const conflict = await rejected(409, 'operations/annotation.update', { method: 'POST',
     body: JSON.stringify({ input: change, idempotencyKey: 'conflict' }) });
   assert.deepEqual(conflict.conflict.currentRef, updated.ref);

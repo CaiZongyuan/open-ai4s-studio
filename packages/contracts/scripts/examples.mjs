@@ -43,4 +43,6 @@ export const examples = {
   'job.get': job,
   'job.cancel': job,
   'events.subscribe': { ...scope, after: 0 },
+  'observation.bundle': { ...scope, refs: [ref], pageSize: 10, maxBytes: 65536, visual: true },
+  'viewer.snapshot': { ...scope, viewerId: 'session', maxPixels: 2073600 },
 };
