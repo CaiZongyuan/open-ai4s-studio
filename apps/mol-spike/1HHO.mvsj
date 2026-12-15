@@ -1,0 +1,20 @@
+{
+  "metadata": { "version": "1", "timestamp": "2026-12-15T14:30:00Z" },
+  "root": { "kind": "root", "children": [
+    { "kind": "download", "params": { "url": "1HHO.cif" }, "children": [
+      { "kind": "parse", "params": { "format": "mmcif" }, "children": [
+        { "kind": "structure", "params": { "type": "assembly", "assembly_id": "1" }, "children": [
+          { "kind": "component", "params": { "selector": "all" }, "children": [
+            { "kind": "representation", "params": { "type": "spacefill" }, "children": [
+              { "kind": "color", "params": { "color": "#27799a" } }
+            ] }
+          ] },
+          { "kind": "component", "params": { "selector": { "instance_id": "2", "label_asym_id": "B" } }, "children": [
+            { "kind": "label", "params": { "text": "血红蛋白 · β 链" } }
+          ] }
+        ] }
+      ] }
+    ] },
+    { "kind": "camera", "params": { "target": [25, 25, 0], "position": [25, 25, -98], "up": [0, 1, 0] } }
+  ] }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<title>1HHO · 离线场景</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; font:17px/1.6 Inter,'Microsoft YaHei',sans-serif; color:#203655; display:grid; grid-template-columns:1fr 410px; height:100vh }
+  aside { padding:30px; overflow:auto; border-left:1px solid #dae4ed }
+  main { position:relative; background:#f3f6fa }
+  h1 { font-size:25px; margin:0 0 24px }
+  label { display:block; margin:20px 0 }
+  input { display:block; width:100%; font:inherit; font-size:15px; margin-top:6px }
+  button { font:inherit; border:0; background:#135893; color:white; border-radius:7px; padding:9px 16px; cursor:pointer }
+  button:disabled { background:#d2dae6; color:#41546d }
+  output { display:block; padding:14px; margin-top:20px; background:#e9f3ff; border-radius:7px; overflow-wrap:anywhere }
+  p { color:#526780; font-size:15px }
+  strong { display:block; margin-top:20px; overflow-wrap:anywhere }
+</style>
+<main></main>
+<aside>
+  <h1>1HHO　离线场景</h1>
+  <label>场景描述 · MVSJ<input type="file" id="scene" accept=".mvsj"></label>
+  <label>结构文件 · 1HHO.cif<input type="file" id="asset" accept=".cif"></label>
+  <button id="open">载入场景</button>
+  <button id="save" disabled>保存当前视角</button>
+  <output>选择两个本地文件以恢复场景。</output>
+  <strong></strong>
+  <div id="details"></div>
+  <p>拖动结构旋转，滚轮缩放。导出保留相机、表示、颜色、链选区和标签文字。悬停、操作历史及标签排版仅供预览。</p>
+</aside>
+<script src="scene.js"></script>
+</html>
