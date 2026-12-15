@@ -7,6 +7,7 @@ import { requireIdentity, type CurrentIdentity, type Identity } from './access.j
 import { digest, fail } from './assets.js';
 import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
+import { evidenceOperations } from './evidence.js';
 import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
 import { mappingOperations } from './mapping.js';
@@ -129,6 +130,9 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
 
   const ingest = ingestion(storage, currentIdentity);
   bind('result.import', ingest.importResult);
+  const evidence = evidenceOperations(storage, packageInfo.version);
+  bind('evidence.attach', evidence.attach);
+  bind('evidence.list', (input, identity) => ({ output: evidence.list(input, identity) }));
   bind('result.inspect', input => {
     const doc = ingest.get(input);
     if (doc.kind !== 'result') fail('INVALID_INPUT', 'Choose a result revision.', ['ref']);

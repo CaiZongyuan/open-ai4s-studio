@@ -133,6 +133,21 @@ export const result = z.strictObject({
   })),
 });
 
+const citation = z.string().trim().min(1);
+export const evidenceInput = z.strictObject({
+  result: artifactRef, rowId: text, fieldKey: text.optional(), anchor: molecularAnchor.optional(),
+  sourceKind: evidenceClass, source: citation, sourceVersion: citation.optional(),
+  retrievedAt: z.union([z.iso.date(), z.iso.datetime({ offset: true })]).optional(),
+  interpretation: citation, limitations: z.array(citation),
+});
+export const evidence = evidenceInput.extend({
+  file: assetRef, resultSourceKind: evidenceClass, producer: resultManifest.shape.producer,
+  link: result.shape.rows.element.shape.link,
+  field: result.shape.fields.element.extend({
+    value: resultFile.element.shape.values.valueType, metric: resultManifest.shape.metrics.element.optional(),
+  }).optional(),
+});
+
 export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('structure'), payload: structure }),
   envelope.extend({ kind: z.literal('selection'), payload: selection }),
@@ -145,6 +160,7 @@ export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('comparison'), payload: comparison }),
   envelope.extend({ kind: z.literal('research-record'), payload: researchRecord }),
   envelope.extend({ kind: z.literal('result'), payload: result }),
+  envelope.extend({ kind: z.literal('evidence'), payload: evidence }),
 ]);
 export const kinds = artifact.options.map(schema => schema.shape.kind.value);
 export const errorCode = z.enum([
