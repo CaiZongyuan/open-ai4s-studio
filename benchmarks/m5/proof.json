@@ -1,0 +1,151 @@
+{
+  "load": {
+    "count": 235480,
+    "parseMs": 1024.2999999970198,
+    "frameMs": 2343.800000011921,
+    "interactiveMs": 2895.300000011921,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024E0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "transfers": [
+      6294116
+    ],
+    "target": {
+      "point": [
+        710,
+        367
+      ],
+      "slot": 2,
+      "source": "1AON",
+      "record": 33096
+    },
+    "heap": 163201962,
+    "webgl": {
+      "texture": 646349987,
+      "cubeTexture": 0,
+      "attribute": 36060,
+      "elements": 18432,
+      "pixelPack": 0,
+      "renderbuffer": 81518645
+    },
+    "lost": false
+  },
+  "surface": {
+    "surfaceMs": 1028.7999999970198,
+    "heap": 164830672,
+    "webgl": {
+      "texture": 1389379099,
+      "cubeTexture": 0,
+      "attribute": 122752,
+      "elements": 18432,
+      "pixelPack": 0,
+      "renderbuffer": 81518645
+    },
+    "lost": false
+  },
+  "cancellation": {
+    "running": {
+      "jobId": "2eb78a7f-bbcf-4f3d-93d7-9bba309a3522",
+      "status": "running",
+      "processedBytes": 65536,
+      "totalBytes": 426810
+    },
+    "stopped": {
+      "jobId": "2eb78a7f-bbcf-4f3d-93d7-9bba309a3522",
+      "status": "cancelled",
+      "processedBytes": 65536,
+      "totalBytes": 426810,
+      "errorCode": "CANCELLED"
+    }
+  },
+  "events": {
+    "events": [
+      {
+        "sequence": 8,
+        "projectId": "0e7135c53a49c8034497376a364367d8a175944bed3e9ffbb7fd6f9c2bd5eacd",
+        "operationId": "structure.import",
+        "jobId": "2eb78a7f-bbcf-4f3d-93d7-9bba309a3522",
+        "status": "queued"
+      },
+      {
+        "sequence": 9,
+        "projectId": "0e7135c53a49c8034497376a364367d8a175944bed3e9ffbb7fd6f9c2bd5eacd",
+        "operationId": "structure.import",
+        "jobId": "2eb78a7f-bbcf-4f3d-93d7-9bba309a3522",
+        "status": "running"
+      },
+      {
+        "sequence": 10,
+        "projectId": "0e7135c53a49c8034497376a364367d8a175944bed3e9ffbb7fd6f9c2bd5eacd",
+        "operationId": "structure.import",
+        "jobId": "2eb78a7f-bbcf-4f3d-93d7-9bba309a3522",
+        "status": "cancelled"
+      }
+    ],
+    "cursor": 10
+  },
+  "final": {
+    "events": [
+      {
+        "sequence": 11,
+        "projectId": "0e7135c53a49c8034497376a364367d8a175944bed3e9ffbb7fd6f9c2bd5eacd",
+        "operationId": "annotation.create",
+        "receiptId": "f6ce6f1f-e587-4f2c-9281-5587f932b672"
+      }
+    ],
+    "cursor": 11
+  },
+  "alive": {
+    "count": 235480,
+    "lost": false
+  },
+  "note": {
+    "schemaVersion": 1,
+    "id": "9e1b83df-445e-498b-86b8-d86b5ed7e399",
+    "revision": 1,
+    "name": "取消后复查",
+    "sources": [
+      {
+        "id": "0f5ca761910399e9cb21d9c27d98f76b9682540e962d61a6e703d4c91c397041",
+        "revision": 1
+      }
+    ],
+    "assets": [],
+    "provenance": {
+      "actorId": "local",
+      "createdAt": "2026-12-15T22:58:02.146Z",
+      "operationId": "annotation.create",
+      "operationVersion": "1.0.0",
+      "engineVersion": "0.0.1-m0.0",
+      "inputs": [
+        {
+          "id": "0f5ca761910399e9cb21d9c27d98f76b9682540e962d61a6e703d4c91c397041",
+          "revision": 1
+        }
+      ],
+      "parametersHash": "2e0c80636a11f42a4e480734f6c07e5c406d486237ce41fe1db0168fab6b1f71"
+    },
+    "kind": "annotation",
+    "payload": {
+      "anchor": {
+        "kind": "molecular-object",
+        "parserVersion": "archive-v1",
+        "instance": {
+          "structure": {
+            "id": "0f5ca761910399e9cb21d9c27d98f76b9682540e962d61a6e703d4c91c397041",
+            "revision": 1
+          },
+          "sha256": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+          "modelId": "1",
+          "instanceId": "deposited",
+          "frameId": "source:4b9e6a0a9ead8a1bd6d3a732842d7d4949208910992952551aa3162f07394659",
+          "unit": "angstrom"
+        },
+        "objectIds": [
+          "4b9e6a0a9ead8a1bd6d3a732842d7d4949208910992952551aa3162f07394659.1071"
+        ],
+        "granularity": "atom"
+      },
+      "text": "原始行 B",
+      "label": "取消后复查"
+    }
+  }
+}
