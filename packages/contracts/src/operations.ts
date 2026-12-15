@@ -1,0 +1,101 @@
+import { z } from 'zod';
+import {
+  annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
+  project, receipt, revision, scene, selection, structure, text,
+  type Artifact, type OperationError,
+} from './schemas.js';
+
+const effect = z.enum(['read', 'import', 'derive', 'draft-write', 'comment-write', 'commit', 'export', 'workspace-admin']);
+const summary = z.strictObject({
+  id: text, version: text, description: text, effect, mode: z.enum(['sync', 'job']),
+  permissions: z.array(text).min(1), errorCodes: z.array(errorCode), kinds: z.array(z.enum(kinds)),
+});
+const schema = z.record(text, z.json());
+const description = summary.extend({ inputSchema: schema, outputSchema: schema });
+export type OperationDescription = z.infer<typeof description>;
+
+type Kind = Artifact['kind'];
+type Code = OperationError['code'];
+function operation<const Id extends string, Input, Output>(
+  id: Id, description: string, effect: OperationDescription['effect'], permission: string,
+  input: z.ZodType<Input>, output: z.ZodType<Output>, kinds: Kind[] = [], errors: Code[] = [],
+) {
+  const errorCodes: Code[] = ['INVALID_INPUT', 'NOT_FOUND', 'PERMISSION_DENIED', ...errors];
+  const mode: OperationDescription['mode'] = effect === 'import' ? 'job' : 'sync';
+  return { id, version: '1.0.0' as const, description, effect, permissions: [permission], mode, errorCodes, kinds, input, output };
+}
+
+const object = z.strictObject;
+const scope = object({ projectId: text });
+const discovery = scope.partial();
+const fixed = scope.extend({ ref: artifactRef });
+const update = scope.extend({ id: text, expectedRevision: revision });
+const named = scope.extend({ name: text });
+const committed = object({ ref: artifactRef });
+const unresolved: Code[] = ['UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING'];
+const jobRef = scope.extend({ jobId: text });
+const job = object({
+  jobId: text, status: z.enum(['queued', 'running', 'succeeded', 'failed', 'cancelled']),
+  receipt: receipt.optional(), errorCode: errorCode.optional(),
+});
+const cursor = z.int().nonnegative();
+const event = object({ sequence: cursor, projectId: text, operationId: text, receiptId: text.optional(), jobId: text.optional() });
+
+export const operations = [
+  operation('operation.list', 'List authorized operations', 'read', 'operation:read',
+    discovery, object({ operations: z.array(description) })),
+  operation('operation.describe', 'Read a versioned operation schema', 'read', 'operation:read',
+    discovery.extend({ id: text, version: text }), description),
+  operation('workspace.inspect', 'Inspect the current workspace', 'read', 'workspace:read',
+    object({}), object({ workspaceId: text })),
+  operation('project.list', 'List accessible projects', 'read', 'project:read',
+    object({}), object({ projects: z.array(project) })),
+  operation('project.create', 'Create a project', 'workspace-admin', 'project:create',
+    object({ name: text }), project),
+  operation('project.inspect', 'Inspect project metadata', 'read', 'project:read', scope, project),
+  operation('artifact.list', 'List current artifact references', 'read', 'artifact:read',
+    scope.extend({ kind: z.enum(kinds).optional() }), object({ refs: z.array(artifactRef) }), kinds),
+  operation('artifact.get', 'Read one fixed revision', 'read', 'artifact:read', fixed, artifact, kinds),
+  operation('asset.read', 'Read verified asset bytes', 'read', 'asset:read',
+    scope.extend({ assetId: text }), object({ asset: assetRef, base64: z.base64() }), kinds, ['LIMIT_EXCEEDED']),
+  operation('structure.import', 'Import a staged structure', 'import', 'structure:import',
+    named.extend({ uploadId: text, format, assemblyId: text.optional(), operatorId: text.optional() }),
+    object({ jobId: text }), ['structure'], ['UNSUPPORTED_FORMAT', 'UNSUPPORTED_ASSEMBLY', 'LIMIT_EXCEEDED', 'CANCELLED']),
+  operation('structure.inspect', 'Read indexed structure metadata', 'read', 'artifact:read', fixed, structure, ['structure']),
+  operation('selection.resolve', 'Resolve a set of source objects', 'read', 'artifact:read',
+    scope.extend(selection.shape), selection, ['structure', 'selection'], unresolved),
+  operation('selection.save', 'Save an anchored selection', 'commit', 'artifact:write',
+    named.extend(selection.shape), committed, ['selection'], unresolved),
+  operation('selection.get', 'Read a saved selection', 'read', 'artifact:read', fixed, selection, ['selection']),
+  operation('measurement.create', 'Record a same-frame distance', 'derive', 'artifact:write',
+    named.extend(endpoints.shape), committed.extend(measurement.shape), ['measurement'], [...unresolved, 'FRAME_MISMATCH']),
+  operation('annotation.create', 'Create an anchored annotation', 'commit', 'artifact:write',
+    named.extend(annotation.shape), committed, ['annotation'], unresolved),
+  operation('annotation.update', 'Revise annotation text', 'commit', 'artifact:write',
+    update.extend({ text }), committed, ['annotation'], ['REVISION_CONFLICT']),
+  operation('scene.create', 'Save an initial scene', 'commit', 'artifact:write',
+    named.extend({ scene }), committed, ['scene']),
+  operation('scene.save', 'Revise a scene', 'commit', 'artifact:write',
+    update.extend({ scene }), committed, ['scene'], ['REVISION_CONFLICT']),
+  operation('history.diff', 'Compare fixed revisions', 'read', 'artifact:read',
+    scope.extend({ from: artifactRef, to: artifactRef }),
+    object({ from: artifactRef, to: artifactRef, changedPaths: z.array(text) }), kinds),
+  operation('history.restore', 'Restore an old revision as a new revision', 'commit', 'artifact:write',
+    fixed.extend({ expectedRevision: revision }), committed.extend({ restoredFrom: artifactRef }),
+    ['annotation', 'scene'], ['REVISION_CONFLICT']),
+  operation('job.get', 'Read job state', 'read', 'job:read', jobRef, job),
+  operation('job.cancel', 'Request cancellation before commit', 'commit', 'job:cancel', jobRef, job, [], ['CANCELLED']),
+  operation('events.subscribe', 'Resume events after a cursor', 'read', 'events:read',
+    scope.extend({ after: cursor }), object({ events: z.array(event), cursor })),
+] as const;
+
+export type OperationId = typeof operations[number]['id'];
+type Definition<Id> = Extract<typeof operations[number], { id: Id }>;
+export type OperationInput<Id extends OperationId> = z.infer<Definition<Id>['input']>;
+export type OperationOutput<Id extends OperationId> = z.infer<Definition<Id>['output']>;
+
+export function getOperation(id: string, version: string) {
+  const operation = operations.find(item => item.id === id && item.version === version);
+  if (!operation) throw new Error('Unsupported operation ' + id + '@' + version);
+  return operation;
+}

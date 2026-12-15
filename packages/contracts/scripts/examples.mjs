@@ -1,0 +1,45 @@
+// Contract inputs only. Project IDs and upload handles are illustrative.
+const scope = { projectId: 'demo' };
+const named = { ...scope, name: 'A' };
+const ref = { id: 'archive', revision: 1 };
+const fixed = { ...scope, ref };
+const scene = { structure: ref, annotations: [], measurements: [], display: {} };
+const job = { ...scope, jobId: 'import-1' };
+const namespace = '0ddb5dab5a2cfb6c922a9978655da28c79ac58b73caff5482af5b266ccdfb5a7';
+const anchor = {
+  kind: 'molecular-object', parserVersion: 'archive-v1', granularity: 'atom',
+  instance: {
+    structure: ref, modelId: '1', assemblyId: '1', operatorId: '1',
+    instanceId: 'assembly:1/operator:1', unit: 'angstrom',
+    sha256: '4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434',
+    frameId: 'source:' + namespace,
+  },
+  objectIds: [namespace + '.2240'],
+};
+const first = { id: 'scene', revision: 1 };
+export const examples = {
+  'operation.list': scope,
+  'operation.describe': { ...scope, id: 'artifact.get', version: '1.0.0' },
+  'workspace.inspect': {},
+  'project.list': {},
+  'project.create': { name: 'Demo' },
+  'project.inspect': scope,
+  'artifact.list': scope,
+  'artifact.get': fixed,
+  'asset.read': { ...scope, assetId: 'source' },
+  'structure.import': { ...named, uploadId: 'upload-1', format: 'mmCIF', assemblyId: '1', operatorId: '1' },
+  'structure.inspect': fixed,
+  'selection.resolve': { ...scope, anchor },
+  'selection.save': { ...named, anchor },
+  'selection.get': { ...scope, ref: { id: 'selection', revision: 1 } },
+  'measurement.create': { ...named, from: anchor, to: { ...anchor, objectIds: [namespace + '.2285'] } },
+  'annotation.create': { ...named, anchor, label: 'A', text: 'Check source' },
+  'annotation.update': { ...scope, id: 'annotation', expectedRevision: 1, text: 'Reviewed' },
+  'scene.create': { ...named, scene },
+  'scene.save': { ...scope, id: 'scene', expectedRevision: 1, scene },
+  'history.diff': { ...scope, from: first, to: { id: 'scene', revision: 2 } },
+  'history.restore': { ...scope, ref: first, expectedRevision: 2 },
+  'job.get': job,
+  'job.cancel': job,
+  'events.subscribe': { ...scope, after: 0 },
+};
