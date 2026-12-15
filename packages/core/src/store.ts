@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
@@ -54,7 +55,7 @@ function requireText(...values: string[]) {
 }
 
 // Called only while holding the workspace writer lock.
-export function openStore(workspace: string) {
+export function openStore(workspace: string, currentIdentity?: CurrentIdentity) {
   const db = new DatabaseSync(join(workspace, 'core.sqlite'));
   try {
     const version = db.prepare('PRAGMA user_version').get()!.user_version;
@@ -63,14 +64,23 @@ export function openStore(workspace: string) {
     const files = assetFiles(workspace);
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
-    return { store: methods(db, files), close: () => db.close() };
+    return { store: methods(db, files, currentIdentity), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
   }
 }
 
-function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>) {
+function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, currentIdentity?: CurrentIdentity) {
+  function check(permission: string, projectId: string, actorId?: string) {
+    const identity = requireIdentity(currentIdentity);
+    if (actorId !== undefined && identity.actorId !== actorId) {
+      fail('PERMISSION_DENIED', 'The actor must match the current identity.');
+    }
+    requireText(projectId);
+    authorize(identity, permission, projectId);
+  }
+
   function commit(context: Context, operationId: string, input: object, publish: () => ArtifactRef[]): Receipt {
     const { projectId, actorId, idempotencyKey } = context;
     requireText(projectId, actorId, idempotencyKey);
@@ -104,6 +114,8 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>) {
   }
 
   function createProject(context: Context, name: string) {
+    context = { ...context };
+    check('project:create', context.projectId, context.actorId);
     requireText(name);
     const { projectId } = context;
     return commit(context, 'project.create', { projectId, name }, () => {
@@ -114,6 +126,8 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>) {
   }
 
   function commitImport(context: Context, input: Import) {
+    context = { ...context };
+    check('structure:import', context.projectId, context.actorId);
     const { projectId } = context;
     const { id, name, parserVersion, source, index } = input;
     requireText(projectId, id, name, parserVersion);
@@ -136,6 +150,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>) {
   }
 
   function readArtifact(projectId: string, ref: ArtifactRef): StoredRevision {
+    check('artifact:read', projectId);
     const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=?')
       .get(projectId, ref.id, ref.revision);
     if (!row) fail('NOT_FOUND', 'Unknown artifact revision.');
@@ -143,25 +158,51 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>) {
   }
 
   function readAsset(projectId: string, assetId: string) {
+    check('asset:read', projectId);
     const row = db.prepare('SELECT sha256 FROM asset_ref WHERE project_id=? AND sha256=?').get(projectId, assetId);
     if (!row) fail('NOT_FOUND', 'Unknown project asset.');
     return files.read(String(row.sha256));
   }
 
   function listProjects() {
+    const identity = requireIdentity(currentIdentity);
     return db.prepare('SELECT project_id, name FROM project ORDER BY project_id').all()
-      .map(row => ({ projectId: String(row.project_id), name: String(row.name) }));
+      .map(row => ({ projectId: String(row.project_id), name: String(row.name) }))
+      .filter(project => identity.can('project:read', project.projectId) === true);
   }
 
   function listArtifacts(projectId: string): ArtifactRef[] {
+    check('artifact:read', projectId);
     return db.prepare('SELECT id, revision FROM revision WHERE project_id=? ORDER BY id, revision').all(projectId)
       .map(row => ({ id: String(row.id), revision: Number(row.revision) }));
   }
 
   function listReceipts(projectId: string): Receipt[] {
+    check('events:read', projectId);
     return db.prepare(`SELECT content FROM receipt JOIN event USING (receipt_id)
       WHERE receipt.project_id=? ORDER BY sequence`).all(projectId).map(row => JSON.parse(String(row.content)));
   }
 
-  return { createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts };
+  function inspectProject({ projectId }: { projectId: string }) {
+    check('project:read', projectId);
+    const project = db.prepare('SELECT name FROM project WHERE project_id=?').get(projectId);
+    if (!project) fail('NOT_FOUND', 'Unknown project.');
+    return { projectId, name: String(project.name) };
+  }
+
+  function readEvents({ projectId, after }: { projectId: string; after: number }) {
+    check('events:read', projectId);
+    if (!Number.isSafeInteger(after) || after < 0) fail('INVALID_INPUT', 'Invalid event cursor.');
+    const events = db.prepare(`SELECT sequence, operation_id, receipt_id FROM event
+      WHERE project_id=? AND sequence>? ORDER BY sequence`).all(projectId, after).map(row => ({
+      sequence: Number(row.sequence), projectId,
+      operationId: String(row.operation_id), receiptId: String(row.receipt_id),
+    }));
+    return { events, cursor: events.at(-1)?.sequence ?? after };
+  }
+
+  return {
+    createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
+    inspectProject, readEvents,
+  };
 }
