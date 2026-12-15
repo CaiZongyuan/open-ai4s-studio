@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createCore } from '@open-ai4s/core';
+import { operations } from '@open-ai4s/contracts';
 import { discoverService, mountService } from '@open-ai4s/server';
 
 const cwd = resolve('../terminal');
@@ -60,7 +61,8 @@ try {
   assert.deepEqual(await command(['serve']), listening);
   assert.deepEqual((await command(['project', 'list'])).output.projects, [saved.output]);
   const catalog = await command(['operation', 'list', '--project', projectId]);
-  assert.equal(catalog.output.operations.length, 24);
+  const ids = catalog.output.operations.map(op => op.id);
+  assert.deepEqual(ids.sort(), operations.map(op => op.id).sort());
   const entry = await command(['operation', 'describe', 'selection.get', '--project', projectId]);
   assert.deepEqual(entry.output, catalog.output.operations.find(op => op.id === 'selection.get'));
   const imported = await command(['structure', 'import', '1HHO.cif', '--project', projectId]);

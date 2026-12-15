@@ -29,7 +29,7 @@ try {
     settings.push('  "' + name + '@' + version + '": file:../' + file);
   }
   const client = install('terminal', ['cli']);
-  const host = install('host', ['core', 'server']);
+  const host = install('host', ['core', 'server', 'contracts']);
   execFileSync(process.execPath, [pnpm, 'exec', 'sci-artifact', '--help'], { cwd: client, stdio: 'inherit' });
   copyFileSync('../../fixtures/data/1HHO.cif', join(client, '1HHO.cif'));
   copyFileSync('test/commands.mjs', join(host, 'commands.mjs'));

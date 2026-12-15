@@ -40,6 +40,7 @@ export function assetFiles(workspace: string) {
   }
 
   function read(hash: string): Uint8Array {
+    if (!existsSync(location(hash))) fail('NOT_FOUND', 'Missing local asset.', ['assetId']);
     const bytes = readFileSync(location(hash));
     if (digest(bytes) !== hash) fail('ASSET_CORRUPT', 'Stored asset failed SHA-256 verification.');
     return bytes;

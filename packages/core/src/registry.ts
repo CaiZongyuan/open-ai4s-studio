@@ -43,7 +43,8 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
       parse(value) {
         const parsed = input.safeParse(value);
         if (!parsed.success) {
-          const missing = parsed.error.issues.map(issue => issue.path.join('.')).filter(Boolean);
+          const missing = parsed.error.issues.flatMap(issue => issue.code === 'unrecognized_keys'
+            ? issue.keys.map(key => [...issue.path, key].join('.')) : [issue.path.join('.')]).filter(Boolean);
           if (id === 'structure.import' && missing.includes('format')) {
             fail('UNSUPPORTED_FORMAT', 'Choose mmCIF or PDB.', ['format']);
           }
@@ -191,6 +192,16 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     const context = { projectId: input.projectId, actorId, idempotencyKey };
     const receipt = storage.revise(context, { operationId: 'history.restore', input, source }, packageInfo.version);
     return { output: { ref: receipt.resultRefs[0], restoredFrom: input.ref }, receipt };
+  });
+
+  bind('scene.exportMVS', ({ projectId, ref }) => {
+    const scene = ingest.get({ projectId, ref });
+    if (scene.kind !== 'scene' || !scene.payload.mvs || !scene.assets.length) {
+      fail('UNSUPPORTED_FORMAT', 'Choose a scene with a supported MVS document.', ['scene.mvs']);
+    }
+    const { asset, bytes } = storage.readAssetRecord(projectId, scene.assets[0].assetId);
+    const warnings = ['Keep 1HHO.cif alongside the MVSJ.', 'Studio layout, visibility and selection references stay in Core.'];
+    return { output: { ref, asset, mvsj: new TextDecoder().decode(bytes), warnings } };
   });
 
   return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };

@@ -39,6 +39,7 @@ export const examples = {
   'scene.save': { ...scope, id: 'scene', expectedRevision: 1, scene },
   'history.diff': { ...scope, from: first, to: { id: 'scene', revision: 2 } },
   'history.restore': { ...scope, ref: first, expectedRevision: 2 },
+  'scene.exportMVS': { ...scope, ref: first },
   'job.get': job,
   'job.cancel': job,
   'events.subscribe': { ...scope, after: 0 },
