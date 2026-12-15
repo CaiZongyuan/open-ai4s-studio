@@ -19,6 +19,8 @@ export interface ViewerSelection {
   granularity: 'atom' | 'residue' | 'chain' | 'component';
 }
 
+export type ViewScope = { projectId: string; viewerId: string; scene: { id: string; revision: number } };
+
 export type ViewerEvent = { source: StructureSource } & (
   | { type: 'loading' }
   | { type: 'ready'; atomCount: number; renderer: string; record: number }
@@ -95,6 +97,9 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
   let disposed = false;
   let controller: AbortController | undefined;
   let session: Session | undefined;
+  let scope: ViewScope | undefined;
+  let selection: ReturnType<Session['select']> | undefined;
+  let representation = 'cartoon';
   const observer = new ResizeObserver(() => session?.plugin.handleResize());
   observer.observe(frame);
   frame.onkeydown = event => {
@@ -106,15 +111,19 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
     controller = undefined;
     session?.dispose();
     session = undefined;
+    scope = undefined;
+    selection = undefined;
+    representation = 'cartoon';
     frame.replaceChildren();
   }
 
-  async function load(input: StructureSource) {
+  async function load(input: StructureSource, binding?: ViewScope) {
     if (disposed) throw new Error('VIEWER_DISPOSED');
     cancel();
     controller = new AbortController();
     const { signal } = controller;
     const source = Object.freeze(structuredClone(input));
+    scope = binding && structuredClone(binding);
     frame.style.visibility = 'visible';
     const stage = document.createElement('div');
     stage.style.cssText = 'position:absolute;inset:0';
@@ -133,7 +142,7 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
       signal.throwIfAborted();
       pending = await mountViewer(stage, new Uint8Array(bytes), anchor => {
         if (!signal.aborted && session) {
-          session.select(anchor);
+          selection = session.select(anchor);
           ports.emit({ type: 'selection', source, instanceId: anchor.instance.instanceId,
             objectIds: anchor.objectIds, granularity: anchor.granularity });
         }
@@ -161,7 +170,7 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
     return session;
   }
 
-  return {
+  const viewer = {
     load, cancel,
     setGranularity(level: 'atom' | 'residue' | 'chain') { active().setGranularity(level); },
     setVisible(visible: boolean) { frame.style.visibility = visible ? 'visible' : 'hidden'; },
@@ -179,18 +188,54 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
       canvas.commit(true);
       canvas.requestDraw();
     },
-    setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol' | number) {
-      return active().setStyle(type, color);
+    async setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol' | number) {
+      const current = active();
+      await current.setStyle(type, color);
+      if (session === current) representation = type;
     },
-    clearSelection() { active().plugin.managers.interactivity.lociSelects.deselectAll(); },
+    clearSelection() {
+      active().plugin.managers.interactivity.lociSelects.deselectAll();
+      selection = undefined;
+    },
     select(pick: ViewerSelection, focus = false) {
       const current = active();
       const index = [...current.indexes.values()].find(entry => entry.instance.instanceId === pick.instanceId);
       if (!index) throw new Error('INSTANCE_MISMATCH');
       const anchor = index.anchor(pick.objectIds, pick.granularity);
       const selected = current.select(anchor);
+      selection = selected;
       if (focus) current.focus(anchor);
-      return selected.objectIds;
+      return [...selected.objectIds];
+    },
+    viewState() {
+      const indexes = active().indexes;
+      const index = selection ? indexes.get(selection.instance.operatorId ?? 'deposited')
+        : indexes.size === 1 ? indexes.values().next().value : undefined;
+      if (!index) throw new Error('AMBIGUOUS_OPERATOR');
+      const { frameId, structure } = index.instance;
+      const anchor = selection && {
+        ...selection, objectIds: [...selection.objectIds], instance: { ...selection.instance, structure: { ...structure } },
+      };
+      return { scope: structuredClone(scope), structure: { ...structure }, frameId, camera: { ...viewer.camera(), representation },
+        ...(anchor ? { selection: anchor } : {}) };
+    },
+    async capture(signal?: AbortSignal) {
+      const current = active();
+      const canvas = current.plugin.canvas3d!;
+      const element = frame.querySelector('canvas');
+      if (!element || !scope || frame.style.visibility === 'hidden') throw new Error('VIEWER_UNAVAILABLE');
+      const previous = canvas.didDraw.value;
+      canvas.requestDraw();
+      while (previous === canvas.didDraw.value) {
+        signal?.throwIfAborted();
+        if (session !== current || canvas.webgl.gl.isContextLost()) throw new Error('VIEWER_UNAVAILABLE');
+        await new Promise(requestAnimationFrame);
+      }
+      if (session !== current || canvas.webgl.gl.isContextLost()) throw new Error('VIEWER_UNAVAILABLE');
+      const base64 = element.toDataURL('image/png').split(',')[1];
+      const { scope: binding, ...state } = viewer.viewState();
+      return { ...state, ...binding!, renderer: 'Mol*', rendererVersion: '5.14.0', createdAt: new Date().toISOString(),
+        width: element.width, height: element.height, mediaType: 'image/png' as const, base64 };
     },
     reset() { session?.plugin.canvas3d!.requestCameraReset({ durationMs: 0 }); },
     dispose() {
@@ -202,4 +247,38 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
       frame.remove();
     },
   };
+  return viewer;
+}
+
+// Only the host that owns both view handles can request one-way synchronization.
+export function followViewer(source: ReturnType<typeof createViewer>, target: ReturnType<typeof createViewer>, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const { frameId, scope } = source.viewState();
+  const destination = target.viewState();
+  if (!scope || !destination.scope || scope.projectId !== destination.scope.projectId ||
+      scope.viewerId === destination.scope.viewerId || destination.frameId !== frameId) throw new Error('FRAME_MISMATCH');
+  let last = '';
+  let request: number;
+  function sync() {
+    if (signal.aborted) return;
+    try {
+      const state = source.viewState();
+      const current = target.viewState();
+      if (state.frameId !== frameId || current.frameId !== frameId ||
+          JSON.stringify(state.scope) !== JSON.stringify(scope) ||
+          JSON.stringify(current.scope) !== JSON.stringify(destination.scope)) return;
+      const serialized = JSON.stringify(state);
+      if (last !== serialized) {
+        target.setCamera(state.camera);
+        if (state.selection) target.select({ ...state.selection, instanceId: state.selection.instance.instanceId });
+        else target.clearSelection();
+        last = serialized;
+      }
+      request = requestAnimationFrame(sync);
+    } catch { return; } // Detach if either Viewer was unloaded.
+  }
+  sync();
+  const stop = () => cancelAnimationFrame(request);
+  signal.addEventListener('abort', stop, { once: true });
+  return stop;
 }

@@ -6,6 +6,7 @@ import { createRegistry } from './registry.js';
 import type { OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity } from './access.js';
 export type { CurrentIdentity, Identity } from './access.js';
+export type { ViewerGrant } from './viewer.js';
 
 export async function createCore({ workspace, currentIdentity }: {
   workspace: string;
@@ -52,11 +53,12 @@ export async function createCore({ workspace, currentIdentity }: {
     store: storage.store,
     uploads: { stage: registry.stage },
     observations: {
-      bundle: (input: OperationInput<'observation.bundle'>): OperationOutput<'observation.bundle'> =>
+      bundle: (input: OperationInput<'observation.bundle'>): OperationOutput<'observation.bundle'> | Promise<OperationOutput<'observation.bundle'>> =>
         operations.call('observation.bundle', input),
     },
     viewer: {
-      snapshot: (input: OperationInput<'viewer.snapshot'>): OperationOutput<'viewer.snapshot'> =>
+      attach: registry.attachViewer,
+      snapshot: (input: OperationInput<'viewer.snapshot'>): OperationOutput<'viewer.snapshot'> | Promise<OperationOutput<'viewer.snapshot'>> =>
         operations.call('viewer.snapshot', input),
     },
     scenes: {

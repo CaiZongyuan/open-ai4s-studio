@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Artifact, ArtifactRef, OperationInput, OperationOutput } from '@open-ai4s/contracts';
-import type { Identity } from './access.js';
+import { requireIdentity, type CurrentIdentity, type Identity } from './access.js';
 import { fail } from './assets.js';
+import type { viewerBridge } from './viewer.js';
 
 type Request = OperationInput<'observation.bundle'>;
 type Bundle = OperationOutput<'observation.bundle'>;
@@ -14,23 +15,19 @@ type Baseline = {
   refs: ArtifactRef[];
   visual: boolean;
   viewerId?: string;
+  epoch?: string;
 };
 
 const maxPageBytes = 1024 * 1024;
 const maxPageSize = 50;
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 
-export function snapshot(input: OperationInput<'viewer.snapshot'>): OperationOutput<'viewer.snapshot'> {
-  if (input.maxPixels === 0 || (input.maxBytes ?? 0) > maxPageBytes) {
-    fail('LIMIT_EXCEEDED', 'Provide a positive pixel budget and at most 1 MiB.', ['maxPixels', 'maxBytes']);
-  }
-  fail('VIEWER_UNAVAILABLE', 'Connect an authorized viewer and retry.', ['viewerId']);
-}
-
 export function observations(
   list: (projectId: string) => ArtifactRef[],
   get: (input: OperationInput<'artifact.get'>) => Artifact,
   version: string,
+  bridge: ReturnType<typeof viewerBridge>,
+  currentIdentity?: CurrentIdentity,
 ) {
   // A cursor holds only a position and immutable references. Recheck grants on every read.
   const pages = new Map<string, { baseline: Baseline; offset: number }>();
@@ -51,12 +48,13 @@ export function observations(
     const baseline: Baseline = {
       observationId: randomUUID(), createdAt: new Date().toISOString(), actorId,
       projectId: input.projectId, refs, visual: input.visual ?? false, viewerId: input.viewerId,
+      epoch: bridge.generation(input.viewerId),
     };
     return { baseline, offset: 0 };
   }
 
-  function observe(baseline: Baseline, offset: number, identity: Identity, input: Request): Item {
-    const { projectId, viewerId } = baseline;
+  function observe(baseline: Baseline, offset: number, identity: Identity, capture: () => OperationOutput<'viewer.snapshot'>): Item {
+    const { projectId } = baseline;
     const ref = baseline.refs[offset];
     const operationId = ref ? 'artifact.get' : 'viewer.snapshot';
     const permission = ref ? 'artifact:read' : 'viewer:snapshot';
@@ -66,24 +64,44 @@ export function observations(
     }
     try {
       if (ref) return { ...common, status: 'ok', evidence: [ref], artifact: get({ projectId, ref }) };
-      const image = snapshot({ projectId, viewerId, maxBytes: input.maxBytes, maxPixels: input.maxPixels });
+      const image = capture();
       return { ...common, status: 'ok', image, evidence: image.sources };
     } catch (error) {
       if (!(error instanceof Error && 'code' in error)) throw error;
       const { code, message: reason } = error;
-      if (code === 'NOT_FOUND') return { ...common, status: 'missing', code, evidence: [ref], reason };
+      if (code === 'NOT_FOUND') return { ...common, status: 'missing', code, evidence: ref ? [ref] : [], reason };
+      if (code === 'PERMISSION_DENIED') return { ...common, status: 'denied', code, evidence: [], reason };
       if (code === 'VIEWER_UNAVAILABLE') return { ...common, status: 'unavailable', code, evidence: [], reason };
       if (code === 'LIMIT_EXCEEDED') return { ...common, status: 'limit', code, evidence: [], reason };
       throw error;
     }
   }
 
-  function bundle(input: Request, identity: Identity): Bundle {
+  function bundle(input: Request, identity: Identity) {
     const { pageSize = 20, maxBytes = 65536 } = input;
     if (pageSize > maxPageSize || maxBytes > maxPageBytes) {
       fail('LIMIT_EXCEEDED', 'Use at most 50 items and 1 MiB per page.', ['pageSize', 'maxBytes']);
     }
     const { baseline, offset } = start(input, identity.actorId);
+    const { projectId, viewerId, actorId, epoch, refs } = baseline;
+    if (baseline.visual && offset + pageSize > refs.length && identity.can('viewer:snapshot', projectId)) {
+      const finish = (capture: () => OperationOutput<'viewer.snapshot'>) => {
+        const user = requireIdentity(currentIdentity);
+        if (actorId !== user.actorId || !user.can('project:read', projectId) || !user.can('artifact:read', projectId)) {
+          fail('PERMISSION_DENIED', 'Observation scope changed.');
+        }
+        return assemble(baseline, offset, user, pageSize, maxBytes, capture);
+      };
+      try {
+        return bridge.snapshot({ projectId, viewerId, maxBytes, maxPixels: input.maxPixels }, actorId, epoch, refs)
+          .then(image => finish(() => image), error => finish(() => { throw error; }));
+      } catch (error) { return finish(() => { throw error; }); }
+    }
+    return assemble(baseline, offset, identity, pageSize, maxBytes, () => fail('VIEWER_UNAVAILABLE', 'No live view.'));
+  }
+
+  function assemble(baseline: Baseline, offset: number, identity: Identity, pageSize: number, maxBytes: number,
+    capture: () => OperationOutput<'viewer.snapshot'>): Bundle {
     const { observationId, createdAt } = baseline;
     const total = baseline.refs.length + Number(baseline.visual);
     const cursor = randomUUID();
@@ -98,7 +116,7 @@ export function observations(
       };
     }
     for (let i = offset; i < Math.min(total, offset + pageSize); i++) {
-      const item = observe(baseline, i, identity, input);
+      const item = observe(baseline, i, identity, capture);
       items.push(item);
       if (bytes(page()) <= maxBytes) continue;
       items.pop();
