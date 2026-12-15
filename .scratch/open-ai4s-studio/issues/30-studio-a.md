@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** studio-a
 
-**Integrated commit:** -
+**Integrated commit:** dcf26db67c61396c9576bd2702ad41ab8f8d9eb6
 
 **阶段** M2 · UI-01 · US-30  
 **验收依据** 计划 v0.5 §6–7、§11、§15 M2，Spec D06 · T2、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 从资源树显隐、切换场景、选择对象、定位属性、保存场景并重开。
-- [ ] 视角对比保持共同来源。
-- [ ] 为 M3/M4 能力保留自然扩展位置。
-- [ ] 空项目、导入失败、只读、未保存、服务离线和恢复有真实反馈。
-- [ ] 桌面、窄屏抽屉与键盘焦点可操作，工具条不遮住目标，未交付动作不伪装可用。
-- [ ] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
+- [x] 从资源树显隐、切换场景、选择对象、定位属性、保存场景并重开。
+- [x] 视角对比保持共同来源。
+- [x] 为 M3/M4 能力保留自然扩展位置。
+- [x] 空项目、导入失败、只读、未保存、服务离线和恢复有真实反馈。
+- [x] 桌面、窄屏抽屉与键盘焦点可操作，工具条不遮住目标，未交付动作不伪装可用。
+- [x] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 08a144d957c739e36ca25c58c4708fd8918c856b Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 843212bf2cf9d378f179218f7027c53ee1b6c566 Compared against studio-a baseline, replaying browser tests.
+
+2026-12-15 PM integrated 843212bf2cf9d378f179218f7027c53ee1b6c566 PM independent Chromium & integrated tests. CI 49627295052. A-layout screenshot compared with studio-a. Two scenes, dirty state, offline reconnect, mobile drawers, read-only and failed import.
