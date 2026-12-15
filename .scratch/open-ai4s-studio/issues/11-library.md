@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** library
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 2fa6471289284db2d74aab8e0450f31543868c65 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review d62d3d9ab1edfd30d8eb22944fefa1dc44a84e9a Lifecycle and access checks.
