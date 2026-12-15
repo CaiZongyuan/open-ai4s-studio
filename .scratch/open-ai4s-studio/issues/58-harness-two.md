@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** harness-two
 
-**Integrated commit:** -
+**Integrated commit:** 6b8a4b9d61e1419049d3f0481f92e0bb8275cff3
 
 **阶段** M5 · AGENT-02 · US-58  
 **验收依据** 计划 v0.5 §9、§11.2–11.3、§15 M5，Spec D06–D08、D11 · T2  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 每个宿主都提供固定引用、回执、重连和授权证据。
-- [ ] CLI 与外部浏览器保底路径可复现，明确各自可用的嵌入能力。
-- [ ] 同一宿主两个会话不能计为两个。
-- [ ] 任一真实宿主不可用时标记该项未验收。
-- [ ] 模拟仅补充异常覆盖，禁止将其计入通过数。
-- [ ] 记录授权、实际会话和回执，明确宿主能力、真实通过项和未覆盖项。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 每个宿主都提供固定引用、回执、重连和授权证据。
+- [x] CLI 与外部浏览器保底路径可复现，明确各自可用的嵌入能力。
+- [x] 同一宿主两个会话不能计为两个。
+- [x] 任一真实宿主不可用时标记该项未验收。
+- [x] 模拟仅补充异常覆盖，禁止将其计入通过数。
+- [x] 记录授权、实际会话和回执，明确宿主能力、真实通过项和未覆盖项。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed bbe98d0fca264843c485fca6371680d50a3dea8f Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review e0439c7fa062e1c325df5a5bc14c1012b90ff5e7 Independent Codex and Claude host comparison.
+
+2026-12-15 PM integrated e0439c7fa062e1c325df5a5bc14c1012b90ff5e7 Reviewer baseline. CI 49665247973. PM reran compare at 6b8a4b9, two genuine hosts, 43 unique records each. Automated review, zero human participants. Codex runtime via receiver, standalone codex exec unverified.
