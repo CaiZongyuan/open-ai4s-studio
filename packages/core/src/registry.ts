@@ -10,13 +10,15 @@ import { ingestion } from './ingest.js';
 import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
 import { comments } from './comments.js';
-import { observations, snapshot } from './observation.js';
+import { observations } from './observation.js';
+import { viewerBridge } from './viewer.js';
 import { diff, sceneSources } from './history.js';
 import packageInfo from '../package.json' with { type: 'json' };
 
 type Options = { version?: string; idempotencyKey?: string; background?: boolean };
 type Result<Output> = { output: Output; receipt: Receipt };
-type Completion<Id, T> = Id extends 'structure.import' ? Promise<T> : T;
+type Completion<Id, T> = Id extends 'structure.import' ? Promise<T>
+  : Id extends 'observation.bundle' | 'viewer.snapshot' ? MaybeAsync<T> : T;
 type MaybeAsync<T> = T | Promise<T>;
 type Handled<T> = { output: T; receipt?: Receipt };
 type Binding = {
@@ -211,18 +213,21 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     return { output: { ref, asset, mvsj: new TextDecoder().decode(bytes), warnings } };
   });
 
-  const observation = observations(projectId => store.listArtifacts(projectId, true), ingest.get, version);
+  const bridge = viewerBridge(storage, currentIdentity);
+  const observation = observations(projectId => store.listArtifacts(projectId, true), ingest.get, version, bridge, currentIdentity);
   bind('observation.bundle', (input, identity) => {
     store.inspectProject(input);
-    return { output: observation.bundle(input, identity) };
+    const result = observation.bundle(input, identity);
+    return result instanceof Promise ? result.then(output => ({ output })) : { output: result };
   });
-  bind('viewer.snapshot', input => {
+  bind('viewer.snapshot', (input, identity) => {
     store.inspectProject(input);
-    return { output: snapshot(input) };
+    return bridge.snapshot(input, identity.actorId, bridge.generation(input.viewerId)).then(output => ({ output }));
   });
 
   return {
     bind, operations: { invoke, call }, stage: ingest.stage,
-    clear() { ingest.clear(); observation.clear(); },
+    attachViewer: bridge.attach,
+    clear() { bridge.clear(); ingest.clear(); observation.clear(); },
   };
 }

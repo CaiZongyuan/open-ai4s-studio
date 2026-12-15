@@ -8,6 +8,7 @@
     "build": "tsc && esbuild index.ts --bundle --platform=browser --format=esm --minify --outfile=dist/index.js",
     "test": "node test/installed.mjs",
     "test:scene": "node test/scene.mjs",
+    "test:bridge": "node test/bridge.mjs",
     "test:pick": "node test/pick.mjs",
     "test:edit": "node test/pick.mjs --edit"
   },

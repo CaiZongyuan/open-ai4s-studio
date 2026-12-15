@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><title>独立观察</title>
+<style>
+body{margin:0;color:#162848;font:16px/1.6 'Microsoft YaHei',sans-serif}
+header,main{display:flex;justify-content:space-between;align-items:center}
+header{height:65px;padding:0 24px;border-bottom:1px solid #cbd7e7}
+section{width:50%;text-align:center}section+section{border-left:1px solid #cbd7e7}
+h2{font-size:18px}section div{height:500px}button{font:inherit;border-radius:6px;padding:7px 15px;border:1px solid #cbd7e7;background:white}
+button:enabled{color:white;background:#4154de}output{color:#305eb5}
+</style>
+<header><strong>Open AI4S Studio　/　1HHO</strong><output>独立视角</output><nav><button id="follow">跟随观察视图</button> <button id="stop" disabled>停止跟随</button></nav></header>
+<main><section><h2>研究人员</h2><div id="human"></div></section><section><h2>Agent · 只读观察</h2><div id="agent"></div></section></main>
+<script type="module">
+import {createViewer,followViewer} from './viewer.js';
+window.openViews = async ({source,bytes,picks,projectId,scene}) => {
+  const ports = {read:async()=>Uint8Array.fromBase64(bytes), emit(event){ if(event.type==='error') throw Error(event.code); }};
+  window.picks = picks;
+  window.human = createViewer(document.getElementById('human'),ports);
+  window.agent = createViewer(document.getElementById('agent'),ports);
+  await Promise.all([human.load(source,{projectId,scene,viewerId:'human-view'}),
+    agent.load(source,{projectId,scene,viewerId:'agent-view'})]);
+  human.select(picks[0]);
+  agent.select(picks[1]);
+  let controller;
+  const start = document.getElementById('follow');
+  const stop = document.getElementById('stop');
+  start.onclick = () => {
+    controller = new AbortController();
+    followViewer(agent,human,controller.signal);
+    start.disabled = true;
+    stop.disabled = false;
+    document.querySelector('output').textContent = '跟随观察视图 · 相机与选区';
+  };
+  stop.onclick = () => {
+    controller.abort();
+    stop.disabled = true;
+    start.disabled = false;
+    document.querySelector('output').textContent = '跟随已停止 · 独立视角';
+  };
+  window.onpagehide = () => {controller?.abort();human.dispose();agent.dispose()};
+};
+</script></html>
