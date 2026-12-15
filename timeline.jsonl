@@ -1,0 +1,16 @@
+{"at":"2026-12-15T20:10:14.389Z","ms":2,"stage":"A3-start"}
+{"at":"2026-12-15T20:10:21.249Z","ms":6863,"stage":"selected-A","browser":"160.0.8195.19","viewport":{"width":1440,"height":900}}
+{"at":"2026-12-15T20:10:22.415Z","ms":8029,"stage":"saved-A"}
+{"at":"2026-12-15T20:10:30.359Z","ms":15973,"stage":"measurement"}
+{"at":"2026-12-15T20:10:37.238Z","ms":22851,"stage":"pinned-A"}
+{"at":"2026-12-15T20:10:45.754Z","ms":31367,"stage":"selected-B"}
+{"at":"2026-12-15T20:10:46.501Z","ms":32114,"stage":"browser-and-service-closed"}
+{"at":"2026-12-15T20:10:46.519Z","ms":32132,"stage":"restarted-read-only"}
+{"at":"2026-12-15T20:10:47.669Z","ms":33282,"stage":"cli-verified","revision":1,"instance":"assembly:1/operator:1","count":43,"digest":"0d3c8d434a3fc2497eb9571f1ddb13f749f1ec69bf6b000e282eba9d4168cc58","sha256":"4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434","measurement":2.268350502016827,"unit":"angstrom"}
+{"at":"2026-12-15T20:10:48.202Z","ms":33815,"stage":"rejected","reason":"WORKSPACE_MISMATCH"}
+{"at":"2026-12-15T20:10:49.253Z","ms":34867,"stage":"rejected","reason":"PERMISSION_DENIED"}
+{"at":"2026-12-15T20:10:50.229Z","ms":35842,"stage":"rejected","reason":"NOT_FOUND"}
+{"at":"2026-12-15T20:10:58.843Z","ms":44456,"stage":"offline-verified","revision":1,"instance":"assembly:1/operator:1","count":43,"digest":"0d3c8d434a3fc2497eb9571f1ddb13f749f1ec69bf6b000e282eba9d4168cc58","sha256":"4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434"}
+{"at":"2026-12-15T20:10:58.847Z","ms":44460,"stage":"external-start"}
+{"at":"2026-12-15T20:11:16.066Z","ms":61679,"stage":"external-verified","revision":1,"instance":"assembly:1/operator:1","count":43,"digest":"0d3c8d434a3fc2497eb9571f1ddb13f749f1ec69bf6b000e282eba9d4168cc58","sha256":"4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434"}
+{"at":"2026-12-15T20:11:16.071Z","ms":61684,"stage":"verified","attempts":1,"correct":1,"manualRebuilds":0,"participants":0}

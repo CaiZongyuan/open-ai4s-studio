@@ -1,0 +1,23 @@
+{
+  "host": "Claude Code",
+  "command": "node read.mjs",
+  "tools": [
+    "sci-artifact workspace inspect",
+    "sci-artifact selection get"
+  ],
+  "pin": {
+    "workspaceId": "e87ad322-ffa5-4477-a2d1-72751a5e5bbc",
+    "projectId": "0fe55f50084b1fa586a45a4794b7b52754af7b50ff337a8799e9f4d130dad305",
+    "ref": {
+      "id": "918bc509-2ddd-46a5-9f11-071483bc52a6",
+      "revision": 1
+    }
+  },
+  "reply": {
+    "revision": 1,
+    "instance": "assembly:1/operator:1",
+    "count": 43,
+    "digest": "0d3c8d434a3fc2497eb9571f1ddb13f749f1ec69bf6b000e282eba9d4168cc58",
+    "sha256": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434"
+  }
+}
