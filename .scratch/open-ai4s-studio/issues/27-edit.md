@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** edit
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed e9f56ccbc2972f69ad4790d52dadbfb9d53ae6d1 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review f0c32c84b29ce57a4275bd9600b5597667a68aa1 Core-backed editor tests.
