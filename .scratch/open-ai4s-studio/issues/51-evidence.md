@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** evidence
 
-**Integrated commit:** -
+**Integrated commit:** 8e3e6336f467d32129f58f6ed19b6171175ba465
 
 **阶段** M4 · RES-01 · US-51  
 **验收依据** 计划 v0.5 §5.6、§8、§10.1，Spec D05、D09 · T1、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 同名字段保留来源维度，异尺度评分不自动合并。
-- [ ] 读回条目可枚举来源和对应缺口，证据关联的目标修订固定。
-- [ ] 未授权目标拒绝。
-- [ ] 未知指标保持未知，不能把计算置信度、实验字段或人工采纳相互替代。
-- [ ] 新版本不重定向旧引用。
-- [ ] 同一原始文件从另一客户端读回，核对固定引用、来源类别及未知值。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 同名字段保留来源维度，异尺度评分不自动合并。
+- [x] 读回条目可枚举来源和对应缺口，证据关联的目标修订固定。
+- [x] 未授权目标拒绝。
+- [x] 未知指标保持未知，不能把计算置信度、实验字段或人工采纳相互替代。
+- [x] 新版本不重定向旧引用。
+- [x] 同一原始文件从另一客户端读回，核对固定引用、来源类别及未知值。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed da76fabe91bd05ba51d1e5f477f2c8c83c5ea53a Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review d42992eb3287cbc5bcd4b2550c9bdcdc1d2ab3bb Independent fixed evidence and provenance checks.
+
+2026-12-15 PM integrated d42992eb3287cbc5bcd4b2550c9bdcdc1d2ab3bb Reviewer baseline. CI 49648647957. Fixed result row, unknown field and revocation checks. 42 tests on 8e3e633.
