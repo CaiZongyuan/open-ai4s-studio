@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<title>1HHO · 分子选区核验</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin:0; color:#1b314a; font:16px/1.6 Inter, 'Microsoft YaHei', sans-serif }
+  header,nav { display:flex; align-items:center; gap:12px }
+  header { justify-content:space-between; padding:0 26px; height:76px; border-bottom:1px solid #dbe2ec }
+  h1 { font-size:20px; letter-spacing:.02em }
+  button,select { font:inherit; cursor:pointer; border:1px solid #c6d4e5; padding:6px 16px; border-radius:7px; background:white; color:inherit }
+  button:hover,button[aria-pressed=true] { background:#164d93; color:white }
+  :disabled { opacity:.55; cursor:default }
+  main { display:grid; grid-template-columns:1fr 370px; height:calc(100vh - 76px) }
+  #viewport { position:relative; background:#f3f6fa }
+  aside { border-left:1px solid #dbe2ec; padding:28px; overflow:auto }
+  h2 { margin:0 0 20px; font-size:20px }
+  output { display:block; padding:14px; border-radius:8px; background:#eaf3ff; color:#164d93; overflow-wrap:anywhere }
+  dt { color:#566e88; font-size:14px; margin-top:18px }
+  dd { margin:2px 0; font-weight:600; overflow-wrap:anywhere }
+  code { font-size:14px; font-weight:400 }
+  hr { border:0; border-top:1px solid #dbe2ec; margin:24px 0 }
+</style>
+<header>
+  <h1>1HHO　血红蛋白　/　装配 1</h1>
+  <nav aria-label="分子视图">
+    <label for="level">拾取</label>
+    <select id="level"><option value="atom">原子</option><option value="residue">残基</option><option value="chain">链</option></select>
+    <button id="projection" disabled>切换投影</button>
+    <button id="mount" disabled>卸载</button>
+  </nav>
+</header>
+<main>
+  <div id="viewport"></div>
+  <aside>
+    <h2>选区核验</h2>
+    <output>正在读取本地结构…</output>
+    <dl>
+      <dt>结构实例</dt><dd id="instance">—</dd>
+      <dt>选中位置</dt><dd id="site">—</dd>
+      <dt>领域对象 / 三维回显</dt><dd id="counts">—</dd>
+      <dt>首个对象 ID</dt><dd><code id="object">—</code></dd>
+    </dl>
+    <button id="replay" disabled>从固定引用回显</button>
+    <hr>
+    <div>来源　wwPDB · 1HHO.cif</div>
+    <div id="projectionName"></div>
+  </aside>
+</main>
+<script type="module" src="./page.js"></script>
+</html>

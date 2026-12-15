@@ -1,0 +1,18 @@
+{
+  "name": "@open-ai4s/mol-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "start": "node serve.mjs",
+    "test": "node verify.mjs"
+  },
+  "dependencies": {
+    "@open-ai4s/identity": "workspace:*",
+    "molstar": "5.14.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "playwright": "1.66.0"
+  }
+}
