@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** mapping
 
-**Integrated commit:** -
+**Integrated commit:** 2beb7a0b5e84271c260837bd70a6d189c5df9773
 
 **阶段** M4 · MAP-01 · US-45  
 **验收依据** 计划 v0.5 §5.3、§7.2–7.3、§14.1，Spec D03、D09 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 相同输入从双入口返回一致的可定位集合。
-- [ ] 映射与两端版本绑定，编号变化仍可解释。化学对象保留原始身份与映射可用性。
-- [ ] 输入缺口、重复值、反向不唯一或一端版本改变时显式报告。
-- [ ] 存在歧义的项不能用于自动联动，原始内容可单独检查。
-- [ ] 双入口对照明确映射与歧义样例，重载后重新核对来源。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 相同输入从双入口返回一致的可定位集合。
+- [x] 映射与两端版本绑定，编号变化仍可解释。化学对象保留原始身份与映射可用性。
+- [x] 输入缺口、重复值、反向不唯一或一端版本改变时显式报告。
+- [x] 存在歧义的项不能用于自动联动，原始内容可单独检查。
+- [x] 双入口对照明确映射与歧义样例，重载后重新核对来源。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 32bdc4aa2c1647c4096bd026da46b3754e10cd53 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 648c3e81e3f93cc07cfb2fef9f67b61eae4d5d62 Scoping display-only records, mapping and reference checks.
+
+2026-12-15 PM integrated 648c3e81e3f93cc07cfb2fef9f67b61eae4d5d62 PM replayed mappings in Library and HTTP with ambiguous records, retry and permissions. 9 combined tests at 2beb7a0. CI 49633235700. UTF8 JSON display data only.
