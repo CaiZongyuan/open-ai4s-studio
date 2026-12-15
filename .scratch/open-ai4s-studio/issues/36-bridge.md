@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** bridge
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 57e6b4f3813e05e56f7816330e3250f66d24b488 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review cb74c6cb45ca5688aefdf0453dd5123b2927eb74 Online and offline viewer verification.
