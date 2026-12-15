@@ -1,6 +1,7 @@
 [project]
 name = "open-ai4s"
-version = "0.0.1a4"
+version = "1.0.0rc1"
+license = { text = "UNLICENSED" }
 description = "Python HTTP client for a running Open AI4S Core Service"
 requires-python = ">=3.11"
 readme = "README.md"
