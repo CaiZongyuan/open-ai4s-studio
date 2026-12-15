@@ -4,8 +4,6 @@ import { authorize, requireIdentity, type CurrentIdentity, type Identity } from 
 import { digest, fail } from './assets.js';
 import type { openStore } from './store.js';
 
-type Structure = Extract<Artifact, { kind: 'structure' }>;
-
 function asset(bytes: Uint8Array, mediaType: string) {
   return { bytes, sha256: digest(bytes), byteLength: bytes.length, mediaType };
 }
@@ -26,7 +24,7 @@ function rejectArchive(error: unknown): never {
 }
 
 export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity?: CurrentIdentity) {
-  const { store, workspaceId } = storage;
+  const { workspaceId } = storage;
   const uploads = new Map<string, Uint8Array>();
 
   function uploadKey(projectId: string, actorId: string, bytes: Uint8Array) {
@@ -72,8 +70,9 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     return { output: { jobId: receipt.receiptId }, receipt };
   }
 
-  function get({ projectId, ref }: OperationInput<'artifact.get'>): Structure {
-    const revision = store.readArtifact(projectId, ref);
+  function get({ projectId, ref }: OperationInput<'artifact.get'>): Artifact {
+    const revision = storage.readRevision(projectId, ref);
+    if ('kind' in revision) return revision;
     const { details, name, source, index } = revision;
     if (!details) fail('NOT_FOUND', 'Missing structure provenance.', ['provenance']);
     return {

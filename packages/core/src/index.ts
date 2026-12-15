@@ -38,6 +38,12 @@ export async function createCore({ workspace, currentIdentity }: {
   return {
     store: storage.store,
     uploads: { stage: registry.stage },
+    selections: {
+      resolve: (input: OperationInput<'selection.resolve'>) => operations.call('selection.resolve', input),
+      save: (input: OperationInput<'selection.save'>, options: { idempotencyKey: string }) =>
+        operations.call('selection.save', input, options),
+      get: (input: OperationInput<'selection.get'>) => operations.call('selection.get', input),
+    },
     structures: {
       import: (input: OperationInput<'structure.import'>, options: { idempotencyKey: string }) =>
         operations.call('structure.import', input, options),

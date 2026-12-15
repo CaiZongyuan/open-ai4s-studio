@@ -30,8 +30,17 @@ if (process.argv[2] === 'busy') {
   const asset = core.assets.read({ projectId, assetId: artifact.assets[0].assetId });
   assert.deepEqual(Buffer.from(asset.base64, 'base64'), bytes);
   console.log('Installed structure', ref, asset.asset.sha256);
+  const index = core.assets.read({ projectId, assetId: artifact.assets[1].assetId });
+  const { atoms, instance } = JSON.parse(Buffer.from(index.base64, 'base64'));
+  const anchor = {
+    kind: 'molecular-object', instance, parserVersion: artifact.payload.parserVersion,
+    granularity: 'atom', objectIds: [atoms[0].objectId],
+  };
+  const saved = core.selections.save({ projectId, name: 'A', anchor }, { idempotencyKey: 'selection' });
+  assert.deepEqual(core.operations.call('selection.get', { projectId, ...saved }), { anchor });
+  console.log('Installed selection', saved.ref);
   const { cursor } = core.events.read({ projectId, after: 0 });
-  assert.equal(cursor, receipt.eventSequence + 1);
+  assert.equal(cursor, receipt.eventSequence + 2);
   console.log(admin.actorId, projectId, 'cursor', cursor);
   identity = { actorId: 'guest', can: () => false };
   assert.deepEqual(core.store.listProjects(), []);

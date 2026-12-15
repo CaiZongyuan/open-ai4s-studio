@@ -7,6 +7,7 @@ import { requireIdentity, type CurrentIdentity, type Identity } from './access.j
 import { digest, fail } from './assets.js';
 import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
+import { resolveSelection } from './selection.js';
 
 type Options = { version?: string; idempotencyKey?: string };
 type Result<Output> = { output: Output; receipt: Receipt };
@@ -111,14 +112,27 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('events.subscribe', input => ({ output: store.readEvents(input) }));
 
   const ingest = ingestion(storage, currentIdentity);
-  bind('artifact.list', ({ projectId, kind }) => {
-    const refs = store.listArtifacts(projectId, true);
-    return { output: { refs: kind && kind !== 'structure' ? [] : refs } };
-  });
+  bind('artifact.list', ({ projectId, kind }) => ({ output: { refs: store.listArtifacts(projectId, true, kind) } }));
   bind('artifact.get', input => ({ output: ingest.get(input) }));
   bind('asset.read', input => ({ output: ingest.read(input) }));
   bind('structure.import', ingest.importStructure);
-  bind('structure.inspect', input => ({ output: ingest.get(input).payload }));
+  bind('structure.inspect', input => {
+    const document = ingest.get(input);
+    if (document.kind !== 'structure') fail('INVALID_INPUT', 'Choose a structure revision.', ['ref']);
+    return { output: document.payload };
+  });
+  bind('selection.resolve', input => ({ output: resolveSelection(storage, input) }));
+  bind('selection.save', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const payload = resolveSelection(storage, input);
+    const receipt = storage.saveSelection({ projectId: input.projectId, actorId, idempotencyKey }, input.name, payload);
+    return { output: { ref: receipt.resultRefs[0] }, receipt };
+  });
+  bind('selection.get', input => {
+    const document = ingest.get(input);
+    if (document.kind !== 'selection') fail('INVALID_INPUT', 'Choose a saved selection.', ['ref']);
+    return { output: document.payload };
+  });
 
   return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };
 }

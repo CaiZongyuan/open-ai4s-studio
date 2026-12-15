@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { ArtifactRef, OperationOutput, Receipt } from '@open-ai4s/contracts';
+import { artifact, type Artifact, type ArtifactRef, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 
@@ -172,12 +172,49 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     });
   }
 
-  function readArtifact(projectId: string, ref: ArtifactRef): StoredRevision {
+  function saveSelection(context: Context, name: string, payload: OperationOutput<'selection.get'>) {
+    const { projectId, actorId } = context;
+    check('artifact:write', projectId, actorId);
+    requireText(name);
+    const operationId = 'selection.save';
+    const requestDigest = digest(JSON.stringify({ projectId, name, ...payload }));
+    return commit(context, operationId, requestDigest, () => {
+      const ref = { id: randomUUID(), revision: 1 };
+      const sources = [payload.anchor.instance.structure];
+      const document = artifact.parse({
+        ...ref, schemaVersion: 1, kind: 'selection', name, payload, sources, assets: [],
+        provenance: {
+          actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
+          inputs: sources, parametersHash: requestDigest, engineVersion: payload.anchor.parserVersion,
+        },
+      });
+      db.prepare('INSERT INTO revision VALUES (?, ?, 1, ?)').run(projectId, ref.id, JSON.stringify(document));
+      return [ref];
+    });
+  }
+
+  function readRevision(projectId: string, ref: ArtifactRef): StoredRevision | Artifact {
     check('artifact:read', projectId);
     const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=?')
       .get(projectId, ref.id, ref.revision);
-    if (!row) fail('NOT_FOUND', 'Unknown artifact revision.');
+    if (!row) fail('NOT_FOUND', 'Unknown artifact revision in this project.', ['ref']);
     return JSON.parse(String(row.content));
+  }
+
+  function readArtifact(projectId: string, ref: ArtifactRef): StoredRevision {
+    const revision = readRevision(projectId, ref);
+    if ('kind' in revision) fail('INVALID_INPUT', 'Use artifact.get for a saved artifact.', ['ref']);
+    return revision;
+  }
+
+  function readIndex(projectId: string, ref: ArtifactRef) {
+    const revision = readRevision(projectId, ref);
+    if ('kind' in revision || !revision.details) {
+      fail('UNRESOLVED_SELECTION', 'Choose a verified structure revision.', ['anchor.instance.structure']);
+    }
+    const bytes = files.read(revision.index.sha256);
+    const index: { atoms: { objectId: string }[] } = JSON.parse(new TextDecoder().decode(bytes));
+    return { ...revision.details.payload, atoms: index.atoms };
   }
 
   function readAssetRecord(projectId: string, assetId: string) {
@@ -201,11 +238,12 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       .filter(project => identity.can('project:read', project.projectId) === true);
   }
 
-  function listArtifacts(projectId: string, publishedOnly = false): ArtifactRef[] {
+  function listArtifacts(projectId: string, publishedOnly = false, kind?: Artifact['kind']): ArtifactRef[] {
     check('artifact:read', projectId);
     return db.prepare(`SELECT id, revision FROM revision WHERE project_id=?
-      AND (?=0 OR json_type(content, '$.details')='object') ORDER BY id, revision`)
-      .all(projectId, Number(publishedOnly))
+      AND (?=0 OR json_type(content, '$.details')='object' OR json_type(content, '$.kind')='text')
+      AND (? IS NULL OR COALESCE(json_extract(content, '$.kind'), 'structure')=?) ORDER BY id, revision`)
+      .all(projectId, Number(publishedOnly), kind ?? null, kind ?? null)
       .map(row => ({ id: String(row.id), revision: Number(row.revision) }));
   }
 
@@ -237,5 +275,5 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
-  return { store, persistImport, replayImport, readAssetRecord };
+  return { store, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveSelection };
 }
