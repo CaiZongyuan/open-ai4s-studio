@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** pick
 
-**Integrated commit:** -
+**Integrated commit:** cb53d40567088e42b830405ebbe615edb9072119
 
 **阶段** M2 · INT-01 · US-26  
 **验收依据** 计划 v0.5 §6–7、§11、§15 M2，Spec D06 · T2、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] Viewer 选择与 Core 解析集合一致。
-- [ ] 切换表示、颜色、显隐、相机后身份保持。
-- [ ] 悬停和镜头拖动不创建正式修订。
-- [ ] 解析歧义、目标隐藏、来源已换和无权限时各有状态与恢复入口。
-- [ ] 复制引用能被另一授权入口读取，粘贴到其他项目要检查作用域。
-- [ ] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
+- [x] Viewer 选择与 Core 解析集合一致。
+- [x] 切换表示、颜色、显隐、相机后身份保持。
+- [x] 悬停和镜头拖动不创建正式修订。
+- [x] 解析歧义、目标隐藏、来源已换和无权限时各有状态与恢复入口。
+- [x] 复制引用能被另一授权入口读取，粘贴到其他项目要检查作用域。
+- [x] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
@@ -49,3 +49,5 @@ A 版选中态、隐藏态、歧义态截图和程序读回。录制两个同名
 2026-12-15 PM claimed 04b77a7c709121d0eb6a15ac06ac4bafe73eeccd Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 31a6ae7305949562c5d71ef4927d55772dddcc1f Browser and Core round-trip review.
+
+2026-12-15 PM integrated 31a6ae7305949562c5d71ef4927d55772dddcc1f Reviewer fixtures. CI 49593429692. PM test:pick passed. 43 IDs per HEM copy, measurement 34.72525544902442 stable at cursor 4. Service integration #29.
