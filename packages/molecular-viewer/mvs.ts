@@ -2,6 +2,9 @@ import { MVSData } from 'molstar/lib/extensions/mvs/mvs-data.js';
 import type { ColorT } from 'molstar/lib/extensions/mvs/tree/mvs/param-types.js';
 import { deepEqual } from 'molstar/lib/mol-util/index.js';
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra.js';
+import { regexes } from 'zod/v4/core';
+
+const timestamp = regexes.datetime({ offset: true });
 
 type Vector = [number, number, number];
 export type MVSView = {
@@ -24,9 +27,13 @@ export function encodeMVS({ camera, representation, color, label, operator }: MV
 
 export function decodeMVS(text: string): MVSView {
   const data = JSON.parse(text);
-  if (data?.metadata?.version !== '1' || typeof data.metadata.timestamp !== 'string' || !Array.isArray(data.root?.children)) {
-    throw new Error('INVALID_MVS · metadata.version / timestamp / root.children');
+  if (data?.metadata?.version !== '1') throw new Error('INVALID_MVS · metadata.version');
+  if (typeof data.metadata.timestamp !== 'string' || !timestamp.test(data.metadata.timestamp)) {
+    throw new Error('INVALID_MVS · metadata.timestamp');
   }
+  const extra = Object.keys(data).filter(key => key !== 'metadata' && key !== 'root');
+  if (extra.length) throw new Error('UNSUPPORTED_MVS · ' + extra.join(', '));
+  if (!Array.isArray(data.root?.children)) throw new Error('INVALID_MVS · root.children');
   const [source, view] = data?.root?.children ?? [];
   if (source?.params?.url !== '1HHO.cif') throw new Error('EXTERNAL_URI_BLOCKED · download.url');
   const issues = MVSData.validationIssues(data, { noExtra: true });

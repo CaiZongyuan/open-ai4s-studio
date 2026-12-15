@@ -100,6 +100,19 @@ async function verify() {
   await importMVS(page, bad);
   await status(page, 'EXTERNAL_URI_BLOCKED');
   await shot(page, 'blocked');
+  for (const [field, data] of [
+    ['unexpected', { ...JSON.parse(external), unexpected: true }],
+    ['metadata.timestamp', { ...JSON.parse(external), metadata: { version: '1', timestamp: '2026-02-30T00:00:00Z' } }],
+  ]) {
+    assert.throws(() => core.scenes.create({ projectId, name: field, scene: {
+      ...host.scene, mvs: data,
+    } }, { idempotencyKey: field }), { code: 'INVALID_INPUT', missing: ['scene.mvs.' + field] });
+    await importMVS(page, JSON.stringify(data));
+    await status(page, field);
+    assert.equal(await page.locator('#view canvas').count(), 0);
+    assert.equal(await page.isDisabled('#save'), true);
+    console.log('Rejected invalid MVS field in Core and Viewer', field);
+  }
   await importMVS(page, external.replace('spacefill', 'surface'));
   await status(page, 'UNSUPPORTED_MVS');
   await shot(page, 'unsupported');
