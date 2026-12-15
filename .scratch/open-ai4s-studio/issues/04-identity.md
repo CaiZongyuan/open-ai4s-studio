@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** identity
 
-**Integrated commit:** -
+**Integrated commit:** d1212d78d7cb739f77d1233199eac199dd338842
 
 **阶段** M0 · DOM-01 · US-04  
 **验收依据** 计划 v0.5 §5.1–5.3、§14.1，Spec D03 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 两次独立加载后对象集合与独立对照一致。
-- [ ] 保留 label 与 auth 两套标识、插入码、构象、模型号、非聚合物来源和实例，给出可移植语义锚点。
-- [ ] 用同名异实例、无序号对象和不支持装配逐一复查。
-- [ ] 歧义或缺项返回原因，不替换成另一实例。
-- [ ] 旧引用保持原解析语义。
-- [ ] 独立验证端对照原文件身份，复查两个同名对象的归属。
+- [x] 两次独立加载后对象集合与独立对照一致。
+- [x] 保留 label 与 auth 两套标识、插入码、构象、模型号、非聚合物来源和实例，给出可移植语义锚点。
+- [x] 用同名异实例、无序号对象和不支持装配逐一复查。
+- [x] 歧义或缺项返回原因，不替换成另一实例。
+- [x] 旧引用保持原解析语义。
+- [x] 独立验证端对照原文件身份，复查两个同名对象的归属。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
 
 ## 复验与交接
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 4efbed9f5208f26b4417fde19cfd9a4924068d54 dev/04-identity, isolated worktree, evidence M0/04.
 
 2026-12-15 PM in-review 3f200014edbf559c512eabe2a1a451ba75c445b8 Reviewer fixtures verified all 8608 records, missing fields and ambiguous operator.
+
+2026-12-15 PM integrated 3f200014edbf559c512eabe2a1a451ba75c445b8 Reviewer fixtures passed Standards and Spec. CI 49557544076 and PM replay on d1212d7: 4 tests, 6 Gemmi comparisons. Scope and #8 replay in packages/identity/README.md.
