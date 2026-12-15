@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** case-study
 
-**Integrated commit:** -
+**Integrated commit:** f9111e24dd9fdf5c520948e29be1a5e7b56a9a6a
 
 **阶段** M4 · CASE-01 · US-53  
 **验收依据** 计划 v0.5 §10.2、§14、§15 M4，Spec D06、D09、D11 · T2、T4  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 每条路线记录固定输入、映射、产物和恢复结果。
-- [ ] 过滤或改变排序后行锚点仍指向原行。
-- [ ] 按 §14.2 补测序列与表格联动延迟。
-- [ ] 在每个场景插入一处缺失或歧义，保留并列查看、来源与局限。
-- [ ] 禁止自动补全或跨尺度排序，无法联动项有清楚提示。
-- [ ] 三份案例各重做成功、缺项、关闭再开，记录统一的可核对字段。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 每条路线记录固定输入、映射、产物和恢复结果。
+- [x] 过滤或改变排序后行锚点仍指向原行。
+- [x] 按 §14.2 补测序列与表格联动延迟。
+- [x] 在每个场景插入一处缺失或歧义，保留并列查看、来源与局限。
+- [x] 禁止自动补全或跨尺度排序，无法联动项有清楚提示。
+- [x] 三份案例各重做成功、缺项、关闭再开，记录统一的可核对字段。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 4d446406cea1b4c5b2c3a938b93beb95ccee3b7b Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 59c9471b1c1bc4e0dbd2233fd9250cfe43586539 Independent real browser review of three display journeys and save/reopen.
+
+2026-12-15 PM integrated 59c9471b1c1bc4e0dbd2233fd9250cfe43586539 PM candidate and integrated three-case replay, independent cold contexts. B/C 20 UI samples each p95 27.6 and 20.8ms at f9111e2; A one sample. CI 49653742642. M4/53/pm-integrated.
