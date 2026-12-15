@@ -135,6 +135,23 @@ async function verify() {
     assert.equal((await list()).projects.length, 2);
     assert.equal((await discoverService(location)).url, service.url);
     console.log('Service + SDK + CLI · one fixed selection', ref, selected.anchor.objectIds, saved.result.receipt.receiptId);
+    const stale = { id: ref.id, revision: ref.revision + 1 };
+    const response = await fetch(service.url + '/v1/operations/selection.get', {
+      method: 'POST', signal: AbortSignal.timeout(5000),
+      headers: { authorization: 'Bearer ' + service.token, 'x-ai4s-protocol': '1', 'x-ai4s-workspace': service.workspaceId },
+      body: JSON.stringify({ version: '1.0.0', input: { projectId, ref: stale } }),
+    });
+    assert.equal(response.status, 404);
+    const { error } = await response.json();
+    assert.equal(error.code, 'NOT_FOUND');
+    await assert.rejects(readSelection(service, projectId, stale), { status: 404, code: error.code, missing: error.missing });
+    await assert.rejects(cli('selection', 'get', '--project', projectId, '--id', stale.id, '--revision', String(stale.revision)), failure => {
+      assert.equal(failure.code, 1);
+      assert.equal(failure.stdout, '');
+      assert.deepEqual(JSON.parse(failure.stderr).error, error);
+      return true;
+    });
+    console.log('Stale selection', stale, 'HTTP 404 / SDK 404 / CLI exit 1', error.code, error.missing);
   } finally { await service.close(); }
   await handoff('core', 'crash');
   const recovery = await startService(location);
