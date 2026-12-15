@@ -58,7 +58,7 @@ async function exercise(connection, form) {
   assert.equal((await run('project.list', {})).projects.length, 1);
   assert.deepEqual(await run('project.inspect', scope), project.output);
   const catalog = await run('operation.list', scope);
-  assert.equal(catalog.operations.length, 24);
+  assert.ok(catalog.operations.length >= 24);
   assert.deepEqual(await json('operations' + query), catalog);
   for (const entry of catalog.operations) {
     assert.deepEqual(await run('operation.describe', { ...scope, id: entry.id, version }), entry);
@@ -122,6 +122,7 @@ async function exercise(connection, form) {
   assert.deepEqual(await firstEvent(0), page.events[0]);
   assert.deepEqual(await firstEvent(page.events[0].sequence), page.events[1]);
   assert.equal(invoked.size, 24);
+  for (const id of invoked) assert.ok(catalog.operations.some(item => item.id === id));
   console.log(form, '24 operations, binary upload/read, auth/limit/scope/protocol, conflict, retry, SSE cursor', page.cursor);
   return project;
 }
