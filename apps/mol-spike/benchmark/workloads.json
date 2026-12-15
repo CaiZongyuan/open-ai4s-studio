@@ -1,0 +1,11 @@
+{
+  "inputs": {
+    "1BMF": { "atoms": 23481, "sha256": "316c508daf7226b9606124d3b2c55c24b539e066ad50464d80466d2219f1053a" },
+    "1AON": { "atoms": 58870, "sha256": "6b202f340ffb9a1924d5315ce9e837e02cee1dbd745df675be76f6d4e1b8e66f" }
+  },
+  "tiers": {
+    "basic": ["1BMF"],
+    "regular": ["1BMF", "1AON"],
+    "stress": ["1AON", "1AON", "1AON", "1AON"]
+  }
+}
