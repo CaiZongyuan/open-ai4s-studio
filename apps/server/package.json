@@ -1,0 +1,17 @@
+{
+  "name": "@open-ai4s/server",
+  "version": "0.0.1-m0.0",
+  "type": "module",
+  "engines": { "node": "^24.18.0" },
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "bin": { "ai4s-server": "./dist/main.js" },
+  "scripts": { "build": "tsc" },
+  "dependencies": {
+    "@hono/node-server": "2.1.12",
+    "@open-ai4s/core": "workspace:*",
+    "hono": "5.0.3"
+  }
+}
