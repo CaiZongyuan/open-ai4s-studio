@@ -29,7 +29,7 @@
 - [x] 读到一半新增正式修订，返回仍使用原基线。
 - [x] 越权项不泄露内容，超限可缩小范围重试。
 - [x] 观察前后正式版本和资源数一致。
-- [ ] 分别从无界面和可用视图的公开入口观察，核对权限、基线与每项完整性。
+- [x] 分别从无界面和可用视图的公开入口观察，核对权限、基线与每项完整性。
 - [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
 
 ## 复验与交接
@@ -51,3 +51,5 @@
 2026-12-15 PM in-review 885274186967f8ae5793e1241a974e037c92e801 Fixed-reference observation with pagination, resource and permission checks.
 
 2026-12-15 PM integrated 885274186967f8ae5793e1241a974e037c92e801 PM reviewed fixed pagination and denial. CI 49624170705. 4 observation and registry tests passed. Online capture #36.
+
+2026-12-15 PM integrated 885274186967f8ae5793e1241a974e037c92e801 Supplementary live-view verification #36 at 9ab5440. Both headless and online observation now verified.
