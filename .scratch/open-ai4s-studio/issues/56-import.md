@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** import
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 232e8d755aee89749d9eb88bbc9bcc033a7c012b Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review dda5d28b4c5c22ae16d1666d45bff7af27fdca92 Review clean imported copies, migration and offline Linux transfer.
