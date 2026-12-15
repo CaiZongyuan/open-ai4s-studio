@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** benchmark
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 24271117dc7d741efa4161b6e95c2bf3ce09d29f Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 8b90dd5a37adc1aed33a0f38d3d0d98fc4edcce7 Nine preregistered Claude Code sessions. Researcher explanations and timing pending.
