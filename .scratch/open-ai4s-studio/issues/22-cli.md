@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** cli
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 385d30980ded17cc22cf1ac3238b7dd6525e86dc Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 6fd6fe4735ba4de5635523fdecde63973efef07a CLI based on SDK 567b792.
