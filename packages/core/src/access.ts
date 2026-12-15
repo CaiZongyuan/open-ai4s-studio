@@ -3,6 +3,7 @@ import type { ArtifactRef, OperationOutput } from '@open-ai4s/contracts';
 
 export type Identity = {
   actorId: string;
+  actorType?: 'human' | 'agent';
   hostId?: string;
   sessionId?: string;
   can(permission: string, projectId?: string, ref?: ArtifactRef,

@@ -18,11 +18,13 @@ export class ServiceError extends Error {
   readonly code: OperationError['code'] | 'UNREACHABLE';
   readonly missing: string[];
   readonly conflict?: OperationError['conflict'];
+  readonly decision?: OperationError['decision'];
   constructor(readonly status: number, error: Omit<OperationError, 'code'> & { code: ServiceError['code'] }) {
     super(error.message);
     this.code = error.code;
     this.missing = error.missing;
     this.conflict = error.conflict;
+    this.decision = error.decision;
   }
 }
 

@@ -102,8 +102,13 @@ export const errorCode = z.enum([
   'UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING', 'FRAME_MISMATCH', 'WORKSPACE_BUSY', 'REVISION_CONFLICT',
   'CANDIDATE_ALREADY_DECIDED', 'LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE', 'CANCELLED',
 ]);
+export const decision = z.strictObject({
+  candidateId: text, digest: sha256, reviewerId: text, decidedAt: z.iso.datetime(),
+  status: z.enum(['accepted', 'rejected']), reason: text.optional(), resultRef: artifactRef.optional(),
+});
 export const operationError = z.strictObject({
   code: errorCode, message: text, missing: z.array(text),
+  decision: decision.optional(),
   conflict: z.strictObject({ currentRef: artifactRef, expectedRevision: revision, requestDigest: sha256 }).optional(),
 });
 

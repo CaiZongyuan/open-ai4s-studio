@@ -25,7 +25,7 @@ function scratch(t) {
 
 test('dispatch matches authorized discovery, revocation and persisted receipts', async t => {
   const workspace = scratch(t);
-  let identity = currentIdentity();
+  let identity = { ...currentIdentity(), actorType: 'human' };
   const open = () => createCore({ workspace, currentIdentity: () => identity });
   const core = await open();
   const { operations, projects, events } = core;

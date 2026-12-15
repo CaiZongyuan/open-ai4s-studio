@@ -8,6 +8,7 @@ import { importJobs, jobSchema } from './jobs.js';
 import { commentSchema, discussion } from './comments.js';
 import { deliveryQueue, deliverySchema } from './delivery.js';
 import { proposalSchema, proposalStore } from './proposals.js';
+import { decisionStore } from './decision.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -70,11 +71,12 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
       db.exec('CREATE TABLE workspace (id TEXT PRIMARY KEY) STRICT');
       db.prepare('INSERT INTO workspace VALUES (?)').run(randomUUID());
       db.exec('PRAGMA user_version = 2; COMMIT');
-    } else if (![2, 3, 4, 5, 6].includes(Number(version))) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    } else if (![2, 3, 4, 5, 6, 7].includes(Number(version))) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
     if (Number(version) < 3) db.exec(jobSchema);
     if (Number(version) < 4) db.exec(commentSchema);
     if (Number(version) < 5) db.exec(deliverySchema);
     if (Number(version) < 6) db.exec(proposalSchema);
+    if (Number(version) < 7) db.exec('BEGIN IMMEDIATE; ALTER TABLE candidate ADD COLUMN decision TEXT; PRAGMA user_version=7; COMMIT');
     const workspaceId = db.prepare('SELECT id FROM workspace').get()?.id;
     if (typeof workspaceId !== 'string') fail('INVALID_INPUT', 'Missing workspace identifier.');
     const files = assetFiles(workspace);
@@ -396,8 +398,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   };
   const records = discussion(db, commit, origin);
   const deliveries = deliveryQueue(db, origin, records, commit, currentIdentity);
+  const drafts = proposalStore(db, commit);
+  const decide = decisionStore(db, commit, drafts.get, appendRevision);
   return {
-    store, jobs, discussion: records, deliveries, drafts: proposalStore(db, commit), persistImport, replayImport,
+    store, jobs, discussion: records, deliveries, drafts, decide, persistImport, replayImport,
     readAssetRecord, readRevision, readIndex, saveDerived, saveMapping, revise,
   };
 }
