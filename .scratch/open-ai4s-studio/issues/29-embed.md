@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** embed
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed a8e8039bc7dec6568be801ec30a1191f1ccdc631 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 158a22e024425a2d146782eedb254098e6412c73 Standalone DOM and React browser tests.
