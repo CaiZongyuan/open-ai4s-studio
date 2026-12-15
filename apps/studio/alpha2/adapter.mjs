@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
@@ -17,9 +18,9 @@ const tools = [
     }, required: ['deliveryId', 'reply', 'text'], additionalProperties: false } },
 ];
 let observed;
-async function invoke(name, args) {
+export async function invoke(name, args, cwd = '.') {
   const { cli, workspace, discoveryDir, projectId, deliveryId, sessionId, hostId, expected, scene, viewerId } =
-    JSON.parse(readFileSync('request.json', 'utf8'));
+    JSON.parse(readFileSync(join(cwd, 'request.json'), 'utf8'));
   const ref = { projectId, deliveryId };
   async function call(id, input) {
     const proc = run(process.execPath, [cli, 'operation', 'call', id, '--input', '-', '--json',
@@ -31,7 +32,7 @@ async function invoke(name, args) {
     assert.equal(receipt.operationId, id);
     const event = { at: new Date(), deliveryId, receipt };
     if (id === 'observation.bundle') event.observationId = output.observationId;
-    appendFileSync('receipts.jsonl', JSON.stringify(event) + '\n');
+    appendFileSync(join(cwd, 'receipts.jsonl'), JSON.stringify(event) + '\n');
     return output;
   }
   if (name === 'observe') {
@@ -72,7 +73,7 @@ async function invoke(name, args) {
 }
 
 const send = (id, result) => console.log(JSON.stringify({ jsonrpc: '2.0', id, result }));
-for await (const line of createInterface({ input: process.stdin })) {
+if (import.meta.main) for await (const line of createInterface({ input: process.stdin })) {
   const { id, method, params } = JSON.parse(line);
   if (id === undefined) continue;
   if (method === 'initialize') send(id, { protocolVersion: params.protocolVersion, capabilities: { tools: {} },

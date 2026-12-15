@@ -2,11 +2,12 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export async function monitor(page, dir, cwd, manual) {
+export async function monitor(page, dir, cwd, manual, hostId) {
   const start = performance.now();
   const receiptFile = join(cwd, 'receipts.jsonl');
   let consumed = 0;
   await page.goto(pathToFileURL(join(import.meta.dirname, 'monitor.html')).href);
+  await page.locator('strong').evaluate((el, name) => { el.textContent = name; }, hostId);
   await page.locator('header div').evaluate((el, mode) => { el.textContent = mode; },
     manual ? '现场手动审阅' : '自动化审阅演练 · 无真人参与');
   let pending = Promise.resolve();
