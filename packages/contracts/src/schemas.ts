@@ -85,6 +85,26 @@ export const comparison = comparisonRecord.extend({
   mode: z.enum(['side-by-side', 'overlay']), reasons: z.array(text),
 });
 
+export const decision = z.strictObject({
+  candidateId: text, digest: sha256, reviewerId: text, decidedAt: z.iso.datetime(),
+  status: z.enum(['accepted', 'rejected']), reason: text.optional(), resultRef: artifactRef.optional(),
+});
+const researchRecord = z.strictObject({
+  observation: z.strictObject({
+    observationId: text, createdAt: z.iso.datetime(), observerId: text,
+    completeness: z.enum(['complete', 'partial']), warnings: z.array(text),
+    items: z.array(z.strictObject({
+      operationId: text, operationVersion: text, status: text, evidence: z.array(artifactRef),
+      digest: sha256.optional(), code: text.optional(), reason: text.optional(),
+    })),
+  }),
+  review: z.strictObject({
+    deliveryId: text, commentId: text, snapshotId: text, baseline: artifactRef, proposalAuthor: text,
+    submittedAt: z.iso.datetime(), decision, receipts: z.array(receipt), externalRunId: text.optional(),
+  }).optional(),
+  unavailable: z.array(z.strictObject({ field: text, code: z.enum(['NOT_FOUND', 'PERMISSION_DENIED']) })),
+});
+
 export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('structure'), payload: structure }),
   envelope.extend({ kind: z.literal('selection'), payload: selection }),
@@ -95,6 +115,7 @@ export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('chemical'), payload: chemical }),
   envelope.extend({ kind: z.literal('mapping'), payload: mapping }),
   envelope.extend({ kind: z.literal('comparison'), payload: comparison }),
+  envelope.extend({ kind: z.literal('research-record'), payload: researchRecord }),
 ]);
 export const kinds = artifact.options.map(schema => schema.shape.kind.value);
 export const errorCode = z.enum([
@@ -102,10 +123,6 @@ export const errorCode = z.enum([
   'UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING', 'FRAME_MISMATCH', 'WORKSPACE_BUSY', 'REVISION_CONFLICT',
   'CANDIDATE_ALREADY_DECIDED', 'LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE', 'CANCELLED',
 ]);
-export const decision = z.strictObject({
-  candidateId: text, digest: sha256, reviewerId: text, decidedAt: z.iso.datetime(),
-  status: z.enum(['accepted', 'rejected']), reason: text.optional(), resultRef: artifactRef.optional(),
-});
 export const operationError = z.strictObject({
   code: errorCode, message: text, missing: z.array(text),
   decision: decision.optional(),

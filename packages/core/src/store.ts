@@ -9,6 +9,7 @@ import { commentSchema, discussion } from './comments.js';
 import { deliveryQueue, deliverySchema } from './delivery.js';
 import { proposalSchema, proposalStore } from './proposals.js';
 import { decisionStore } from './decision.js';
+import { archiveStore, scopeArchive } from './archive.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -307,6 +308,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       .get(projectId, ref.id, ref.revision);
     if (!row) fail('NOT_FOUND', 'Unknown artifact revision in this project.', ['ref']);
     const document: StoredRevision | Artifact = JSON.parse(String(row.content));
+    if ('kind' in document && document.kind === 'research-record') {
+      const exists = db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=? AND revision=?');
+      return scopeArchive(document, projectId, identity, item => !!exists.get(projectId, item.id, item.revision));
+    }
     if ('kind' in document && (document.kind === 'comparison' || document.kind === 'mapping')) {
       checkRead(identity, projectId, document.payload.from);
       checkRead(identity, projectId, document.payload.to);
@@ -401,7 +406,8 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   const drafts = proposalStore(db, commit);
   const decide = decisionStore(db, commit, drafts.get, appendRevision);
   return {
-    store, jobs, discussion: records, deliveries, drafts, decide, persistImport, replayImport,
+    store, jobs, discussion: records, deliveries, drafts, decide, archives: archiveStore(db, commit, appendRevision),
+    persistImport, replayImport,
     readAssetRecord, readRevision, readIndex, saveDerived, saveMapping, revise,
   };
 }

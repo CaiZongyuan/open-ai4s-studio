@@ -75,4 +75,5 @@ export const examples = {
   'draft.submit': { ...scope, draftId: 'draft', expectedRevision: 2, digest: 'a'.repeat(64) },
   'candidate.accept': { ...scope, candidateId: 'candidate', digest: 'a'.repeat(64) },
   'candidate.reject': { ...scope, candidateId: 'candidate', digest: 'a'.repeat(64), reason: 'Needs context' },
+  'record.archive': { ...scope, name: 'Review', candidateId: 'candidate', observationId: 'observation', externalRunId: 'run-1' },
 };

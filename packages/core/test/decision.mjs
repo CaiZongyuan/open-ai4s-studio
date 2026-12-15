@@ -74,9 +74,10 @@ async function setup(t) {
     editScope: { refs: [target, note, scene], kinds: ['annotation', 'scene'] },
   }, key('ask'));
   const request = { projectId, deliveryId: delivery.deliveryId };
+  let received = 0;
   actors.run(agent, () => {
     core.deliveries.connect({ projectId, ...destination, state: () => 'online',
-      lookupIdentity: id => id === agent.actorId ? agent : alice, hasReceived: () => false, receive() {},
+      lookupIdentity: id => id === agent.actorId ? agent : alice, hasReceived: () => received > 0, receive() { received++; },
     });
     core.deliveries.acknowledge(request, key('ack'));
   });
@@ -90,6 +91,7 @@ async function setup(t) {
   }
   return {
     get core() { return core; }, actors, projectId, target, first, note, scene, workspace, propose, comment,
+    get received() { return received; },
     async restart() { await core.close(); core = await open(); },
     list: () => core.deliveries.get(request).candidates,
     read: ref => core.artifacts.get({ projectId, ref }),
@@ -217,4 +219,70 @@ test('event failure rolls back decision and revision; HTTP exposes one existing 
   assert.equal(app.events().length, before.length + 1);
   assert.throws(() => app.actors.run(bob, () => app.core.candidates.reject({ ...reject, reason: 'Other' }, key('retry'))), { code: 'INVALID_INPUT' });
   assert.throws(() => app.actors.run({ ...bob, can: p => p !== 'artifact:read' }, () => app.core.candidates.reject(reject, key('retry'))), denied);
+});
+
+test('archive fixed accepted and rejected handoffs; replay original evidence via HTTP without new work', async t => {
+  const app = await setup(t);
+  const { projectId, target, note } = app;
+  const privateRef = { id: 'restricted-reference', revision: 1 };
+  const refs = [target, note, { id: note.id, revision: 99 }, privateRef];
+  const observer = { ...alice, can: (permission, scope, ref) => ref?.id !== privateRef.id };
+  const observed = await app.actors.run(observer, () => app.core.observations.bundle({ projectId, refs, visual: true }));
+  const accept = app.propose('accept', create);
+  const reject = app.propose('reject', { ...create, text: 'Different' });
+  const request = { projectId, name: 'Review', observationId: observed.observationId,
+    externalRunId: 'test-run-1', candidateId: accept.candidateId };
+  const archive = () => app.core.operations.invoke('record.archive', request, key('archive'));
+  assert.throws(archive, { code: 'REVISION_CONFLICT' });
+  const yes = app.core.candidates.accept(accept, key('approve'));
+  const no = app.core.candidates.reject({ ...reject, reason: 'Missing information' }, key('decline'));
+  const before = app.events().length;
+  assert.throws(() => app.core.records.archive({ ...request, transcript: 'private' }, key('extra')), { code: 'INVALID_INPUT' });
+  assert.throws(() => app.core.records.archive({ ...request, observationId: 'unknown' }, key('bad')), { code: 'NOT_FOUND' });
+  const recorded = archive();
+  const mount = () => mountService({ core: app.core, discoveryDir: join(app.workspace, 'service') });
+  const call = async (service, id, input, idempotencyKey) => {
+    const response = await fetch(service.url + '/v1/operations/' + id, {
+      method: 'POST', headers: { authorization: 'Bearer ' + service.token,
+        'x-ai4s-protocol': '1', 'x-ai4s-workspace': service.workspaceId },
+      body: JSON.stringify({ input, idempotencyKey }), signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  let service = await mount();
+  const rejected = await call(service, 'record.archive', { ...request, candidateId: reject.candidateId }, 'rejected');
+  assert.equal(app.events().length, before + 2);
+  assert.deepEqual(app.read(recorded.output.ref).payload.review.decision, yes.decision);
+  assert.deepEqual(app.read(rejected.output.ref).payload.review.decision, no.decision);
+  const frozen = app.read(recorded.output.ref);
+  assert.equal(frozen.kind, 'research-record');
+  assert.equal(frozen.payload.review.externalRunId, 'test-run-1');
+  assert.deepEqual(frozen.payload.review.receipts.map(r => r.operationId), ['draft.submit', 'candidate.accept']);
+  assert.equal(frozen.payload.review.proposalAuthor, agent.actorId);
+  assert.equal(frozen.payload.review.decision.reviewerId, alice.actorId);
+  assert.deepEqual(frozen.payload.observation.warnings, ['NOT_FOUND', 'PERMISSION_DENIED', 'VIEWER_UNAVAILABLE']);
+  assert.deepEqual(frozen.payload.observation.items.map(item => item.status), ['ok', 'ok', 'missing', 'denied', 'unavailable']);
+  assert.equal(JSON.stringify(frozen).includes(privateRef.id), false);
+  assert.equal(JSON.stringify(frozen).includes(app.comment.message), false);
+  assert.equal(app.received, 1);
+  const later = app.core.annotations.update({ projectId, id: note.id, expectedRevision: 3, text: 'New text' }, key('later'));
+  const events = app.events();
+  await app.restart();
+  service = await mount();
+  assert.deepEqual(archive(), recorded);
+  assert.deepEqual((await call(service, 'artifact.get', { projectId, ...recorded.output })).output, frozen);
+  assert.equal(app.read(later.ref).payload.text, 'New text');
+  assert.equal(app.read(note).payload.text, '3');
+  const limited = { ...alice, can: (permission, scope, ref) => ref?.id !== note.id };
+  const partial = app.actors.run(limited, () => app.read(recorded.output.ref));
+  assert.ok(partial.payload.unavailable.some(item => item.code === 'PERMISSION_DENIED'));
+  assert.equal(JSON.stringify(partial).includes(note.id), false);
+  assert.equal(partial.payload.review, undefined);
+  assert.throws(() => app.actors.run(limited, archive), denied);
+  assert.deepEqual(app.read(recorded.output.ref), frozen);
+  assert.deepEqual(app.events(), events);
+  assert.equal(app.received, 1);
+  console.log('Archive replay', recorded.output.ref, rejected.output.ref, frozen.payload.review.decision,
+    frozen.payload.observation.warnings, 'receive count', app.received, 'events', events.length);
 });

@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { Artifact, ArtifactRef, OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity, type Identity } from './access.js';
-import { fail } from './assets.js';
+import { digest, fail } from './assets.js';
 import type { viewerBridge } from './viewer.js';
 
 type Request = OperationInput<'observation.bundle'>;
 type Bundle = OperationOutput<'observation.bundle'>;
 type Item = Bundle['items'][number];
+type Evidence = Extract<Artifact, { kind: 'research-record' }>['payload']['observation'];
 type Baseline = {
   observationId: string;
   createdAt: string;
@@ -31,6 +32,15 @@ export function observations(
 ) {
   // A cursor holds only a position and immutable references. Recheck grants on every read.
   const pages = new Map<string, { baseline: Baseline; offset: number }>();
+  const evidence = new Map<string, { projectId: string; observation: Evidence }>();
+
+  function recorded(projectId: string, observationId: string, actorId: string) {
+    const cached = evidence.get(observationId);
+    if (!cached || cached.projectId !== projectId || cached.observation.observerId !== actorId) {
+      fail('NOT_FOUND', 'Observe the fixed inputs again before archiving.', ['observationId']);
+    }
+    return cached.observation;
+  }
 
   function start(input: Request, actorId: string) {
     if (input.cursor) {
@@ -129,11 +139,25 @@ export function observations(
     }
     const result = page();
     if (bytes(result) > maxBytes) fail('LIMIT_EXCEEDED', 'Increase the byte budget for the page envelope.', ['maxBytes']);
+    const previous = evidence.get(observationId)?.observation.items ?? [];
+    if (previous.length === offset) {
+      const summaries = items.map(({ artifact, image, ...item }) => ({
+        ...structuredClone(item), digest: artifact || image ? digest(JSON.stringify(artifact ?? image)) : undefined,
+      }));
+      const combined = [...previous, ...summaries];
+      const warnings = combined.flatMap(item => item.code ? [item.code] : []);
+      if (result.nextCursor) warnings.push('MORE_PAGES');
+      evidence.set(observationId, { projectId: baseline.projectId, observation: {
+        observationId, createdAt, observerId: baseline.actorId, items: combined,
+        completeness: warnings.length ? 'partial' : 'complete', warnings,
+      } });
+      if (evidence.size > 128) evidence.delete(evidence.keys().next().value!);
+    }
     if (result.nextCursor) {
       pages.set(cursor, { baseline, offset: offset + items.length });
       if (pages.size > 128) pages.delete(pages.keys().next().value!);
     }
     return result;
   }
-  return { bundle, clear: () => pages.clear() };
+  return { bundle, recorded, clear() { pages.clear(); evidence.clear(); } };
 }
