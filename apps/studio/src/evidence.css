@@ -1,0 +1,13 @@
+.studio:not(.focus) main:has(.evidence){grid-template-rows:50px minmax(0,1fr) min(300px,40vh)}
+.evidence{display:grid;grid-template-columns:60% 40%;grid-template-rows:42px minmax(0,1fr);height:calc(100% - 42px)}
+.evidence .filters{padding:5px 14px;display:flex;gap:12px;grid-column:1/-1}
+.evidence .table-scroll,.citation{overflow:auto;padding:0 12px 10px;overflow-wrap:anywhere}
+.evidence table{width:100%;text-align:left;border-collapse:collapse;font-size:12px}
+.evidence th,.evidence td{border-bottom:1px solid var(--line);padding:5px}
+.evidence th{position:sticky;top:0;background:white}
+.evidence tr[data-linked=true]{background:#e3f6f4}
+.evidence button[aria-pressed=true]{background:#4751d9;color:white}
+.citation{border-left:1px solid var(--line);color:#52637b}
+.citation b{color:#263c5c}
+.citation p{padding:6px;background:#f6f7fb;margin:6px 0}
+@media(max-width:700px){.evidence{grid-template-columns:1fr;grid-template-rows:42px 1fr 1fr}.evidence .filters{overflow:auto}}

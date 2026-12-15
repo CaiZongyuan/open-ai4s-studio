@@ -104,14 +104,19 @@ function Record({ item, projectId, docs, model, selection, jump, readAsset = ass
 
 export function Chemistry(props) {
   const resources = props.docs.filter(item => item.kind === 'chemical');
-  const [id, setId] = useState('');
-  const [open, setOpen] = useState(false);
-  const item = resources.find(doc => doc.id === id) ?? resources[0];
+  const [local, setLocal] = useState({});
+  const { ref, open } = props.view ?? local;
+  const update = props.update ?? setLocal;
+  const item = ref ? resources.find(doc => matches(ref, doc)) : resources[0];
+  if (ref && !item) return <p>固定二维记录不可用</p>;
   if (!item) return null;
   return <section className="chemistry">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>二维成分 · {open ? '收起' : '展开'}</button>
+    <button type="button" aria-expanded={!!open} onClick={() => update({ open: !open, ref: { id: item.id, revision: item.revision } })}>二维成分 · {open ? '收起' : '展开'}</button>
     {open && <>
-      <select aria-label="二维记录" value={item.id} onChange={e => setId(e.target.value)}>
+      <select aria-label="二维记录" value={item.id} onChange={e => {
+        const { id, revision } = resources.find(doc => doc.id === e.target.value);
+        update({ open: true, ref: { id, revision } });
+      }}>
         {resources.map(doc => <option key={doc.id} value={doc.id}>{doc.name} · v{doc.revision}</option>)}
       </select>
       <Record key={item.id + ':' + item.revision} {...props} item={item}/>

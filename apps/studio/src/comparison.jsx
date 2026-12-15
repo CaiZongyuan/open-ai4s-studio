@@ -82,7 +82,9 @@ export function Comparison({ projectId, docs, pair, model, view, primary, select
       renderer?.dispose();
       view.current = undefined;
     };
-  }, [projectId, pair, item, left, right]);
+  // Refreshing the artifact list after saving a note creates fresh JS objects
+  // for the same immutable revisions. Keep the attached renderer in that case.
+  }, [projectId, pair, item?.id, item?.revision, left.id, left.revision, right?.id, right?.revision]);
 
   const selected = selection?.anchor.objectIds ?? [];
   const targets = selected.map(id => session?.forward.get(id)).filter(Boolean);

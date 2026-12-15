@@ -9,6 +9,7 @@ function summary(item) {
   if (item.kind === 'selection') return payload.anchor.objectIds.length + ' 个位置';
   if (item.kind === 'measurement') return payload.value.toFixed(4) + ' Å';
   if (item.kind === 'structure') return payload.instance.instanceId + ' · ' + payload.atomCount + ' 个位置';
+  if (item.kind !== 'scene') return payload.source ?? payload.manifest?.title ?? item.kind;
   return [payload.display.representation, payload.display.visible === false ? '隐藏' : '显示',
     payload.display.camera?.position?.map(value => value.toFixed(2)).join(', ')].filter(Boolean).join(' · ');
 }
