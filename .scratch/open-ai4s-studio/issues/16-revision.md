@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** revision
 
-**Integrated commit:** -
+**Integrated commit:** fabb46013e81188a551f6c2b3c75b8be58e3527a
 
 **阶段** M1 · REV-01 · US-16  
 **验收依据** 计划 v0.5 §5.4、§8.2–8.3、§14.1，Spec D04、D05 · T1、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 仅一个正式修订提交。
-- [ ] 相同调用者、作用域、操作、键和参数重试返回原回执，包括重启后重试。
-- [ ] 旧版本仍能回读。
-- [ ] 另一更新得到 REVISION_CONFLICT，当前目标与输入供重新检查。
-- [ ] 同键不同参数拒绝，降权后即使有旧键也不能读取越权回执。
-- [ ] 两名调用者重放成功、冲突与重启后的同一请求，比较外部可见状态。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 仅一个正式修订提交。
+- [x] 相同调用者、作用域、操作、键和参数重试返回原回执，包括重启后重试。
+- [x] 旧版本仍能回读。
+- [x] 另一更新得到 REVISION_CONFLICT，当前目标与输入供重新检查。
+- [x] 同键不同参数拒绝，降权后即使有旧键也不能读取越权回执。
+- [x] 两名调用者重放成功、冲突与重启后的同一请求，比较外部可见状态。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed d7c02033465289587725227fcaea9424797b64b0 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review af89e2352d3c0baa4f4724ec7253750d9374e99c Concurrent annotation updates and replay.
+
+2026-12-15 PM integrated af89e2352d3c0baa4f4724ec7253750d9374e99c Reviewer fixtures, CI 49589746424. PM verified one update and one conflict, 20 tests, prior receipt readable after later revision.
