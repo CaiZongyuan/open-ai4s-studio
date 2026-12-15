@@ -64,10 +64,25 @@ function checkLibrary(cwd, state) {
   });
 }
 
-async function checkService(cwd, library) {
+function handoff(cwd, unit, phase) {
+  const run = spawnSync(process.execPath, ['--no-global-search-paths', 'handoff.mjs', unit, phase], {
+    cwd, env: runtime, encoding: 'utf8', timeout: 15000,
+  });
+  assert.ifError(run.error);
+  process.stdout.write(run.stdout);
+  if (phase === 'crash') {
+    assert.match(run.stdout, /Verified before forced exit/);
+    assert.notEqual(run.status, 0);
+    console.log(' · Library terminated without close');
+  } else assert.equal(run.status, 0, run.stderr);
+}
+
+async function checkService(cwd, library, phase) {
   const path = join(cwd, 'node_modules/@open-ai4s/server');
   const { bin, version } = JSON.parse(readFileSync(join(path, 'package.json')));
-  const child = fork(join(path, bin['ai4s-server']), [join(root, 'workspace'), join(root, 'discovery')], {
+  const target = phase ? 'handoff' : 'workspace';
+  const discovery = phase ? 'handoff-discovery' : 'discovery';
+  const child = fork(join(path, bin['ai4s-server']), [join(root, target), join(root, discovery)], {
     cwd, env: runtime, execArgv: ['--no-global-search-paths'],
     stdio: ['ignore', 'pipe', 'inherit', 'ipc'], timeout: 20000,
   });
@@ -81,7 +96,10 @@ async function checkService(cwd, library) {
     const health = await response.json();
     assert.deepEqual(health, { version, protocol: { min: 1, max: 1 } });
     console.log(url, 'GET /v1/health', response.status, health);
-    checkLibrary(library, 'busy');
+    if (phase) {
+      handoff(library, 'core', 'busy');
+      handoff(cwd, 'server', phase);
+    } else checkLibrary(library, 'busy');
   } finally {
     if (child.connected) child.disconnect();
     await exited;
@@ -102,6 +120,14 @@ try {
   checkLibrary(library, 'free');
   await checkService(server, library);
   checkLibrary(library, 'free');
+  for (const cwd of [library, server]) {
+    copyFileSync('tests/packages/handoff.mjs', join(cwd, 'handoff.mjs'));
+  }
+  copyFileSync('fixtures/data/1HHO.cif', join(server, '1HHO.cif'));
+  handoff(library, 'core', 'initial');
+  await checkService(server, library, 'reverse');
+  handoff(library, 'core', 'crash');
+  await checkService(server, library, 'recover');
   writeFileSync(join(library, 'host.mjs'), "export { createCore } from '@open-ai4s/core';");
   copyFileSync('tests/packages/service.mjs', join(server, 'service.mjs'));
   execFileSync(process.execPath, ['--no-global-search-paths', 'service.mjs'], {
