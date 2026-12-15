@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ts-sdk
 
-**Integrated commit:** -
+**Integrated commit:** fb0ebc395cfd4c374ee656ae06c588edc9cefdcb
 
 **阶段** M1 · CLIENT-01 · US-21  
 **验收依据** 计划 v0.5 §4、§8、§15 M1，Spec D01、D02、D05 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 资源方法与通用调用返回同一修订。
-- [ ] 类型声明能在独立工程解析，客户端发现服务版本和可选能力，重连明示游标。
-- [ ] 无共同协议时在写入前失败。
-- [ ] 对端缺少能力、目标不存在或授权撤回时保留原错误语义，关闭客户端后无迟到事件污染。
-- [ ] 取同一组契约样例，核对获准能力、固定引用、错误和重复请求结果。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 资源方法与通用调用返回同一修订。
+- [x] 类型声明能在独立工程解析，客户端发现服务版本和可选能力，重连明示游标。
+- [x] 无共同协议时在写入前失败。
+- [x] 对端缺少能力、目标不存在或授权撤回时保留原错误语义，关闭客户端后无迟到事件污染。
+- [x] 取同一组契约样例，核对获准能力、固定引用、错误和重复请求结果。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 036b222aa44cde93850bbb397310ddfbf7f14907 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 567b792759403aa01ffee4e2db2783373feac10f Independent SDK consumer verification.
+
+2026-12-15 PM integrated 567b792759403aa01ffee4e2db2783373feac10f Reviewer baseline. CI 49610629377. PM reran SDK clean install. Fixed revision, events 1 to 2, incompatible protocol no writes.
