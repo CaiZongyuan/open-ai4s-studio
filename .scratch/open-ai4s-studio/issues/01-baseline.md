@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** baseline
 
-**Integrated commit:** -
+**Integrated commit:** 212edf469384da3e5ead42db4b713d4895614556
 
 **阶段** M0 · USER-01 · US-01  
 **验收依据** 计划 v0.5 §1.2、§14.4，Spec D11 · T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 每项记录工具切换、重选、抄号、格式转换、交接总时长和人工活跃时长。
-- [ ] 提供能由另一研究员按原步骤执行的匿名脚本。
-- [ ] 找不到真实参与者时列出缺测任务、影响和补测责任人，脚本演练单列。
-- [ ] 出现失败和中断也保留耗时，不算成功。
-- [ ] 按同一匿名任务卡重复观察，分母包括中断与人工补录。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
+- [x] 每项记录工具切换、重选、抄号、格式转换、交接总时长和人工活跃时长。
+- [x] 提供能由另一研究员按原步骤执行的匿名脚本。
+- [x] 找不到真实参与者时列出缺测任务、影响和补测责任人，脚本演练单列。
+- [x] 出现失败和中断也保留耗时，不算成功。
+- [x] 按同一匿名任务卡重复观察，分母包括中断与人工补录。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/01-baseline in .worktrees/01-baseline. Evidence M0/01/ under the external evidence root.
 
 2026-12-15 PM in-review 4b62bee2e47ac3a4268fb694d6ae3dd902090296 PM replay of node docs/research/rehearsal.mjs. Missing participant path per #1.
+
+2026-12-15 PM integrated 4b62bee2e47ac3a4268fb694d6ae3dd902090296 Standards and Spec reviewed by PM. node docs/research/rehearsal.mjs replayed on 212edf4. Synthetic only: 2/4 correct, 1/4 without manual reconstruction, interruption 9s. Research lead to collect A1-A3 before #33. Actual observations 0. #8 may show the missing-data path.
