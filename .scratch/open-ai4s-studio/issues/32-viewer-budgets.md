@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** viewer-budgets
 
-**Integrated commit:** -
+**Integrated commit:** 4f65223ac6d8d71961b64063df6a9346967b9cdf
 
 **阶段** M2 · PERF-02 · US-32  
 **验收依据** 计划 v0.5 §11、§14、§15 M2，Spec D06、D11 · T2、T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 以相同原始样本比较 p95 与内存首末窗口。
-- [ ] 检查断网、取消和回收后原对象及保存结果，M4 联动项目单列待测。
-- [ ] 在压力档检查明确降级、上下文丢失与恢复。
-- [ ] 任何静默漏对象、错误保存或崩溃均列阻塞，偏离预算需记差异和责任人。
-- [ ] 按冻结环境复测原案例，保留失败分母、原始时间线及可重复入口。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
+- [x] 以相同原始样本比较 p95 与内存首末窗口。
+- [x] 检查断网、取消和回收后原对象及保存结果，M4 联动项目单列待测。
+- [x] 在压力档检查明确降级、上下文丢失与恢复。
+- [x] 任何静默漏对象、错误保存或崩溃均列阻塞，偏离预算需记差异和责任人。
+- [x] 按冻结环境复测原案例，保留失败分母、原始时间线及可重复入口。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 50d1b4f9adc9ad564af750d9720ef9f52967645c Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 509b20296348be43345aef940807f6f732d54e38 M0 workloads and offline Viewer switching.
+
+2026-12-15 PM integrated 509b20296348be43345aef940807f6f732d54e38 PM independent Gemmi 120/120 and percentile recomputation. CI 49624561706. 20 notes restored, 6.85% heap change, basic/stress click p95 exceed 50ms; perf follow-up #59.
