@@ -3,7 +3,7 @@ import { comment, delivery, createComment, sendComment, listComments, deliveryRe
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
-  project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256,
+  project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256, comparisonRecord, comparison,
   type Artifact, type OperationError,
 } from './schemas.js';
 
@@ -57,6 +57,10 @@ export const operations = [
     displayImport, imported, ['chemical', 'mapping'], ['LIMIT_EXCEEDED']),
   operation('mapping.inspect', 'Read explicit links for pinned endpoints', 'read', 'artifact:read',
     fixed.extend({ from: artifactRef.optional(), to: artifactRef.optional() }), mapping, ['mapping'], ['REVISION_CONFLICT']),
+  operation('comparison.create', 'Save supplied display correspondence and transform', 'commit', ['artifact:read', 'artifact:write'],
+    named.extend(comparisonRecord.shape), committed, ['comparison'], ['UNRESOLVED_SELECTION']),
+  operation('comparison.inspect', 'Check display eligibility against fixed inputs', 'read', 'artifact:read',
+    fixed.extend({ from: artifactRef.optional(), to: artifactRef.optional() }), comparison, ['comparison']),
   operation('operation.list', 'List authorized operations', 'read', 'operation:read',
     discovery, object({ operations: z.array(description) })),
   operation('operation.describe', 'Read a versioned operation schema', 'read', 'operation:read',

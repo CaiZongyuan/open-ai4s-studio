@@ -71,6 +71,20 @@ export const mapping = z.strictObject({
   ])),
 });
 
+export const comparisonRecord = z.strictObject({
+  from: artifactRef, to: artifactRef, source: text, method: text, version: text,
+  objectIds: z.array(text).min(1), pairs: z.array(pair),
+  transform: z.strictObject({
+    direction: z.enum(['from-to', 'unknown']).optional(), unit: text.optional(),
+    fromFrame: text.optional(), toFrame: text.optional(), matrix: z.array(z.number()).length(16),
+  }).optional(),
+});
+export const comparison = comparisonRecord.extend({
+  fromDigest: sha256, toDigest: sha256, rows: mapping.shape.rows,
+  coverage: mapping.shape.coverage.extend({ missing: z.int().nonnegative(), ambiguous: z.int().nonnegative() }),
+  mode: z.enum(['side-by-side', 'overlay']), reasons: z.array(text),
+});
+
 export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('structure'), payload: structure }),
   envelope.extend({ kind: z.literal('selection'), payload: selection }),
@@ -80,6 +94,7 @@ export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('sequence'), payload: sequence }),
   envelope.extend({ kind: z.literal('chemical'), payload: chemical }),
   envelope.extend({ kind: z.literal('mapping'), payload: mapping }),
+  envelope.extend({ kind: z.literal('comparison'), payload: comparison }),
 ]);
 export const kinds = artifact.options.map(schema => schema.shape.kind.value);
 export const errorCode = z.enum([

@@ -240,7 +240,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   }
 
   function saveDerived(context: Context, name: string, record: { engineVersion: string } &
-    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'>)) {
+    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'> | Derived<'comparison'>)) {
     const { projectId, actorId } = context;
     check('artifact:write', projectId, actorId);
     requireText(name);

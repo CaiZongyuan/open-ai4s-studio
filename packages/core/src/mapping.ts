@@ -7,11 +7,11 @@ type Input = OperationInput<'sequence.import'>;
 type Mapping = OperationOutput<'mapping.inspect'>;
 type Row = Mapping['rows'][number];
 
-function checkRead(identity: Identity, projectId: string, ref: ArtifactRef) {
+export function checkRead(identity: Identity, projectId: string, ref: ArtifactRef) {
   if (identity.can('artifact:read', projectId, ref) !== true) fail('PERMISSION_DENIED', 'Mapping endpoint unavailable.');
 }
 
-function classify(rowIds: string[], pairs: Input['pairs'], known: Set<string>) {
+export function classify(rowIds: string[], pairs: Input['pairs'], known: Set<string>) {
   const records = Map.groupBy(rowIds, id => id);
   const forward = Map.groupBy(pairs, pair => pair.rowId);
   const reverse = Map.groupBy(pairs, pair => pair.objectId);

@@ -72,6 +72,12 @@ export async function createCore({ workspace, currentIdentity }: {
       inspect: (input: OperationInput<'mapping.inspect'>): OperationOutput<'mapping.inspect'> =>
         operations.call('mapping.inspect', input),
     },
+    comparisons: {
+      create: (input: OperationInput<'comparison.create'>, options: { idempotencyKey: string }) =>
+        operations.call('comparison.create', input, options),
+      inspect: (input: OperationInput<'comparison.inspect'>): OperationOutput<'comparison.inspect'> =>
+        operations.call('comparison.inspect', input),
+    },
     comments: {
       reply: (input: OperationInput<'comment.reply'>, options: { idempotencyKey: string }) =>
         operations.call('comment.reply', input, options),
