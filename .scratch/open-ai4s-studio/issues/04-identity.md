@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** identity
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 4efbed9f5208f26b4417fde19cfd9a4924068d54 dev/04-identity, isolated worktree, evidence M0/04.
+
+2026-12-15 PM in-review 3f200014edbf559c512eabe2a1a451ba75c445b8 Reviewer fixtures verified all 8608 records, missing fields and ambiguous operator.
