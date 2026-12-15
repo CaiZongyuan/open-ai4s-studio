@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "skipLibCheck": true
+  },
+  "include": ["*.ts"]
+}
