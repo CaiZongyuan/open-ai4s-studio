@@ -1,6 +1,6 @@
 import { Vec2, Vec3 } from 'molstar/lib/mol-math/linear-algebra.js';
 import { fovAdjustedPosition, fovNormalizedCameraPosition } from 'molstar/lib/mol-util/camera.js';
-export { decodeMVS, encodeMVS } from './mvs';
+export { decodeMVS, encodeMVS, type MVSView } from './mvs.js';
 import { StructureElement } from 'molstar/lib/mol-model/structure.js';
 import { mountViewer } from './renderer';
 

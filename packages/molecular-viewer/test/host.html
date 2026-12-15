@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
 <title>Open AI4S · 离线分子视图</title>
 <style>
+[hidden] { display:none!important }
 * { box-sizing:border-box }
 body { margin:0; display:grid; grid-template-rows:62px 1fr 36px; height:100dvh; font:14px/1.6 Inter,'Microsoft YaHei',sans-serif; color:#112a50 }
 header,footer,nav { display:flex; gap:18px; align-items:center; padding:0 22px; border-bottom:1px solid #dee4f0 }
@@ -25,9 +26,9 @@ code { display:block; overflow-wrap:anywhere; margin-top:16px; font-size:12px }
 p { color:#536987 }
 @media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr auto} aside{padding:8px;max-height:125px} aside button{display:inline-block;width:auto;margin:0 3px;padding:3px} header,footer,nav{gap:6px;padding:0 8px} header b{font-size:15px} footer{font-size:11px} }
 </style>
-<header><b>Open AI4S</b>独立 Viewer · 只读<button id="mount">卸载</button></header>
+<header><b>Open AI4S</b><span id="mode">独立 Viewer · 只读</span><button id="mount">卸载</button></header>
 <main>
-  <aside><b>本地结构</b><div id="files"></div></aside>
+  <aside><b>本地结构</b><div id="files"></div><button id="restore">恢复固定场景</button><button id="save" hidden>导出场景与选区</button></aside>
   <section><nav>三维结构 <span id="name"></span><button id="action">复位</button></nav><div id="view"></div></section>
   <aside><b>检查器</b><p role="status"></p><div id="info"></div><code></code></aside>
 </main>

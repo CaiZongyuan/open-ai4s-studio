@@ -1,11 +1,13 @@
 {
   "name": "@open-ai4s/molecular-viewer",
-  "version": "0.0.1-m2.0",
+  "version": "1.0.0-rc.1",
+  "license": "UNLICENSED",
   "type": "module",
-  "files": ["dist/index.d.ts", "dist/mvs.d.ts", "dist/index.js"],
+  "files": ["dist/index.d.ts", "dist/mvs.d.ts", "dist/index.js", "dist/sbom.json", "dist/THIRD_PARTY_NOTICES.txt"],
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "scripts": {
-    "build": "tsc && esbuild index.ts --bundle --platform=browser --format=esm --minify --outfile=dist/index.js",
+    "build": "tsc && node build.mjs",
+    "release:candidate": "node ../../release/viewer/build.mjs",
     "test": "node test/installed.mjs",
     "test:scene": "node test/scene.mjs",
     "test:bridge": "node test/bridge.mjs",
