@@ -1,11 +1,25 @@
+import { frameRequest, confirmScope, notify, endSession } from './frame';
+
 export async function request(path, body, headers) {
-  const response = await fetch(path, { method: 'POST', body, headers }).catch(() => { throw Error('SERVICE_OFFLINE'); });
+  const frame = await frameRequest();
+  const response = await fetch(path, { method: 'POST', body, headers: { ...headers, ...frame?.headers },
+    signal: frame?.signal }).catch(() => { throw Error('SERVICE_OFFLINE'); });
   const result = await response.json();
+  if (frame && response.status === 403) endSession();
   if (!response.ok) throw Object.assign(Error(result.error), result);
+  if (path === '/session' || path === '/reconnect') confirmScope(result);
   return result;
 }
 export const refOf = ({ id, revision }) => ({ id, revision });
-export const invoke = (id, input, options) => request('/call', JSON.stringify({ id, input, options }));
+export async function invoke(id, input, options) {
+  const result = await request('/call', JSON.stringify({ id, input, options }));
+  const { receipt, output } = result;
+  if (receipt.operationId === id && receipt.eventSequence) {
+    if (receipt.resultRefs.length) notify('revision.committed', { refs: receipt.resultRefs, receipt });
+    if (output.comment) notify('comment.created', { comment: output.comment, receipt });
+  }
+  return result;
+}
 export const read = async (id, input) => (await invoke(id, input)).output;
 export const write = (id, input, idempotencyKey = crypto.randomUUID()) => invoke(id, input, { idempotencyKey });
 export async function list(projectId) {

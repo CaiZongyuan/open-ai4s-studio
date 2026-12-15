@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<title>研究项目 · 嵌入示例</title>
+<style>
+body{margin:0;font:15px/1.6 Inter,"Microsoft YaHei",sans-serif;color:#182946}
+header{display:flex;align-items:center;gap:20px;height:48px;padding:0 18px;background:#192947;color:white}
+output{color:#c4eee8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header b{white-space:nowrap}
+iframe{display:block;width:100%;height:calc(100dvh - 48px);border:none}
+</style>
+<header><b>研究项目</b><output>正在连接编辑器…</output></header><main></main>
+<script type="module">
+import { mountEditor } from './host.js';
+window.events = [];
+window.switchTo = (url, grant) => {
+  window.editor?.dispose();
+  window.editor = mountEditor(document.querySelector('main'), url, grant, message => {
+    events.push(message);
+    const { type, detail } = message;
+    document.querySelector('output').textContent = type + '　' + (detail.receipt?.receiptId ?? detail.structure?.id ?? detail.anchor?.instance.instanceId);
+  });
+};
+</script></html>
