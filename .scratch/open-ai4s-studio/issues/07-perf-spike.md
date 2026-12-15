@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** perf-spike
 
@@ -45,3 +45,5 @@
 ## Comments
 
 2026-12-15 PM claimed cc7403e2d3099c4b33595a2ad7cd6c0505b7f5ba Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 4b11a716f5491442e678adad9035693695410002 120 samples and nine trajectories under review.
