@@ -1,0 +1,35 @@
+name: Offline fixtures
+on:
+  push:
+    paths: ['fixtures/**', '.github/workflows/fixtures.yml']
+  pull_request:
+    paths: ['fixtures/**', '.github/workflows/fixtures.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Prepare independent reader and isolated copy
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader"
+          "$RUNNER_TEMP/reader/bin/pip" install gemmi==0.7.5
+          cp -R fixtures "$RUNNER_TEMP/sample"
+      - name: Verify without network and reject a replaced input
+        run: |
+          cd "$RUNNER_TEMP/sample"
+          sudo unshare --net -- "$(command -v node)" verify.mjs
+          sudo unshare --net -- "$RUNNER_TEMP/reader/bin/python" reference.py
+          cp data/1AKE.cif data/1HHO.cif
+          if node verify.mjs 2>failure.log; then exit 1; fi
+          grep -F '1HHO.cif SHA-256 mismatch' failure.log
