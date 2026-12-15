@@ -25,5 +25,11 @@ export const projectHistory = z.strictObject({
   })),
 });
 export const exportOutput = z.strictObject({ packageId: sha256, sha256, manifest: projectManifest });
+export const importInput = z.strictObject({ packageId: sha256, importId: text.optional(), newCopy: z.boolean().optional() });
+export const importOutput = z.strictObject({
+  projectId: text, workspaceId: text, packageId: sha256,
+  origin: z.strictObject({ workspaceId: text, projectId: text }), refs: z.array(artifactRef),
+});
+export const projectInfo = project.extend({ imported: importOutput.optional(), history: projectHistory.optional() });
 export type ProjectManifest = z.infer<typeof projectManifest>;
 export type ProjectHistory = z.infer<typeof projectHistory>;

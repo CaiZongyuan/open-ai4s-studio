@@ -19,12 +19,13 @@ import { reviewer } from './decision.js';
 import { observations } from './observation.js';
 import { viewerBridge } from './viewer.js';
 import { exportProject } from './export.js';
+import { importProject } from './import.js';
 import { diff, sceneSources } from './history.js';
 import packageInfo from '../package.json' with { type: 'json' };
 
 type Options = { version?: string; idempotencyKey?: string; background?: boolean; signal?: AbortSignal };
 type Result<Output> = { output: Output; receipt: Receipt };
-type Completion<Id, T> = Id extends 'structure.import' | 'project.export' ? Promise<T>
+type Completion<Id, T> = Id extends 'structure.import' | 'project.export' | 'project.import' ? Promise<T>
   : Id extends 'observation.bundle' | 'viewer.snapshot' ? MaybeAsync<T> : T;
 type MaybeAsync<T> = T | Promise<T>;
 type Handled<T> = { output: T; receipt?: Receipt };
@@ -81,7 +82,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   function allowed(identity: Identity, description: OperationDescription, projectId?: string) {
     const { id, permissions } = description;
     if (id.startsWith('candidate.') && !reviewer(identity)) return false;
-    const scope = ['workspace.inspect', 'project.list', 'project.create'].includes(id) ? undefined : projectId;
+    const scope = ['workspace.inspect', 'project.list', 'project.create', 'project.import'].includes(id) ? undefined : projectId;
     if (permissions.every(permission => identity.can(permission, scope) === true)) return true;
     // An actor may be allowed to list only individual projects.
     return id === 'project.list' && store.listProjects().length > 0;
@@ -130,6 +131,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('job.cancel', (input, _identity, options) => storage.jobs.cancel(input, options.idempotencyKey));
 
   const ingest = ingestion(storage, currentIdentity);
+  bind('project.import', (input, identity, options) => importProject(storage, input, identity, options));
   bind('project.export', async (input, identity, options) => ({
     output: await exportProject(storage, ingest.get, input, identity, currentIdentity, options.signal),
   }));

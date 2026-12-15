@@ -1,4 +1,5 @@
 import { loadStructure, IdentityError } from '@open-ai4s/identity';
+export { loadStructure };
 import type { Artifact, OperationInput } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity, type Identity } from './access.js';
 import { digest, fail } from './assets.js';
