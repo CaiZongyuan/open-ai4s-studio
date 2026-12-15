@@ -68,7 +68,7 @@ function mapSites(structure: Structure, indexes: Map<string, Index>) {
 }
 
 export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
-  onPick: (anchor: MolecularAnchor) => void, onError: (error: Error) => void) {
+  onPick: (anchor: MolecularAnchor) => void, onError: (error: Error) => void, baseColor?: number) {
   const indexes = new Map<string, Index>();
   for (const operatorId of ['1', '2']) {
     indexes.set(operatorId, await loadStructure(bytes, {
@@ -92,7 +92,9 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     const node = await builder.createStructure(model, { name: 'assembly', params: { id: '1' } });
     const structure = node.obj!.data;
     const { anchorOf, lociOf } = mapSites(structure, indexes);
-    await builder.representation.addRepresentation(node, { type: 'spacefill', color: 'chain-id' });
+    const representation = await builder.representation.addRepresentation(node, baseColor === undefined
+      ? { type: 'spacefill', color: 'chain-id' }
+      : { type: 'spacefill', color: 'uniform', colorParams: { value: Color(baseColor) } });
     canvas.requestCameraReset({ durationMs: 0 });
     canvas.commit(true);
     canvas.requestDraw();
@@ -112,7 +114,7 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
       }
     });
     return {
-      plugin, indexes, structure,
+      plugin, indexes, structure, representation,
       getFirstLocation: Loci.getFirstLocation,
       setGranularity(value: typeof granularity) { granularity = value; },
       select(anchor: MolecularAnchor) {
