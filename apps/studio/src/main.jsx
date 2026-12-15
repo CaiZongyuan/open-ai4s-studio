@@ -93,6 +93,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
   const [panel, setPanel] = useState('');
   const [focusMode, setFocusMode] = useState(false);
   const [tab, setTab] = useState('序列');
+  const [resources, setResources] = useState({});
   const [color, setColor] = useState('chain-id');
   const viewport = useRef();
   const second = useRef();
@@ -192,6 +193,8 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       else if (!saved && source.ligands.length) await locate(anchorFor(source.current, source.ligands[0].ids, 'residue'), false, false, source);
       if (token !== loadId.current) return;
       if (state?.comparison) setPair({ ...state.display.comparison, ref: state.comparison });
+      setResources(state?.display.resources ?? {});
+      setTab(state?.display.track ?? '序列');
       setDirty(false); setReady(true);
       localStorage.setItem(projectId, item.id);
     } catch (error) { if (token === loadId.current) fail(error); }
@@ -270,7 +273,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     const payload = { structure, selection: matching && refOf(matching),
       annotations: linked.filter(item => item.kind === 'annotation').map(refOf),
       measurements: linked.filter(item => item.kind === 'measurement').map(refOf),
-      display: { camera, visible, anchor, representation: display, color, renderer: 'Mol* 5.14.0' } };
+      display: { camera, visible, anchor, representation: display, color, renderer: 'Mol* 5.14.0', track: tab, resources } };
     if (pair) {
       if (!pairView.current) return fail(Error('请等待对照视图就绪'));
       payload.comparison = pair.ref;
@@ -318,7 +321,8 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     mark();
   }
   const side = { docs, model, scene, selection, writable, open, jump, closePanel, visible, toggle, tab, setTab, fail,
-    projectId, workspaceId: session.workspaceId, ready, session, commit, refresh };
+    projectId, workspaceId: session.workspaceId, ready, session, commit, refresh, resources,
+    updateResource: (key, value) => { setResources(previous => ({ ...previous, [key]: value })); mark(); } };
   return <div className={'studio ' + (focusMode ? 'focus ' : '') + (panel ? 'show-' + panel : '')}>
     <header>{projectMenu}<span className="scene-title">/　{scene?.name ?? '复合物全景'} {scene && ' · v' + scene.revision}</span>
       <div className="spacer"/><HistoryPanel {...side} commit={commit}/>{imports}

@@ -4,6 +4,7 @@ import { anchorFor } from './structure';
 import { Review } from './review';
 import { SequenceTracks } from './sequence';
 import { Chemistry } from './chemistry';
+import { Evidence } from './evidence';
 
 function SideTitle({ children, closePanel }) {
   return <div className="side-title"><b>{children}</b><button className="close mobile" aria-label={'关闭' + children} onClick={closePanel}><X/></button></div>;
@@ -53,7 +54,8 @@ export function Inspector(props) {
       <div><strong>{anchor.granularity === 'chain' ? '链 ' + atom.authAsymId : atom.authCompId + ' ' + atom.authSeqId}</strong>
       <div>{atom.authCompId === 'HEM' ? '血红素 · 配体' : atom.authAtomId} · 链 {atom.authAsymId}</div></div>
       <button aria-label="复制固定引用" onClick={copy}>{copied ? <Check/> : <Copy/>}</button></div> : <p>选择结构中的对象查看属性</p>}
-    {model && <Chemistry key={model.structure.id} {...{ docs, model, selection, jump, projectId }}/>}
+    {model && <Chemistry key={model.structure.id} {...{ docs, model, selection, jump, projectId }}
+      view={props.resources.chemical} update={value => props.updateResource('chemical', value)}/>}
     <div hidden={!writable} className="actions">
       <div id="editActions" hidden><button id="saveSelection" className="primary"><Bookmark/>保存选区</button><button id="annotate"><Pencil/>标注</button></div>
       <button id="measure" hidden><Ruler/>测量</button>
@@ -72,12 +74,16 @@ export function Inspector(props) {
   </Review></aside>;
 }
 
-export function Tracks({ docs, model, selection, tab, setTab, jump, projectId, ready }) {
+export function Tracks({ docs, model, selection, tab, setTab, jump, projectId, ready, resources, updateResource }) {
   const notes = docs.filter(d => d.kind === 'annotation');
   const distances = docs.filter(d => d.kind === 'measurement');
-  return <div className="tracks"><nav>{[['序列', Dna], ['标注', Bookmark, notes.length], ['测量', Ruler, distances.length]].map(([name, Icon, count]) =>
+  const tabs = [['序列', Dna], ['标注', Bookmark, notes.length], ['测量', Ruler, distances.length]];
+  if (docs.some(d => d.kind === 'result')) tabs.push(['证据', Database]);
+  return <div className="tracks"><nav>{tabs.map(([name, Icon, count]) =>
     <button key={name} className={tab === name ? 'active' : ''} onClick={() => setTab(name)}><Icon/>{name} {count}</button>)}</nav>
-    <div className="strip">{tab === '序列' && ready && model &&
+    {tab === '证据' && ready && model && <Evidence {...{ docs, model, selection, jump }}
+      state={resources.evidence ?? {}} update={value => updateResource('evidence', value)}/>}
+    <div className="strip" hidden={tab === '证据'}>{tab === '序列' && ready && model &&
       <SequenceTracks {...{ docs, model, selection, jump, projectId }}/>}
       {tab === '标注' && notes.map(d => <button key={d.id} onClick={() => jump(d.payload.anchor)}>{d.name} · {d.payload.text}</button>)}
       {tab === '测量' && distances.map(d => <div key={d.id}>{d.name} · {d.payload.value.toFixed(4)} Å

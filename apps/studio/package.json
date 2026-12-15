@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test:review": "node review-test.mjs",
+    "test:cases": "node case-test.mjs",
     "build": "node build.mjs",
     "start": "node server.mjs",
     "test": "node test.mjs",
