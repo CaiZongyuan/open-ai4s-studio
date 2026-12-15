@@ -1,0 +1,12 @@
+{
+  "name": "@open-ai4s/sdk",
+  "version": "0.0.1-m1.0",
+  "type": "module",
+  "files": ["dist"],
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsc",
+    "test": "pnpm --filter @open-ai4s/sdk... --filter @open-ai4s/server... build && node test/installed.mjs"
+  },
+  "dependencies": { "@open-ai4s/contracts": "workspace:*" }
+}
