@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { prepareResult } from './results.js';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { artifact, type Artifact, type ArtifactRef, type OperationInput, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
@@ -113,7 +114,8 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     }
   }
 
-  function commit(context: Context, operationId: string, requestDigest: string, publish: () => ArtifactRef[], jobId?: string): Receipt {
+  function commit(context: Context, operationId: string, requestDigest: string, publish: () => ArtifactRef[],
+    jobId?: string, warnings: string[] = []): Receipt {
     const { projectId, actorId, idempotencyKey } = context;
     const previous = previousReceipt(context, operationId, requestDigest);
     if (previous) return previous;
@@ -125,7 +127,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
         .run(projectId, operationId, receiptId);
       const receipt: Receipt = {
         receiptId, operationId, operationVersion: '1.0.0', requestDigest, resultRefs,
-        warnings: [], eventSequence: Number(event.lastInsertRowid),
+        warnings, eventSequence: Number(event.lastInsertRowid),
       };
       db.prepare('INSERT INTO receipt VALUES (?, ?, ?, ?, ?, ?)')
         .run(projectId, actorId, operationId, idempotencyKey, receiptId, JSON.stringify(receipt));
@@ -211,6 +213,38 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       db.prepare('INSERT INTO asset_ref VALUES (?, ?, ?, ?)').run(projectId, id, revision, asset.sha256);
     }
     return [{ id, revision }];
+  }
+
+  function saveResult(context: Context, manifest: OperationInput<'result.import'>['manifest'], requestDigest: string,
+    getFiles: () => ImportAsset[]) {
+    const { projectId, actorId } = context;
+    check('artifact:read', projectId, actorId);
+    check('artifact:write', projectId, actorId);
+    const sources = [...manifest.inputs];
+    for (const ref of manifest.inputs) {
+      const input = readRevision(projectId, ref);
+      if (!('kind' in input) && !input.details) fail('NOT_FOUND', 'Unverified input revision.', ['manifest.inputs']);
+    }
+    const mapping = manifest.mapping && readRevision(projectId, manifest.mapping);
+    if (mapping && (!('kind' in mapping) || mapping.kind !== 'mapping')) {
+      fail('INVALID_INPUT', 'Expected a mapping revision.', ['manifest.mapping']);
+    }
+    if (manifest.mapping) sources.push(manifest.mapping);
+    const operationId = 'result.import';
+    const warnings: string[] = [];
+    return commit(context, operationId, requestDigest, () => {
+      const originals = getFiles();
+      const payload = prepareResult(manifest, originals, mapping?.payload);
+      if (payload.rows.some(row => row.link.status !== 'unique')) warnings.push('UNLINKED_ROWS');
+      if (payload.fields.some(field => field.semantics === 'unknown')) warnings.push('UNKNOWN_FIELDS');
+      for (const original of originals) files.place(original);
+      return appendRevision(projectId, {
+        id: randomUUID(), revision: 1, schemaVersion: 1, kind: 'result', name: manifest.title,
+        payload, sources, assets: manifest.files,
+        provenance: { actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
+          inputs: sources, parametersHash: requestDigest, externalRunId: manifest.producer.externalRunId },
+      });
+    }, undefined, warnings);
   }
 
   function saveMapping(context: Context, name: string, requestDigest: string, original: ImportAsset,
@@ -305,6 +339,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       .get(projectId, ref.id, ref.revision);
     if (!row) fail('NOT_FOUND', 'Unknown artifact revision in this project.', ['ref']);
     const document: StoredRevision | Artifact = JSON.parse(String(row.content));
+    if ('kind' in document && document.kind === 'result') {
+      for (const source of document.sources) checkRead(identity, projectId, source);
+      if (document.payload.manifest.mapping) readRevision(projectId, document.payload.manifest.mapping);
+    }
     if ('kind' in document && (document.kind === 'comparison' || document.kind === 'mapping')) {
       checkRead(identity, projectId, document.payload.from);
       checkRead(identity, projectId, document.payload.to);
@@ -334,6 +372,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       WHERE project_id=? AND sha256=?`).get(projectId, assetId);
     if (!row) fail('NOT_FOUND', 'Unknown project asset.');
     const revision: StoredRevision | Artifact = JSON.parse(String(row.content));
+    if ('kind' in revision && revision.kind === 'result') readRevision(projectId, revision);
     const assets = 'kind' in revision ? revision.assets : [revision.source, revision.index];
     const asset = assets.find(item => item.assetId === assetId);
     if (!asset) fail('NOT_FOUND', 'Missing asset reference.', ['assetId']);
@@ -398,7 +437,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   const deliveries = deliveryQueue(db, origin, records, commit, currentIdentity);
   return {
     store, jobs, discussion: records, deliveries, drafts: proposalStore(db, commit), persistImport, replayImport,
-    readAssetRecord, readRevision, readIndex, saveDerived, saveMapping, revise,
+    readAssetRecord, readRevision, readIndex, saveDerived, saveMapping, saveResult, revise,
   };
 }
 

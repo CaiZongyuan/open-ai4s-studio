@@ -26,6 +26,12 @@ function displayExample(kind) {
     method: 'declared', pairs: [] };
 }
 export const examples = {
+  'result.import': { ...scope, uploadIds: ['staged'], manifest: {
+    schemaVersion: 1, sourceKind: 'database', title: 'Archived records', inputs: [ref],
+    files: [{ assetId: 'f'.repeat(64), sha256: 'f'.repeat(64), byteLength: 42, mediaType: 'application/json' }],
+    producer: { name: 'Example', version: '1' }, metrics: [],
+  } },
+  'result.inspect': { ...scope, ref: { id: 'result', revision: 1 } },
   'sequence.import': displayExample('sequence'),
   'chemical.import': displayExample('chemical'),
   'mapping.inspect': { ...scope, ref: { id: 'map', revision: 1 } },

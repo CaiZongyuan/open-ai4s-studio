@@ -51,6 +51,12 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    results: {
+      import: (input: OperationInput<'result.import'>, options: { idempotencyKey: string }) =>
+        operations.call('result.import', input, options),
+      inspect: (input: OperationInput<'result.inspect'>): OperationOutput<'result.inspect'> =>
+        operations.call('result.inspect', input),
+    },
     drafts: {
       create: (input: OperationInput<'draft.create'>, options: { idempotencyKey: string }): OperationOutput<'draft.create'> =>
         operations.call('draft.create', input, options),
