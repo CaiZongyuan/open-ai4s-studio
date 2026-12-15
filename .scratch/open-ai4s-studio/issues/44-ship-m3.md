@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** ship-m3
 
 **Integrated commit:** -
 
@@ -47,3 +47,7 @@ M3 成片、字幕、配音、真实会话版本、脱敏回执与时间码索�
 ## PM 复核
 
 视频负责人整合各票素材。独占录屏环境与本次录音输出，按额度顺序生成旁白。领取时由 PM 分配独立分支、工作树和资源编号。复核人从集成候选复跑可见行为，对照上列每个条件登记证据。成片或字幕与候选不符时标注需补录的章节。
+
+## Comments
+
+2026-12-15 PM claimed aba140af1aa95da2afd2ff58352739c39f37afec Isolated branch and worktree per dispatch.json. Evidence outside repository.
