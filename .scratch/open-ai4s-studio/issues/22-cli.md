@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** cli
 
-**Integrated commit:** -
+**Integrated commit:** 5596d9231e7dfdfc1ada212deca46d3f80c17722
 
 **阶段** M1 · CLIENT-01 · US-22  
 **验收依据** 计划 v0.5 §4、§8、§15 M1，Spec D01、D02、D05 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 前三种分别启动或复用正确实例。
-- [ ] 纯库持锁返回 WORKSPACE_BUSY，提示开启接口或释放，处理后重试成功。
-- [ ] JSON 可解析、错误走标准错误并有非零退出码。
-- [ ] 无授权、协议不兼容、不可达但仍持锁的服务均不得绕开已有写入者。
-- [ ] 重复提交不会追加第二次修订。
-- [ ] 取同一组契约样例，核对获准能力、固定引用、错误和重复请求结果。
+- [x] 前三种分别启动或复用正确实例。
+- [x] 纯库持锁返回 WORKSPACE_BUSY，提示开启接口或释放，处理后重试成功。
+- [x] JSON 可解析、错误走标准错误并有非零退出码。
+- [x] 无授权、协议不兼容、不可达但仍持锁的服务均不得绕开已有写入者。
+- [x] 重复提交不会追加第二次修订。
+- [x] 取同一组契约样例，核对获准能力、固定引用、错误和重复请求结果。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 385d30980ded17cc22cf1ac3238b7dd6525e86dc Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 6fd6fe4735ba4de5635523fdecde63973efef07a CLI based on SDK 567b792.
+
+2026-12-15 PM integrated 6fd6fe4735ba4de5635523fdecde63973efef07a Reviewer baseline. CI 49611407540. CLI isolated tests and four workspace states passed; upcoming M2 adds catalog entries.
