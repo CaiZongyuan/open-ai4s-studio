@@ -7,7 +7,8 @@
   "scripts": {
     "build": "tsc && esbuild index.ts --bundle --platform=browser --format=esm --minify --outfile=dist/index.js",
     "test": "node test/installed.mjs",
-    "test:pick": "node test/pick.mjs"
+    "test:pick": "node test/pick.mjs",
+    "test:edit": "node test/pick.mjs --edit"
   },
   "devDependencies": {
     "@open-ai4s/identity": "workspace:*",

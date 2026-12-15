@@ -5,7 +5,8 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const evidence = process.argv[2];
+const editing = process.argv[2] === '--edit';
+const evidence = process.argv[editing ? 3 : 2];
 if (evidence) await mkdir(evidence, { recursive: true });
 const workspace = await mkdtemp(join(tmpdir(), 'pick-'));
 let allowed = true;
@@ -46,14 +47,20 @@ async function test(browser) {
   page.on('pageerror', error => { errors.push(error.message); console.log(error.message); });
   await page.exposeFunction('project', () => ({ ...core.workspace.inspect(), projectId, refs, distance }));
   await page.exposeFunction('readOperation', (id, input) => {
-    assert.ok(['artifact.get', 'asset.read', 'selection.resolve'].includes(id));
+    assert.ok(['artifact.list', 'artifact.get', 'asset.read', 'selection.resolve'].includes(id));
     assert.equal(input.projectId, projectId);
     try { return { output: core.operations.call(id, input) }; }
     catch (error) { return { error: error.code }; }
   });
+  let editor;
+  if (editing) {
+    const { setupEdits } = await import('./edit.mjs');
+    editor = await setupEdits(page, core, projectId, evidence);
+  }
   await page.addInitScript(() => window.addEventListener('resolved', e => { window.anchor = e.detail; }));
   const dir = '../../apps/studio/inspector/';
   const routes = new Map([['/', [dir + 'index.html', 'text/html']], ['/page.js', [dir + 'page.js', 'text/javascript']],
+    ['/editor.js', [dir + 'editor.js', 'text/javascript']],
     ['/inspector.css', [dir + 'inspector.css', 'text/css']], ['/viewer.js', ['dist/index.js', 'text/javascript']]]);
   await page.route('**/*', async route => {
     const path = new URL(route.request().url()).pathname;
@@ -71,6 +78,12 @@ async function test(browser) {
   await page.goto('http://127.0.0.1/');
   await page.waitForSelector('body[data-ready=true]');
   await shot('ready');
+  if (editor) {
+    await editor(shot);
+    assert.deepEqual(errors, []);
+    await page.close();
+    return;
+  }
   const status = text => page.locator('output').filter({ hasText: text }).waitFor({ timeout: 6000 });
   const selected = async () => {
     await status('Core 已核对');

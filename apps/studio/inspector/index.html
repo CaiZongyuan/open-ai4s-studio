@@ -14,6 +14,7 @@
     <button id="both">定位 HEM 143</button>
     <h3>距离测量</h3>
     <div>血红素 · Fe 至 Fe</div><strong id="distance"></strong>
+    <div id="saved"></div>
   </aside>
   <section>
     <nav><b>三维结构</b>
@@ -24,12 +25,28 @@
     <div id="view"></div>
     <div class="tools">拾取 <select id="level" aria-label="粒度"><option value="residue">残基</option><option value="atom">原子</option><option value="chain">链</option></select>
       <button id="focus" disabled>聚焦</button><button id="clear">清除</button>
+      <button id="measure" hidden>测量</button>
     </div>
   </section>
   <aside class="inspector">
     <h2>检查器</h2>
     <output>正在载入结构…</output>
     <button id="retry" hidden>重新解析</button>
+    <div id="editActions" hidden>
+      <button id="saveSelection">保存选区</button><button id="annotate">标注</button>
+    </div>
+    <form id="draft" hidden>
+      <fieldset>
+        <legend></legend>
+        <label>名称<input id="title" required></label>
+        <label id="noteLabel">标注内容<input id="note"></label>
+        <p id="inputs"></p>
+        <button id="repick" type="button">重选端点</button>
+        <button id="commit">提交</button>
+        <button id="cancel" type="button">取消</button>
+      </fieldset>
+    </form>
+    <div id="feedback" role="status"></div>
     <article hidden>
       <h1></h1>
       <dl></dl>
@@ -41,6 +58,6 @@
     <button id="paste">定位引用</button>
   </aside>
 </main>
-<footer>只读　·　当前会话　<span>方向键旋转　Shift + 方向键平移　Home 复位</span></footer>
+<footer><span id="access">只读　·　当前会话</span><span>方向键旋转　Shift + 方向键平移　Home 复位</span></footer>
 <script type="module" src="page.js"></script>
 </html>

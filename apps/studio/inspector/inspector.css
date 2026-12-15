@@ -30,6 +30,16 @@ summary { cursor:pointer; margin:12px 0 }
 #distance { font-size:18px; color:#087a78 }
 .tools { justify-content:center; border-top:1px solid #dfe5f0 }
 footer { color:#5b7290; font-size:12px; background:#fafbfe }
+#access { margin-left:0 }
+#editActions button,fieldset button { width:auto; margin-right:6px }
+fieldset { margin:16px 0; border:1px solid #cbd5fa; border-radius:8px; background:#f7f8ff; min-width:0 }
+fieldset label { display:block; margin-top:8px }
+fieldset label[hidden] { display:none }
+fieldset input { display:block; width:100%; border:1px solid #dce3ef; padding:7px; font:inherit; border-radius:5px }
+#inputs,#feedback,#saved button { overflow-wrap:anywhere; text-align:left }
+#feedback { color:#40547c; margin-top:12px; font-size:13px }
+#commit { background:#4d56e7; color:white }
+#commit:disabled { background:#dce3ef; color:#42516c }
 .fold { display:none }
 @media(max-width:900px){.fold{display:block}section{grid-row:2}.inspector{grid-row:3}header strong{margin:0;font-size:15px}header button{margin-left:0}header .fold:first-of-type{margin-left:auto}}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}aside{max-height:180px;padding:8px}.resources h3,.resources b,.resources div:not(#copies),.resources #distance,footer span,header>span{display:none}#copies{display:inline}aside button{width:auto}nav,header{padding:0 6px;gap:4px}nav b{display:none}h2{margin:0}button,select{padding:5px}}
