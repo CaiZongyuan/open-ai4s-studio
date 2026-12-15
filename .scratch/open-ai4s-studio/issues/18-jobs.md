@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** jobs
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 70e6db51134632afabfe3cfba735303335ab69d7 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 7ae913cf7d99a31e93ab979c3309cf30c3c8ef25 Background import cancellation and event history.
