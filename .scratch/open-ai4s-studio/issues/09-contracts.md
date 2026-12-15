@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** contracts
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 445af8fa22b44390b64190451b9812290a8fe7ed Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 567e011e3ee1116c7df77b7f98c3af42c286bf09 Packed catalog consumer and schema review.
