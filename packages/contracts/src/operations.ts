@@ -17,12 +17,13 @@ export type OperationDescription = z.infer<typeof description>;
 type Kind = Artifact['kind'];
 type Code = OperationError['code'];
 function operation<const Id extends string, Input, Output>(
-  id: Id, description: string, effect: OperationDescription['effect'], permission: string,
+  id: Id, description: string, effect: OperationDescription['effect'], required: string | [string, ...string[]],
   input: z.ZodType<Input>, output: z.ZodType<Output>, kinds: Kind[] = [], errors: Code[] = [],
 ) {
   const errorCodes: Code[] = ['INVALID_INPUT', 'NOT_FOUND', 'PERMISSION_DENIED', ...errors];
   const mode: OperationDescription['mode'] = effect === 'import' ? 'job' : 'sync';
-  return { id, version: '1.0.0' as const, description, effect, permissions: [permission], mode, errorCodes, kinds, input, output };
+  const permissions = typeof required === 'string' ? [required] : required;
+  return { id, version: '1.0.0' as const, description, effect, permissions, mode, errorCodes, kinds, input, output };
 }
 
 const object = z.strictObject;
@@ -64,7 +65,7 @@ export const operations = [
   operation('structure.inspect', 'Read indexed structure metadata', 'read', 'artifact:read', fixed, structure, ['structure']),
   operation('selection.resolve', 'Resolve a set of source objects', 'read', 'artifact:read',
     scope.extend(selection.shape), selection, ['structure', 'selection'], unresolved),
-  operation('selection.save', 'Save an anchored selection', 'commit', 'artifact:write',
+  operation('selection.save', 'Save an anchored selection', 'commit', ['artifact:read', 'artifact:write'],
     named.extend(selection.shape), committed, ['selection'], unresolved),
   operation('selection.get', 'Read a saved selection', 'read', 'artifact:read', fixed, selection, ['selection']),
   operation('measurement.create', 'Record a same-frame distance', 'derive', 'artifact:write',

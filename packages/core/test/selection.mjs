@@ -91,6 +91,14 @@ test('canonical selection survives a different pick, restart and replay', async 
     assert.ok(directory.includes('selection.resolve') && directory.includes('selection.get'));
     assert.ok(!directory.includes('selection.save'));
     assert.throws(() => core.selections.save({ ...input, anchor: a }, options), { code: 'PERMISSION_DENIED' });
+    identity = { actorId: 'writer', can: (permission, scope) => scope === projectId &&
+      ['operation:read', 'project:read', 'artifact:write'].includes(permission) };
+    assert.throws(() => core.selections.save({ ...input, anchor: a }, options), { code: 'PERMISSION_DENIED' });
+    const describe = () => core.operations.describe({ projectId, id: 'selection.save', version: '1.0.0' });
+    assert.throws(describe, { code: 'NOT_FOUND' });
+    assert.ok(!core.operations.list({ projectId }).operations.some(op => op.id === 'selection.save'));
+    identity = currentIdentity();
+    assert.deepEqual(describe().permissions, ['artifact:read', 'artifact:write']);
   } finally {
     await core.close();
     rmSync(workspace, { recursive: true, force: true, maxRetries: 3 });

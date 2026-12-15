@@ -5,6 +5,7 @@ import { old, operations, getOperation } from './consumer.mts';
 assert.equal(operations.length, 24);
 assert.equal(catalog.operations.length, 24);
 assert.equal(catalog.samples.length, 24);
+assert.deepEqual(getOperation('selection.save', '1.0.0').permissions, ['artifact:read', 'artifact:write']);
 for (const { id, version, input } of catalog.samples) {
   assert.deepEqual(getOperation(id, version).input.parse(input), input);
 }
