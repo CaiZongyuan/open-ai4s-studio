@@ -1,2 +1,4 @@
 # Local PM worktrees have their own Git metadata and build outputs.
 /.worktrees/
+node_modules/
+dist/
