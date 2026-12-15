@@ -1,6 +1,7 @@
 {
   "name": "@open-ai4s/server",
-  "version": "0.0.1-m0.0",
+  "version": "1.0.0-rc.1",
+  "license": "UNLICENSED",
   "type": "module",
   "engines": { "node": "^24.18.0" },
   "files": ["dist"],
