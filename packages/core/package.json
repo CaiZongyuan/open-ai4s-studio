@@ -7,5 +7,6 @@
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
   },
-  "scripts": { "build": "tsc" }
+  "scripts": { "build": "tsc" },
+  "dependencies": { "@open-ai4s/contracts": "workspace:*" }
 }

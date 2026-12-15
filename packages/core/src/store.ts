@@ -1,26 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import type { ArtifactRef, Receipt } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
-type ArtifactRef = { id: string; revision: number };
 type Import = { id: string; name: string; parserVersion: string; source: ImportAsset; index: ImportAsset };
 type StoredRevision = ArtifactRef & {
   name: string;
   parserVersion: string;
   source: ReturnType<typeof describe>;
   index: ReturnType<typeof describe>;
-};
-type Receipt = {
-  receiptId: string;
-  operationId: string;
-  operationVersion: '1.0.0';
-  requestDigest: string;
-  resultRefs: ArtifactRef[];
-  warnings: string[];
-  eventSequence: number;
 };
 
 const schema = `
@@ -60,11 +51,18 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
   try {
     const version = db.prepare('PRAGMA user_version').get()!.user_version;
     if (version === 0) db.exec(schema);
-    else if (version !== 1) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    if (version === 0 || version === 1) {
+      db.exec('BEGIN IMMEDIATE');
+      db.exec('CREATE TABLE workspace (id TEXT PRIMARY KEY) STRICT');
+      db.prepare('INSERT INTO workspace VALUES (?)').run(randomUUID());
+      db.exec('PRAGMA user_version = 2; COMMIT');
+    } else if (version !== 2) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    const workspaceId = db.prepare('SELECT id FROM workspace').get()?.id;
+    if (typeof workspaceId !== 'string') fail('INVALID_INPUT', 'Missing workspace identifier.');
     const files = assetFiles(workspace);
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
-    return { store: methods(db, files, currentIdentity), close: () => db.close() };
+    return { workspaceId, store: methods(db, files, currentIdentity), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
@@ -115,7 +113,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
 
   function createProject(context: Context, name: string) {
     context = { ...context };
-    check('project:create', context.projectId, context.actorId);
+    const identity = requireIdentity(currentIdentity);
+    authorize(identity, 'project:create');
+    if (context.actorId !== identity.actorId) fail('PERMISSION_DENIED', 'Actor does not match.');
     requireText(name);
     const { projectId } = context;
     return commit(context, 'project.create', { projectId, name }, () => {
