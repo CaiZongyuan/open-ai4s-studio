@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { exportInput, exportOutput } from './project.js';
 import { createDraft, applyDraft, submitDraft, draft, candidate } from './proposals.js';
 import { comment, delivery, createComment, sendComment, listComments, deliveryRef, reply } from './comments.js';
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
@@ -55,6 +56,8 @@ const event = object({
 });
 
 export const operations = [
+  operation('project.export', 'Export a fixed project or selected revisions', 'export',
+    ['project:read', 'project:export', 'artifact:read'], exportInput, exportOutput, kinds, ['CANCELLED']),
   operation('sequence.import', 'Import supplied sequence display records', 'import', ['artifact:read', 'artifact:write'],
     displayImport, imported, ['sequence', 'mapping'], ['LIMIT_EXCEEDED']),
   operation('chemical.import', 'Import supplied component display records', 'import', ['artifact:read', 'artifact:write'],
