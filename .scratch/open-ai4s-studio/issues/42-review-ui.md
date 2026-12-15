@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** review-ui
 
@@ -47,3 +47,5 @@ A 版评论、待审、冲突与完成态截图，附键盘路径及回执。证
 ## Comments
 
 2026-12-15 PM claimed 66c2b26ffa2ffdb8bc1521b03cef60aed671f375 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 39bd63a7b12b14c1accbf9bb6be62857933021f5 Human role review controls, stale state and receipt replay.
