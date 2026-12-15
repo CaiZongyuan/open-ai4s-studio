@@ -1,4 +1,5 @@
 import { createViewer } from '@open-ai4s/molecular-viewer';
+import { createEditor } from './editor.js';
 
 const $ = selector => document.querySelector(selector);
 const status = $('output');
@@ -13,6 +14,14 @@ let viewer;
 let active;
 let generation = 0;
 let hidden = false;
+const editor = window.actionPort && createEditor({
+  projectId, read, invoke: window.actionPort,
+  locate: anchor => locate({ workspaceId, projectId, anchor }, true),
+  setLevel(level) {
+    $('#level').value = level;
+    viewer.setGranularity(level);
+  },
+});
 
 function message(error) {
   const labels = {
@@ -30,6 +39,7 @@ function clear() {
   generation++;
   viewer?.clearSelection();
   active = undefined;
+  editor?.select();
   $('article').hidden = $('#retry').hidden = $('#focus').disabled = true;
   status.textContent = '点击结构或从左栏选择对象';
 }
@@ -61,7 +71,7 @@ function show(anchor, atom) {
   window.dispatchEvent(new CustomEvent('resolved', { detail: anchor }));
 }
 
-async function locate(pin, focus = false) {
+async function locate(pin, focus = false, fromCanvas = false) {
   const token = ++generation;
   $('#retry').hidden = true;
   try {
@@ -78,6 +88,7 @@ async function locate(pin, focus = false) {
     }
     active = { projectId, workspaceId, anchor };
     show(anchor, copy.atoms.get(ids[0]));
+    editor?.select(anchor, fromCanvas);
   } catch (error) {
     if (token !== generation) return;
     clear();
@@ -87,10 +98,10 @@ async function locate(pin, focus = false) {
   }
 }
 
-function pick({ instanceId, objectIds, granularity }) {
+function pick({ instanceId, objectIds, granularity }, fromCanvas = false) {
   const { instance, parserVersion } = copies.get(instanceId);
   return locate({ projectId, workspaceId,
-    anchor: { kind: 'molecular-object', instance, parserVersion, objectIds, granularity } });
+    anchor: { kind: 'molecular-object', instance, parserVersion, objectIds, granularity } }, false, fromCanvas);
 }
 
 async function start() {
@@ -127,11 +138,12 @@ async function start() {
         $('main').inert = false;
         $('#toggle').disabled = false;
         clear();
-      } else if (event.type === 'selection') pick(event);
+      } else if (event.type === 'selection') pick(event, true);
       else if (event.type === 'error') message(new Error(event.code));
     },
   });
   await viewer.load({ ...refs[0], sha256: instance.sha256, format: 'mmCIF', assemblyId: '1', copies: structures });
+  await editor?.refresh();
 }
 
 $('#both').onclick = () => {
@@ -181,6 +193,7 @@ $('#paste').onclick = () => {
 };
 $('#toggle').onclick = () => {
   if (viewer) {
+    editor?.dispose();
     clear();
     viewer.dispose();
     viewer = undefined;
