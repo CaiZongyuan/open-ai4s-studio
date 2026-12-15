@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** fixtures
 
-**Integrated commit:** -
+**Integrated commit:** 99f54a8a6cafede2091d22c384d5f11fc960172c
 
 **阶段** M0 · DATA-01 · US-02  
 **验收依据** 计划 v0.5 §5.3、§13.1，Spec D03 · T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 换一台干净机器用清单校验原始字节，断网可读取样例。
-- [ ] 用独立来源建立对象集合与单位对照，保留隔离的评估答案。
-- [ ] 替换一份输入必须报摘要不符。
-- [ ] 权利不明的第三方材料单列获取说明并从分发物排除，缺测显式列出。
-- [ ] 在隔离环境从清单独立复核来源、原始字节和允许分发的范围。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
+- [x] 换一台干净机器用清单校验原始字节，断网可读取样例。
+- [x] 用独立来源建立对象集合与单位对照，保留隔离的评估答案。
+- [x] 替换一份输入必须报摘要不符。
+- [x] 权利不明的第三方材料单列获取说明并从分发物排除，缺测显式列出。
+- [x] 在隔离环境从清单独立复核来源、原始字节和允许分发的范围。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/02-fixtures in .worktrees/02-fixtures. Evidence M0/02/ under the external evidence root.
 
 2026-12-15 PM in-review 3f9b5c81ef3b6248394c67d6b38d415cafd453c9 Independent offline and replacement checks in progress.
+
+2026-12-15 PM integrated 3f9b5c81ef3b6248394c67d6b38d415cafd453c9 Reviewer baseline, Standards and Spec passed. GitHub Actions 49554754919 isolated Ubuntu offline verification and deliberate mismatch. PM replayed node fixtures/verify.mjs and Gemmi 0.7.5 offline on 99f54a8. See fixtures/README.md for #8 and coverage limits.
