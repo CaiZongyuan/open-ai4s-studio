@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** atomic-store
 
-**Integrated commit:** -
+**Integrated commit:** fda60f6dc1ff8fb158472c1765675887f1814aef
 
 **阶段** M1 · STORE-01 · US-10  
 **验收依据** 计划 v0.5 §4.3–4.4、§5.4，Spec D02、D04 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 相同字节可复用，逻辑产物独立。
-- [ ] 删去可重建缓存后重开仍可按固定引用读取，已提交回执与资产匹配。
-- [ ] 分别在文件就位前、就位后与事务提交后停止进程。
-- [ ] 恢复后只能看到完整旧状态或新状态，按保留期回收孤立资产时仍被引用的内容保留。
-- [ ] 独立进程加故障中断，再从公开入口重开同一工作区对账。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 相同字节可复用，逻辑产物独立。
+- [x] 删去可重建缓存后重开仍可按固定引用读取，已提交回执与资产匹配。
+- [x] 分别在文件就位前、就位后与事务提交后停止进程。
+- [x] 恢复后只能看到完整旧状态或新状态，按保留期回收孤立资产时仍被引用的内容保留。
+- [x] 独立进程加故障中断，再从公开入口重开同一工作区对账。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed da6c9cfc846d858934880ccf35a27717d35342ed Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 7d73dce646d59cd4c315940ce391ef36091790a4 Atomic storage and 3 real interruption points, cross-package validation.
+
+2026-12-15 PM integrated 7d73dce646d59cd4c315940ce391ef36091790a4 Reviewer baseline, CI 49560210874. PM replay 8/8 at 51b0854 including three crash points. Local filesystem, orphan grace 24h. See docs/research/m1-store.md.
