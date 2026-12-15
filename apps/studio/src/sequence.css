@@ -1,0 +1,12 @@
+.strip:has(.mapped-track) { padding: 5px 12px; scroll-padding-left: 56px; }
+.mapped-track { width: max-content; min-width: 100%; }
+.track-source { position: sticky; left: 0; width: max-content; max-width: 100%; display: flex; gap: 14px; color: #516587; font-size: 12px; }
+.track-source span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-source [role=status] { color: #964219; }
+.mapped-track .sequence { margin: 3px 0; gap: 3px; }
+.mapped-track .sequence b { z-index: 1; }
+.mapped-track .sequence button { flex-direction: column; gap: 0; min-width: 33px; padding: 2px 5px; line-height: 16px; }
+.mapped-track button span { font-size: 10px; }
+.mapped-track button[aria-disabled=true] { background: #fff3df; color: #934311; cursor: help; }
+.mapped-track button.selected { background: #434dda; color: white; }
+.mapped-track button.selected:hover { color: #3643cb; }

@@ -97,6 +97,13 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
   const editor = useRef();
   const loadId = useRef(0);
   const pickId = useRef(0);
+  const delivered = useRef();
+  useEffect(() => {
+    const event = selection?.event;
+    if (!event || event.projectId !== projectId || delivered.current === event.eventId) return;
+    delivered.current = event.eventId;
+    window.dispatchEvent(new CustomEvent('studio-selection', { detail: structuredClone(event) }));
+  }, [selection, projectId]);
   const trigger = useRef();
   const project = input => ({ ...input, projectId });
   const refresh = async () => {
@@ -125,16 +132,19 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     editor.current?.select();
     mark();
   }
-  async function locate(anchor, focus = false, fromCanvas = false, source = model) {
+  async function locate(anchor, focus = false, fromCanvas = false, source = model, origin = 'studio') {
     const token = ++pickId.current;
     try {
       const { anchor: resolved } = await read('selection.resolve', project({ anchor }));
       if (token !== pickId.current) return;
       const index = source.indexes.get(resolved.instance.instanceId);
-      if (!index || index.instance.structure.id !== resolved.instance.structure.id) throw Error('UNRESOLVED_SELECTION');
+      if (!index || index.instance.structure.id !== resolved.instance.structure.id ||
+          index.instance.structure.revision !== resolved.instance.structure.revision) throw Error('UNRESOLVED_SELECTION');
       const ids = viewer.current.select(pickOf(resolved), focus);
       if (ids.length !== resolved.objectIds.length || ids.some((id, i) => id !== resolved.objectIds[i])) throw Error('UNRESOLVED_SELECTION');
-      setSelection({ anchor: resolved, atom: index.byId.get(ids[0]) });
+      const event = { eventId: crypto.randomUUID(), origin: fromCanvas ? 'viewer' : origin,
+        viewId: 'primary', projectId, artifactRef: resolved.instance.structure, objectIds: ids };
+      setSelection({ anchor: resolved, atom: index.byId.get(ids[0]), event });
       editor.current?.select(resolved, fromCanvas);
       if (fromCanvas || focus) mark();
     } catch (error) { if (token === pickId.current) fail(error); }
@@ -273,7 +283,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     a.href = URL.createObjectURL(new Blob([mvsj], { type: 'application/json' }));
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  function jump(anchor) {
+  function jump(anchor, origin = 'studio') {
     if (!model || ![...model.indexes.values()].some(index => index.instance.structure.id === anchor.instance.structure.id)) {
       const source = docs.find(item => item.id === anchor.instance.structure.id);
       if (source) open(source, docs, anchor);
@@ -281,7 +291,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       return;
     }
     if (!visible) { setVisible(true); viewer.current.setVisible(true); }
-    locate(anchor, true);
+    locate(anchor, true, false, model, origin);
   }
   function toggle() {
     if (!ready) return;
