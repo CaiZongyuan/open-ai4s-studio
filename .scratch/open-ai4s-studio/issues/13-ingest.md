@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ingest
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 177ab30004959e47ddf8c20a8e4701ce7b126edf Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 5d2758784c872036af65d5e00b3219ee628c724f Independent ingest review.
