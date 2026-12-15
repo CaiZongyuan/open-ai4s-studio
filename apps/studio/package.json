@@ -5,6 +5,7 @@
   "scripts": {
     "test:review": "node review-test.mjs",
     "test:cases": "node case-test.mjs",
+    "test:alpha2": "node alpha2/run.mjs",
     "build": "node build.mjs",
     "start": "node server.mjs",
     "test": "node test.mjs",
