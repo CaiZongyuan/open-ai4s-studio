@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** scene
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed e81ce47a73558a227f779b1ef35257a985ee535f Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 993ec9f39b858320fc328ee1aa21ff7e8db45952 New M2 scene export changes catalog. Retain exact M1 contract baseline for preview.
