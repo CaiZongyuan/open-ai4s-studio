@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** service
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed e7d549feff38716a567eb77a444b1b84dadfcb3e Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review ba1ae87f0c1830de85c5e751278bcf6ac945bc20 Stand-alone and hosted service HTTP and event review.
