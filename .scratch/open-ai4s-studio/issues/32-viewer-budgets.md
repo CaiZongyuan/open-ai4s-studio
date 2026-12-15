@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** viewer-budgets
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 50d1b4f9adc9ad564af750d9720ef9f52967645c Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 509b20296348be43345aef940807f6f732d54e38 M0 workloads and offline Viewer switching.
