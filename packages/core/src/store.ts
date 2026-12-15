@@ -12,6 +12,11 @@ type Import = {
 };
 type VerifiedImport = { payload: OperationOutput<'structure.inspect'>; requestDigest: string };
 type Derived<K extends Artifact['kind']> = Pick<Extract<Artifact, { kind: K }>, 'kind' | 'payload' | 'sources'>;
+type Editable = Extract<Artifact, { kind: 'annotation' | 'scene' }>;
+type Change =
+  | { operationId: 'annotation.update'; input: OperationInput<'annotation.update'> }
+  | { operationId: 'scene.save'; input: OperationInput<'scene.save'>; sources: ArtifactRef[] }
+  | { operationId: 'history.restore'; input: OperationInput<'history.restore'>; source: Editable };
 type StoredRevision = ArtifactRef & {
   name: string;
   parserVersion: string;
@@ -189,7 +194,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
   }
 
   function saveDerived(context: Context, name: string, record: { engineVersion: string } &
-    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'>)) {
+    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'>)) {
     const { projectId, actorId } = context;
     check('artifact:write', projectId, actorId);
     requireText(name);
@@ -210,30 +215,35 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     });
   }
 
-  function updateAnnotation(context: Context, input: OperationInput<'annotation.update'>, engineVersion: string) {
+  function revise(context: Context, change: Change, engineVersion: string) {
     const { projectId, actorId } = context;
     check('artifact:read', projectId, actorId);
     check('artifact:write', projectId, actorId);
-    const { id, expectedRevision, text } = input;
-    const operationId = 'annotation.update';
+    const { input, operationId } = change;
+    const { expectedRevision } = input;
+    const id = 'ref' in input ? input.ref.id : input.id;
     const requestDigest = digest(JSON.stringify(input));
     return commit(context, operationId, requestDigest, () => {
       const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? ORDER BY revision DESC LIMIT 1')
         .get(projectId, id);
-      if (!row) fail('NOT_FOUND', 'Unknown annotation in this project.', ['id']);
+      if (!row) fail('NOT_FOUND', 'Unknown artifact in this project.', ['id']);
       const current: StoredRevision | Artifact = JSON.parse(String(row.content));
-      if (!('kind' in current) || current.kind !== 'annotation') fail('INVALID_INPUT', 'Choose an annotation.', ['id']);
+      if (!('kind' in current) || (current.kind !== 'annotation' && current.kind !== 'scene')) {
+        fail('INVALID_INPUT', 'Choose a scene or annotation.', ['id']);
+      }
+      const next = revisedContent(current, change);
       const currentRef = { id, revision: current.revision };
       if (current.revision !== expectedRevision) {
-        throw Object.assign(new Error('Read the current revision and compare your proposed text.'), {
+        throw Object.assign(new Error('Read the current revision and compare your proposed change.'), {
           code: 'REVISION_CONFLICT', missing: [], conflict: { currentRef, expectedRevision, requestDigest },
         });
       }
       return appendRevision(projectId, {
-        ...current, revision: current.revision + 1, payload: { ...current.payload, text },
+        ...next, revision: current.revision + 1,
         provenance: {
           actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
-          inputs: [currentRef, ...current.sources], parametersHash: requestDigest, engineVersion,
+          inputs: [currentRef, ...(next.restoredFrom ? [next.restoredFrom] : []), ...next.sources],
+          parametersHash: requestDigest, engineVersion,
         },
       });
     });
@@ -327,5 +337,17 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
-  return { store, jobs, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived, updateAnnotation };
+  return { store, jobs, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived, revise };
+}
+
+function revisedContent(current: Editable, change: Change): Editable {
+  if (change.operationId === 'history.restore') return { ...change.source, restoredFrom: change.input.ref };
+  const { restoredFrom, ...base } = current;
+  if (change.operationId === 'annotation.update' && base.kind === 'annotation') {
+    return { ...base, payload: { ...base.payload, text: change.input.text } };
+  }
+  if (change.operationId === 'scene.save' && base.kind === 'scene') {
+    return { ...base, payload: change.input.scene, sources: change.sources };
+  }
+  fail('INVALID_INPUT', 'Artifact kind does not match this operation.', ['id']);
 }

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { createCore } from '@open-ai4s/core';
-import { receipt } from '@open-ai4s/contracts';
+import { receipt, operations as definitions, getOperation } from '@open-ai4s/contracts';
 import catalog from '@open-ai4s/contracts/catalog.json' with { type: 'json' };
 import { createRegistry } from '../dist/registry.js';
 import { currentIdentity, context, sample } from './sample.mjs';
@@ -33,7 +33,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.deepEqual(operations.call('workspace.inspect', {}), workspaceInfo);
   const admin = operations.list().operations;
   console.log('Admin', admin.map(item => item.id));
-  assert.equal(admin.length, 20);
+  assert.equal(admin.length, 24);
   for (const item of admin) {
     assert.deepEqual(item, catalog.operations.find(entry => entry.id === item.id));
     assert.deepEqual(operations.describe({ id: item.id, version }), item);
@@ -68,7 +68,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.throws(() => operations.describe({ id: 'project.create', version, projectId }), absent);
   assert.throws(() => operations.list({ projectId: hidden.projectId }), denied);
   assert.throws(() => operations.call('events.subscribe', { projectId: hidden.projectId, after: 0 }), denied);
-  assert.throws(() => operations.call('scene.save', {}), absent);
+  assert.throws(() => operations.call('unbound.test', {}), absent);
   identity = { actorId: 'local', can: () => false };
   const stale = admin.find(item => item.id === 'project.create');
   assert.throws(() => operations.call(stale.id, input, options), denied);
@@ -90,13 +90,15 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   }
 });
 
-test('a newly bound test operation is discovered and validated without a separate list', () => {
+test('a newly bound test operation is discovered and validated without a separate list', t => {
   const registry = createRegistry({ store: { listProjects: () => [] } }, currentIdentity);
-  const id = 'scene.save';
+  const id = 'test.status';
+  definitions.push({ ...getOperation('job.get', version), id });
+  t.after(() => definitions.pop());
   let calls = 0;
   registry.bind(id, () => {
     calls++;
-    return { output: { ref: { id: 'scene', revision: 2 } } };
+    return { output: { jobId: 'demo', status: 'running' } };
   });
   assert.throws(() => registry.bind(id, () => {}), /Duplicate operation/);
   const { operations } = registry;
@@ -104,8 +106,7 @@ test('a newly bound test operation is discovered and validated without a separat
   assert.throws(() => operations.call(id, {}, { version: '2' }), absent);
   assert.throws(() => operations.call(id, {}), invalid);
   assert.equal(calls, 0);
-  const example = catalog.samples.find(item => item.id === id);
-  assert.equal(operations.call(id, example.input).ref.revision, 2);
+  assert.equal(operations.call(id, { projectId: 'demo', jobId: 'demo' }).status, 'running');
   assert.equal(calls, 1);
   console.log('Test binding discovered and invoked once', id);
 });
