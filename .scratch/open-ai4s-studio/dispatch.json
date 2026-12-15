@@ -1,0 +1,1529 @@
+{
+  "baseline": "v0.5",
+  "planSha256": "e0d06512ca3369934c0e9a908645b6cdb81cb21b5458d9d8fb4353c4bf4a7dce",
+  "prototype": {
+    "variant": "A",
+    "commit": "30f7a98cf3efee3e02e63eabd18db47f2e5a349b"
+  },
+  "status": "published",
+  "publicationLabel": "ready-for-agent",
+  "initialFrontier": [
+    "01",
+    "02",
+    "03"
+  ],
+  "tickets": [
+    {
+      "id": "01",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "USER-01",
+      "story": "US-01",
+      "title": "量出现有交接的重复劳动",
+      "file": "issues/01-baseline.md",
+      "blockedBy": [],
+      "unblocks": [
+        "08",
+        "33"
+      ],
+      "ownerScope": "用户研究",
+      "worktree": ".worktrees/01-baseline",
+      "branch": "dev/01-baseline",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "02",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "DATA-01",
+      "story": "US-02",
+      "title": "交付可离线复核的样例包",
+      "file": "issues/02-fixtures.md",
+      "blockedBy": [],
+      "unblocks": [
+        "04"
+      ],
+      "ownerScope": "数据与许可",
+      "worktree": ".worktrees/02-fixtures",
+      "branch": "dev/02-fixtures",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "03",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "INF-01",
+      "story": "US-03",
+      "title": "让空白 Node 工程和独立服务分别启动",
+      "file": "issues/03-bootstrap.md",
+      "blockedBy": [],
+      "unblocks": [
+        "04",
+        "10"
+      ],
+      "ownerScope": "工程与依赖",
+      "worktree": ".worktrees/03-bootstrap",
+      "branch": "dev/03-bootstrap",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "04",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "DOM-01",
+      "story": "US-04",
+      "title": "让同一对象在重载后仍能被准确指出",
+      "file": "issues/04-identity.md",
+      "blockedBy": [
+        "02",
+        "03"
+      ],
+      "unblocks": [
+        "05",
+        "09",
+        "10",
+        "13"
+      ],
+      "ownerScope": "领域身份",
+      "worktree": ".worktrees/04-identity",
+      "branch": "dev/04-identity",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "05",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "MOL-01",
+      "story": "US-05",
+      "title": "验证网页选中与领域定位的双向一致性",
+      "file": "issues/05-mol-spike.md",
+      "blockedBy": [
+        "04"
+      ],
+      "unblocks": [
+        "06",
+        "07",
+        "25"
+      ],
+      "ownerScope": "Viewer 验证",
+      "worktree": ".worktrees/05-mol-spike",
+      "branch": "dev/05-mol-spike",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "06",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "MVS-01",
+      "story": "US-06",
+      "title": "验证清缓存后场景能离线复现",
+      "file": "issues/06-mvs-spike.md",
+      "blockedBy": [
+        "05"
+      ],
+      "unblocks": [
+        "08",
+        "28"
+      ],
+      "ownerScope": "场景验证",
+      "worktree": ".worktrees/06-mvs-spike",
+      "branch": "dev/06-mvs-spike",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "07",
+      "stage": "M0",
+      "kind": "delivery",
+      "planTask": "PERF-01",
+      "story": "US-07",
+      "title": "测出可比较的渲染与资源基线",
+      "file": "issues/07-perf-spike.md",
+      "blockedBy": [
+        "05"
+      ],
+      "unblocks": [
+        "08",
+        "32"
+      ],
+      "ownerScope": "性能验证",
+      "worktree": ".worktrees/07-perf-spike",
+      "branch": "dev/07-perf-spike",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "08",
+      "stage": "M0",
+      "kind": "ship",
+      "planTask": "SHIP-M0",
+      "story": "US-08",
+      "title": "实录可核验的范围和第一条失败路径",
+      "file": "issues/08-ship-m0.md",
+      "blockedBy": [
+        "01",
+        "06",
+        "07"
+      ],
+      "unblocks": [
+        "67"
+      ],
+      "ownerScope": "M0 交付",
+      "worktree": ".worktrees/08-ship-m0",
+      "branch": "dev/08-ship-m0",
+      "operationIds": [],
+      "shipTicket": "08"
+    },
+    {
+      "id": "09",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "CONTRACT-01",
+      "story": "US-09",
+      "title": "从独立安装包读取首批 24 项操作",
+      "file": "issues/09-contracts.md",
+      "blockedBy": [
+        "04"
+      ],
+      "unblocks": [
+        "12"
+      ],
+      "ownerScope": "公共契约",
+      "worktree": ".worktrees/09-contracts",
+      "branch": "dev/09-contracts",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "10",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "STORE-01",
+      "story": "US-10",
+      "title": "将一次导入完整保存并在中断后恢复",
+      "file": "issues/10-atomic-store.md",
+      "blockedBy": [
+        "04",
+        "03"
+      ],
+      "unblocks": [
+        "11",
+        "13"
+      ],
+      "ownerScope": "项目存储",
+      "worktree": ".worktrees/10-atomic-store",
+      "branch": "dev/10-atomic-store",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "11",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "LIB-01",
+      "story": "US-11",
+      "title": "在 Node 进程内独占打开并安全交还工作区",
+      "file": "issues/11-library.md",
+      "blockedBy": [
+        "10"
+      ],
+      "unblocks": [
+        "12"
+      ],
+      "ownerScope": "工作区生命周期",
+      "worktree": ".worktrees/11-library",
+      "branch": "dev/11-library",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "12",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "API-01",
+      "story": "US-12",
+      "title": "按当前身份发现并调用项目操作",
+      "file": "issues/12-registry.md",
+      "blockedBy": [
+        "11",
+        "09"
+      ],
+      "unblocks": [
+        "16",
+        "18"
+      ],
+      "ownerScope": "操作注册",
+      "worktree": ".worktrees/12-registry",
+      "branch": "dev/12-registry",
+      "operationIds": [
+        "operation.list",
+        "operation.describe",
+        "workspace.inspect",
+        "project.list",
+        "project.create",
+        "project.inspect"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "13",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "DOM-02",
+      "story": "US-13",
+      "title": "导入并核对一个真实结构的身份与来源",
+      "file": "issues/13-ingest.md",
+      "blockedBy": [
+        "04",
+        "10"
+      ],
+      "unblocks": [
+        "14"
+      ],
+      "ownerScope": "资源导入",
+      "worktree": ".worktrees/13-ingest",
+      "branch": "dev/13-ingest",
+      "operationIds": [
+        "artifact.list",
+        "artifact.get",
+        "asset.read",
+        "structure.import",
+        "structure.inspect"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "14",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "DOM-02",
+      "story": "US-14",
+      "title": "按固定引用保存选区并在重启后恢复",
+      "file": "issues/14-selection.md",
+      "blockedBy": [
+        "13"
+      ],
+      "unblocks": [
+        "15"
+      ],
+      "ownerScope": "语义选区",
+      "worktree": ".worktrees/14-selection",
+      "branch": "dev/14-selection",
+      "operationIds": [
+        "selection.resolve",
+        "selection.save",
+        "selection.get"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "15",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "DOM-02",
+      "story": "US-15",
+      "title": "保存可独立核对的距离记录",
+      "file": "issues/15-measure.md",
+      "blockedBy": [
+        "14"
+      ],
+      "unblocks": [
+        "16",
+        "18",
+        "26"
+      ],
+      "ownerScope": "确定性测量",
+      "worktree": ".worktrees/15-measure",
+      "branch": "dev/15-measure",
+      "operationIds": [
+        "measurement.create"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "16",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "REV-01",
+      "story": "US-16",
+      "title": "两位编辑者并发修改同一条标注",
+      "file": "issues/16-revision.md",
+      "blockedBy": [
+        "12",
+        "15"
+      ],
+      "unblocks": [
+        "17"
+      ],
+      "ownerScope": "修订与回执",
+      "worktree": ".worktrees/16-revision",
+      "branch": "dev/16-revision",
+      "operationIds": [
+        "annotation.create",
+        "annotation.update"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "17",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "REV-01",
+      "story": "US-17",
+      "title": "用预制场景比较版本并恢复旧内容",
+      "file": "issues/17-history.md",
+      "blockedBy": [
+        "16"
+      ],
+      "unblocks": [
+        "19",
+        "28"
+      ],
+      "ownerScope": "场景与历史",
+      "worktree": ".worktrees/17-history",
+      "branch": "dev/17-history",
+      "operationIds": [
+        "scene.create",
+        "scene.save",
+        "history.diff",
+        "history.restore"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "18",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "REV-01",
+      "story": "US-18",
+      "title": "取消耗时导入并从游标继续观察",
+      "file": "issues/18-jobs.md",
+      "blockedBy": [
+        "12",
+        "15"
+      ],
+      "unblocks": [
+        "19",
+        "28"
+      ],
+      "ownerScope": "任务与事件",
+      "worktree": ".worktrees/18-jobs",
+      "branch": "dev/18-jobs",
+      "operationIds": [
+        "job.get",
+        "job.cancel",
+        "events.subscribe"
+      ],
+      "shipTicket": "24"
+    },
+    {
+      "id": "19",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "SVC-01",
+      "story": "US-19",
+      "title": "让独立服务和库宿主暴露同一组操作",
+      "file": "issues/19-service.md",
+      "blockedBy": [
+        "17",
+        "18"
+      ],
+      "unblocks": [
+        "20",
+        "21",
+        "22"
+      ],
+      "ownerScope": "服务与传输",
+      "worktree": ".worktrees/19-service",
+      "branch": "dev/19-service",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "20",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "CORE-01",
+      "story": "US-20",
+      "title": "在两个干净环境交替接管同一工作区",
+      "file": "issues/20-core-install.md",
+      "blockedBy": [
+        "19"
+      ],
+      "unblocks": [
+        "23",
+        "35",
+        "45",
+        "50"
+      ],
+      "ownerScope": "Core 独立验收",
+      "worktree": ".worktrees/20-core-install",
+      "branch": "dev/20-core-install",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "21",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "CLIENT-01",
+      "story": "US-21",
+      "title": "从第三方工程用 TS SDK 读取固定版本",
+      "file": "issues/21-ts-sdk.md",
+      "blockedBy": [
+        "19"
+      ],
+      "unblocks": [
+        "23",
+        "29",
+        "62"
+      ],
+      "ownerScope": "TS 客户端",
+      "worktree": ".worktrees/21-ts-sdk",
+      "branch": "dev/21-ts-sdk",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "22",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "CLIENT-01",
+      "story": "US-22",
+      "title": "让人在终端和 Agent 在脚本中安全接手工作区",
+      "file": "issues/22-cli.md",
+      "blockedBy": [
+        "19"
+      ],
+      "unblocks": [
+        "23",
+        "29",
+        "62"
+      ],
+      "ownerScope": "CLI 交互",
+      "worktree": ".worktrees/22-cli",
+      "branch": "dev/22-cli",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "23",
+      "stage": "M1",
+      "kind": "delivery",
+      "planTask": "PREVIEW-01",
+      "story": "US-23",
+      "title": "交付无需 Viewer 的 Core Developer Preview",
+      "file": "issues/23-preview.md",
+      "blockedBy": [
+        "20",
+        "21",
+        "22"
+      ],
+      "unblocks": [
+        "24",
+        "33"
+      ],
+      "ownerScope": "预览发行",
+      "worktree": ".worktrees/23-preview",
+      "branch": "dev/23-preview",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "24",
+      "stage": "M1",
+      "kind": "ship",
+      "planTask": "SHIP-M1",
+      "story": "US-24",
+      "title": "实录预览安装、交接与恢复",
+      "file": "issues/24-ship-m1.md",
+      "blockedBy": [
+        "23"
+      ],
+      "unblocks": [
+        "67"
+      ],
+      "ownerScope": "M1 交付",
+      "worktree": ".worktrees/24-ship-m1",
+      "branch": "dev/24-ship-m1",
+      "operationIds": [],
+      "shipTicket": "24"
+    },
+    {
+      "id": "25",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "VIEW-01",
+      "story": "US-25",
+      "title": "从空白网页装载并销毁只读分子视图",
+      "file": "issues/25-viewer.md",
+      "blockedBy": [
+        "05"
+      ],
+      "unblocks": [
+        "26",
+        "28",
+        "36"
+      ],
+      "ownerScope": "Viewer 装载",
+      "worktree": ".worktrees/25-viewer",
+      "branch": "dev/25-viewer",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "26",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "INT-01",
+      "story": "US-26",
+      "title": "把点击结果准确投射到 A 版检查器",
+      "file": "issues/26-pick.md",
+      "blockedBy": [
+        "25",
+        "15"
+      ],
+      "unblocks": [
+        "27"
+      ],
+      "ownerScope": "Viewer 选择",
+      "worktree": ".worktrees/26-pick",
+      "branch": "dev/26-pick",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "27",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "INT-01",
+      "story": "US-27",
+      "title": "从检查器保存选区、标注和测量",
+      "file": "issues/27-edit.md",
+      "blockedBy": [
+        "26"
+      ],
+      "unblocks": [
+        "29",
+        "47",
+        "48"
+      ],
+      "ownerScope": "Viewer 编辑",
+      "worktree": ".worktrees/27-edit",
+      "branch": "dev/27-edit",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "28",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "SCENE-01",
+      "story": "US-28",
+      "title": "从 MVS 和 Studio 往返同一场景",
+      "file": "issues/28-scene.md",
+      "blockedBy": [
+        "06",
+        "17",
+        "18",
+        "25"
+      ],
+      "unblocks": [
+        "30",
+        "32"
+      ],
+      "ownerScope": "场景互换",
+      "worktree": ".worktrees/28-scene",
+      "branch": "dev/28-scene",
+      "operationIds": [
+        "scene.exportMVS"
+      ],
+      "shipTicket": "34"
+    },
+    {
+      "id": "29",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "EMB-01",
+      "story": "US-29",
+      "title": "从第三方项目真正读写同一份产物",
+      "file": "issues/29-embed.md",
+      "blockedBy": [
+        "27",
+        "21",
+        "22"
+      ],
+      "unblocks": [
+        "30",
+        "32"
+      ],
+      "ownerScope": "宿主集成",
+      "worktree": ".worktrees/29-embed",
+      "branch": "dev/29-embed",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "30",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "UI-01",
+      "story": "US-30",
+      "title": "交付 A 版三栏工作台与完整首屏路径",
+      "file": "issues/30-studio-a.md",
+      "blockedBy": [
+        "29",
+        "28"
+      ],
+      "unblocks": [
+        "31"
+      ],
+      "ownerScope": "A 版布局",
+      "worktree": ".worktrees/30-studio-a",
+      "branch": "dev/30-studio-a",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "31",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "UI-01",
+      "story": "US-31",
+      "title": "用搜索、固定引用和历史找回旧内容",
+      "file": "issues/31-studio-history.md",
+      "blockedBy": [
+        "30"
+      ],
+      "unblocks": [
+        "33",
+        "53",
+        "57"
+      ],
+      "ownerScope": "A 版历史",
+      "worktree": ".worktrees/31-studio-history",
+      "branch": "dev/31-studio-history",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "32",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "PERF-02",
+      "story": "US-32",
+      "title": "复测切换、后台导入和资源回收",
+      "file": "issues/32-viewer-budgets.md",
+      "blockedBy": [
+        "07",
+        "29",
+        "28"
+      ],
+      "unblocks": [
+        "33",
+        "59",
+        "60",
+        "63"
+      ],
+      "ownerScope": "交互性能",
+      "worktree": ".worktrees/32-viewer-budgets",
+      "branch": "dev/32-viewer-budgets",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "33",
+      "stage": "M2",
+      "kind": "delivery",
+      "planTask": "HANDOFF-01",
+      "story": "US-33",
+      "title": "改选并关闭浏览器后仍能通过 CLI 读回选区 A",
+      "file": "issues/33-handoff.md",
+      "blockedBy": [
+        "01",
+        "23",
+        "31",
+        "32"
+      ],
+      "unblocks": [
+        "34",
+        "42"
+      ],
+      "ownerScope": "Alpha 1 联合验收",
+      "worktree": ".worktrees/33-handoff",
+      "branch": "dev/33-handoff",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "34",
+      "stage": "M2",
+      "kind": "ship",
+      "planTask": "SHIP-M2",
+      "story": "US-34",
+      "title": "实录 A 版工作台和跨入口交接",
+      "file": "issues/34-ship-m2.md",
+      "blockedBy": [
+        "33"
+      ],
+      "unblocks": [
+        "67"
+      ],
+      "ownerScope": "M2 交付",
+      "worktree": ".worktrees/34-ship-m2",
+      "branch": "dev/34-ship-m2",
+      "operationIds": [],
+      "shipTicket": "34"
+    },
+    {
+      "id": "35",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "OBS-01",
+      "story": "US-35",
+      "title": "无浏览器时返回可核对的复合观察",
+      "file": "issues/35-observation.md",
+      "blockedBy": [
+        "20"
+      ],
+      "unblocks": [
+        "36",
+        "37"
+      ],
+      "ownerScope": "结构化观察",
+      "worktree": ".worktrees/35-observation",
+      "branch": "dev/35-observation",
+      "operationIds": [
+        "observation.bundle"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "36",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "BRIDGE-01",
+      "story": "US-36",
+      "title": "在独立视角和显式跟随之间切换",
+      "file": "issues/36-bridge.md",
+      "blockedBy": [
+        "35",
+        "25"
+      ],
+      "unblocks": [
+        "42",
+        "57"
+      ],
+      "ownerScope": "视图桥接",
+      "worktree": ".worktrees/36-bridge",
+      "branch": "dev/36-bridge",
+      "operationIds": [
+        "viewer.snapshot"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "37",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "CMT-01",
+      "story": "US-37",
+      "title": "对未保存选区发问并在重启后重放",
+      "file": "issues/37-snapshot.md",
+      "blockedBy": [
+        "35"
+      ],
+      "unblocks": [
+        "38"
+      ],
+      "ownerScope": "评论与锚点",
+      "worktree": ".worktrees/37-snapshot",
+      "branch": "dev/37-snapshot",
+      "operationIds": [
+        "comment.create",
+        "comment.send",
+        "comment.list"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "38",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "CMT-01",
+      "story": "US-38",
+      "title": "离线请求恢复后只交给原目标一次",
+      "file": "issues/38-delivery.md",
+      "blockedBy": [
+        "37"
+      ],
+      "unblocks": [
+        "39"
+      ],
+      "ownerScope": "宿主投递",
+      "worktree": ".worktrees/38-delivery",
+      "branch": "dev/38-delivery",
+      "operationIds": [
+        "delivery.get",
+        "delivery.acknowledge",
+        "delivery.cancel",
+        "comment.reply"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "39",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "REVIEW-01",
+      "story": "US-39",
+      "title": "提交固定差异并区分新建和更新",
+      "file": "issues/39-proposals.md",
+      "blockedBy": [
+        "38"
+      ],
+      "unblocks": [
+        "40"
+      ],
+      "ownerScope": "候选提交",
+      "worktree": ".worktrees/39-proposals",
+      "branch": "dev/39-proposals",
+      "operationIds": [
+        "draft.create",
+        "draft.apply",
+        "draft.submit"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "40",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "REVIEW-01",
+      "story": "US-40",
+      "title": "处理旧目标、版本冲突和并发相反决定",
+      "file": "issues/40-decision.md",
+      "blockedBy": [
+        "39"
+      ],
+      "unblocks": [
+        "41"
+      ],
+      "ownerScope": "人工裁决",
+      "worktree": ".worktrees/40-decision",
+      "branch": "dev/40-decision",
+      "operationIds": [
+        "candidate.accept",
+        "candidate.reject"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "41",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "REVIEW-01",
+      "story": "US-41",
+      "title": "按原始版本回看一次已审阅交接",
+      "file": "issues/41-archive.md",
+      "blockedBy": [
+        "40"
+      ],
+      "unblocks": [
+        "42",
+        "55",
+        "57"
+      ],
+      "ownerScope": "研究记录",
+      "worktree": ".worktrees/41-archive",
+      "branch": "dev/41-archive",
+      "operationIds": [
+        "record.archive"
+      ],
+      "shipTicket": "44"
+    },
+    {
+      "id": "42",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "AGENT-01",
+      "story": "US-42",
+      "title": "在 A 版检查器内完成提问和原位审阅",
+      "file": "issues/42-review-ui.md",
+      "blockedBy": [
+        "41",
+        "36",
+        "33"
+      ],
+      "unblocks": [
+        "43"
+      ],
+      "ownerScope": "A 版审阅",
+      "worktree": ".worktrees/42-review-ui",
+      "branch": "dev/42-review-ui",
+      "operationIds": [],
+      "shipTicket": "44"
+    },
+    {
+      "id": "43",
+      "stage": "M3",
+      "kind": "delivery",
+      "planTask": "AGENT-01",
+      "story": "US-43",
+      "title": "用第一个真实 Harness 跑通 Alpha 2",
+      "file": "issues/43-harness-one.md",
+      "blockedBy": [
+        "42"
+      ],
+      "unblocks": [
+        "44",
+        "58"
+      ],
+      "ownerScope": "真实 Agent 接入",
+      "worktree": ".worktrees/43-harness-one",
+      "branch": "dev/43-harness-one",
+      "operationIds": [],
+      "shipTicket": "44"
+    },
+    {
+      "id": "44",
+      "stage": "M3",
+      "kind": "ship",
+      "planTask": "SHIP-M3",
+      "story": "US-44",
+      "title": "实录发送快照、自动补投与人工裁决",
+      "file": "issues/44-ship-m3.md",
+      "blockedBy": [
+        "43"
+      ],
+      "unblocks": [
+        "67"
+      ],
+      "ownerScope": "M3 交付",
+      "worktree": ".worktrees/44-ship-m3",
+      "branch": "dev/44-ship-m3",
+      "operationIds": [],
+      "shipTicket": "44"
+    },
+    {
+      "id": "45",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "MAP-01",
+      "story": "US-45",
+      "title": "把外部已有的明确对应关系带入 Core",
+      "file": "issues/45-mapping.md",
+      "blockedBy": [
+        "20"
+      ],
+      "unblocks": [
+        "46"
+      ],
+      "ownerScope": "资源对应",
+      "worktree": ".worktrees/45-mapping",
+      "branch": "dev/45-mapping",
+      "operationIds": [
+        "sequence.import",
+        "chemical.import",
+        "mapping.inspect"
+      ],
+      "shipTicket": "54"
+    },
+    {
+      "id": "46",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "MAP-01",
+      "story": "US-46",
+      "title": "复查两个已有结构间的对照记录",
+      "file": "issues/46-comparison.md",
+      "blockedBy": [
+        "45"
+      ],
+      "unblocks": [
+        "47",
+        "48",
+        "50"
+      ],
+      "ownerScope": "定量比较",
+      "worktree": ".worktrees/46-comparison",
+      "branch": "dev/46-comparison",
+      "operationIds": [
+        "comparison.create",
+        "comparison.inspect"
+      ],
+      "shipTicket": "54"
+    },
+    {
+      "id": "47",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "SEQ-01",
+      "story": "US-47",
+      "title": "让序列轨道与结构双向定位",
+      "file": "issues/47-sequence.md",
+      "blockedBy": [
+        "46",
+        "27"
+      ],
+      "unblocks": [
+        "49"
+      ],
+      "ownerScope": "A 版序列轨道",
+      "worktree": ".worktrees/47-sequence",
+      "branch": "dev/47-sequence",
+      "operationIds": [],
+      "shipTicket": "54"
+    },
+    {
+      "id": "48",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "CHEM-01",
+      "story": "US-48",
+      "title": "在只读二维图和三维视图间核对同一对象",
+      "file": "issues/48-chemistry.md",
+      "blockedBy": [
+        "46",
+        "27"
+      ],
+      "unblocks": [
+        "53"
+      ],
+      "ownerScope": "A 版化学面板",
+      "worktree": ".worktrees/48-chemistry",
+      "branch": "dev/48-chemistry",
+      "operationIds": [],
+      "shipTicket": "54"
+    },
+    {
+      "id": "49",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "COMP-01",
+      "story": "US-49",
+      "title": "在两个视图中核对已有对照并恢复布局",
+      "file": "issues/49-compare-view.md",
+      "blockedBy": [
+        "47"
+      ],
+      "unblocks": [
+        "53"
+      ],
+      "ownerScope": "A 版结构对比",
+      "worktree": ".worktrees/49-compare-view",
+      "branch": "dev/49-compare-view",
+      "operationIds": [],
+      "shipTicket": "54"
+    },
+    {
+      "id": "50",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "RES-01",
+      "story": "US-50",
+      "title": "从普通文件回读外部结果、字段和局限",
+      "file": "issues/50-results.md",
+      "blockedBy": [
+        "20",
+        "46"
+      ],
+      "unblocks": [
+        "51"
+      ],
+      "ownerScope": "结果导入",
+      "worktree": ".worktrees/50-results",
+      "branch": "dev/50-results",
+      "operationIds": [
+        "result.import",
+        "result.inspect"
+      ],
+      "shipTicket": "54"
+    },
+    {
+      "id": "51",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "RES-01",
+      "story": "US-51",
+      "title": "将有来源的证据关联到精确结果行",
+      "file": "issues/51-evidence.md",
+      "blockedBy": [
+        "50"
+      ],
+      "unblocks": [
+        "52",
+        "53",
+        "55"
+      ],
+      "ownerScope": "证据记录",
+      "worktree": ".worktrees/51-evidence",
+      "branch": "dev/51-evidence",
+      "operationIds": [
+        "evidence.attach",
+        "evidence.list"
+      ],
+      "shipTicket": "54"
+    },
+    {
+      "id": "52",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "PY-01",
+      "story": "US-52",
+      "title": "从干净的 Python 环境完成同一结果往返",
+      "file": "issues/52-python.md",
+      "blockedBy": [
+        "51"
+      ],
+      "unblocks": [
+        "54",
+        "62"
+      ],
+      "ownerScope": "Python SDK",
+      "worktree": ".worktrees/52-python",
+      "branch": "dev/52-python",
+      "operationIds": [],
+      "shipTicket": "54"
+    },
+    {
+      "id": "53",
+      "stage": "M4",
+      "kind": "delivery",
+      "planTask": "CASE-01",
+      "story": "US-53",
+      "title": "在 A 版工作台完成三类科研场景",
+      "file": "issues/53-case-study.md",
+      "blockedBy": [
+        "31",
+        "49",
+        "48",
+        "51"
+      ],
+      "unblocks": [
+        "54",
+        "59",
+        "60",
+        "64"
+      ],
+      "ownerScope": "专业组合验收",
+      "worktree": ".worktrees/53-case-study",
+      "branch": "dev/53-case-study",
+      "operationIds": [],
+      "shipTicket": "54"
+    },
+    {
+      "id": "54",
+      "stage": "M4",
+      "kind": "ship",
+      "planTask": "SHIP-M4",
+      "story": "US-54",
+      "title": "实录三类案例、Python 往返与证据解释",
+      "file": "issues/54-ship-m4.md",
+      "blockedBy": [
+        "52",
+        "53"
+      ],
+      "unblocks": [
+        "67"
+      ],
+      "ownerScope": "M4 交付",
+      "worktree": ".worktrees/54-ship-m4",
+      "branch": "dev/54-ship-m4",
+      "operationIds": [],
+      "shipTicket": "54"
+    },
+    {
+      "id": "55",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "PROJ-01",
+      "story": "US-55",
+      "title": "从同一项目生成完整包和成果分享包",
+      "file": "issues/55-export.md",
+      "blockedBy": [
+        "41",
+        "51"
+      ],
+      "unblocks": [
+        "56"
+      ],
+      "ownerScope": "项目导出",
+      "worktree": ".worktrees/55-export",
+      "branch": "dev/55-export",
+      "operationIds": [
+        "project.export"
+      ],
+      "shipTicket": "67"
+    },
+    {
+      "id": "56",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "PROJ-01",
+      "story": "US-56",
+      "title": "在另一台离线机器恢复项目及历史",
+      "file": "issues/56-import.md",
+      "blockedBy": [
+        "55"
+      ],
+      "unblocks": [
+        "61",
+        "64"
+      ],
+      "ownerScope": "迁移恢复",
+      "worktree": ".worktrees/56-import",
+      "branch": "dev/56-import",
+      "operationIds": [
+        "project.import"
+      ],
+      "shipTicket": "67"
+    },
+    {
+      "id": "57",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "EMB-02",
+      "story": "US-57",
+      "title": "在受限宿主里打开并保存完整编辑器",
+      "file": "issues/57-iframe.md",
+      "blockedBy": [
+        "31",
+        "36",
+        "41"
+      ],
+      "unblocks": [
+        "64"
+      ],
+      "ownerScope": "编辑器嵌入",
+      "worktree": ".worktrees/57-iframe",
+      "branch": "dev/57-iframe",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "58",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "AGENT-02",
+      "story": "US-58",
+      "title": "让两个独立真实 Harness 各跑同一任务",
+      "file": "issues/58-harness-two.md",
+      "blockedBy": [
+        "43"
+      ],
+      "unblocks": [
+        "59",
+        "60",
+        "65"
+      ],
+      "ownerScope": "多宿主集成",
+      "worktree": ".worktrees/58-harness-two",
+      "branch": "dev/58-harness-two",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "59",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "BENCH-01",
+      "story": "US-59",
+      "title": "验证完整场景在压力条件下仍可继续检查和保存",
+      "file": "issues/59-performance.md",
+      "blockedBy": [
+        "32",
+        "58",
+        "53"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "压力评测",
+      "worktree": ".worktrees/59-performance",
+      "branch": "dev/59-performance",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "60",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "BENCH-01",
+      "story": "US-60",
+      "title": "比较 GUI、普通文件脚本和语义交接",
+      "file": "issues/60-benchmark.md",
+      "blockedBy": [
+        "32",
+        "58",
+        "53"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "Agent 评测",
+      "worktree": ".worktrees/60-benchmark",
+      "branch": "dev/60-benchmark",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "61",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "REL-01",
+      "story": "US-61",
+      "title": "从正式候选独立安装并迁移 Core",
+      "file": "issues/61-release-core.md",
+      "blockedBy": [
+        "56"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "Core 正式发布",
+      "worktree": ".worktrees/61-release-core",
+      "branch": "dev/61-release-core",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "62",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "REL-02",
+      "story": "US-62",
+      "title": "分别验收 TS、Python 和 CLI 的安装与兼容性",
+      "file": "issues/62-release-clients.md",
+      "blockedBy": [
+        "21",
+        "22",
+        "52"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "客户端发布",
+      "worktree": ".worktrees/62-release-clients",
+      "branch": "dev/62-release-clients",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "63",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "REL-03",
+      "story": "US-63",
+      "title": "让空白前端项目离线使用浏览器包",
+      "file": "issues/63-release-viewer.md",
+      "blockedBy": [
+        "32"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "Viewer 发布",
+      "worktree": ".worktrees/63-release-viewer",
+      "branch": "dev/63-release-viewer",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "64",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "REL-04",
+      "story": "US-64",
+      "title": "从发布包运行 A 版完整工作台与 iframe",
+      "file": "issues/64-release-studio.md",
+      "blockedBy": [
+        "53",
+        "57",
+        "56"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "Studio 发布",
+      "worktree": ".worktrees/64-release-studio",
+      "branch": "dev/64-release-studio",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "65",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "REL-05",
+      "story": "US-65",
+      "title": "交付可重放的 Skill 和真实兼容声明",
+      "file": "issues/65-release-agent.md",
+      "blockedBy": [
+        "58"
+      ],
+      "unblocks": [
+        "66"
+      ],
+      "ownerScope": "Agent 集成发布",
+      "worktree": ".worktrees/65-release-agent",
+      "branch": "dev/65-release-agent",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "66",
+      "stage": "M5",
+      "kind": "delivery",
+      "planTask": "SUITE-01",
+      "story": "US-66",
+      "title": "把各独立发布物组合成可复现的 v1.0",
+      "file": "issues/66-suite.md",
+      "blockedBy": [
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "59",
+        "60"
+      ],
+      "unblocks": [
+        "67"
+      ],
+      "ownerScope": "联合验收",
+      "worktree": ".worktrees/66-suite",
+      "branch": "dev/66-suite",
+      "operationIds": [],
+      "shipTicket": "67"
+    },
+    {
+      "id": "67",
+      "stage": "M5",
+      "kind": "ship",
+      "planTask": "SHIP-M5",
+      "story": "US-67",
+      "title": "交付 v1.0 全流程实录和六阶段证据目录",
+      "file": "issues/67-ship-m5.md",
+      "blockedBy": [
+        "08",
+        "24",
+        "34",
+        "44",
+        "54",
+        "66"
+      ],
+      "unblocks": [],
+      "ownerScope": "M5 交付",
+      "worktree": ".worktrees/67-ship-m5",
+      "branch": "dev/67-ship-m5",
+      "operationIds": [],
+      "shipTicket": "67"
+    }
+  ]
+}
