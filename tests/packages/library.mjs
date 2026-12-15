@@ -56,8 +56,20 @@ if (process.argv[2] === 'busy') {
   assert.equal(core.artifacts.get({ projectId, ...initial }).payload.text, 'First');
   assert.equal(core.artifacts.get({ projectId, ...edited }).payload.text, 'Revised');
   console.log('Installed annotation revisions', initial.ref, edited.ref);
+  const scene = {
+    structure: ref, selection: saved.ref, annotations: [initial.ref], measurements: [distance.ref], display: { color: 'blue' },
+  };
+  const first = core.scenes.create({ projectId, name: 'View', scene }, { idempotencyKey: 'scene' });
+  const revised = core.scenes.save({
+    projectId, id: first.ref.id, expectedRevision: 1, scene: { ...scene, display: { color: 'red' } },
+  }, { idempotencyKey: 'save' });
+  const diff = core.history.diff({ projectId, from: first.ref, to: revised.ref });
+  assert.deepEqual(diff.changedPaths, ['/payload/display']);
+  const restored = core.history.restore({ projectId, ref: first.ref, expectedRevision: 2 }, { idempotencyKey: 'restore' });
+  assert.deepEqual(core.artifacts.get({ projectId, ref: restored.ref }).payload, scene);
+  console.log('Installed scene history', diff, restored);
   const { cursor } = core.events.read({ projectId, after: 0 });
-  assert.equal(cursor, receipt.eventSequence + 5);
+  assert.equal(cursor, receipt.eventSequence + 8);
   console.log(admin.actorId, projectId, 'cursor', cursor);
   identity = { actorId: 'guest', can: () => false };
   assert.deepEqual(core.store.listProjects(), []);

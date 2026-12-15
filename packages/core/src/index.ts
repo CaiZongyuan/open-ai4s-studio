@@ -38,6 +38,17 @@ export async function createCore({ workspace, currentIdentity }: {
   return {
     store: storage.store,
     uploads: { stage: registry.stage },
+    scenes: {
+      create: (input: OperationInput<'scene.create'>, options: { idempotencyKey: string }) =>
+        operations.call('scene.create', input, options),
+      save: (input: OperationInput<'scene.save'>, options: { idempotencyKey: string }) =>
+        operations.call('scene.save', input, options),
+    },
+    history: {
+      diff: (input: OperationInput<'history.diff'>) => operations.call('history.diff', input),
+      restore: (input: OperationInput<'history.restore'>, options: { idempotencyKey: string }) =>
+        operations.call('history.restore', input, options),
+    },
     annotations: {
       create: (input: OperationInput<'annotation.create'>, options: { idempotencyKey: string }) =>
         operations.call('annotation.create', input, options),

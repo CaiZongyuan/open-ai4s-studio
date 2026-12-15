@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { createCore } from '@open-ai4s/core';
-import { receipt } from '@open-ai4s/contracts';
+import { receipt, operations as definitions, getOperation } from '@open-ai4s/contracts';
 import catalog from '@open-ai4s/contracts/catalog.json' with { type: 'json' };
 import { createRegistry } from '../dist/registry.js';
 import { currentIdentity, context, sample } from './sample.mjs';
@@ -33,7 +33,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.deepEqual(operations.call('workspace.inspect', {}), workspaceInfo);
   const admin = operations.list().operations;
   console.log('Admin', admin.map(item => item.id));
-  assert.equal(admin.length, 18);
+  assert.equal(admin.length, 22);
   for (const item of admin) {
     assert.deepEqual(item, catalog.operations.find(entry => entry.id === item.id));
     assert.deepEqual(operations.describe({ id: item.id, version }), item);
@@ -68,7 +68,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.throws(() => operations.describe({ id: 'project.create', version, projectId }), absent);
   assert.throws(() => operations.list({ projectId: hidden.projectId }), denied);
   assert.throws(() => operations.call('events.subscribe', { projectId: hidden.projectId, after: 0 }), denied);
-  assert.throws(() => operations.call('job.get', {}), absent);
+  assert.throws(() => operations.call('unbound.test', {}), absent);
   identity = { actorId: 'local', can: () => false };
   const stale = admin.find(item => item.id === 'project.create');
   assert.throws(() => operations.call(stale.id, input, options), denied);
@@ -90,9 +90,11 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   }
 });
 
-test('a newly bound test operation is discovered and validated without a separate list', () => {
+test('a newly bound test operation is discovered and validated without a separate list', t => {
   const registry = createRegistry({ store: { listProjects: () => [] } }, currentIdentity);
-  const id = 'job.get';
+  const id = 'test.status';
+  definitions.push({ ...getOperation('job.get', version), id });
+  t.after(() => definitions.pop());
   let calls = 0;
   registry.bind(id, () => {
     calls++;

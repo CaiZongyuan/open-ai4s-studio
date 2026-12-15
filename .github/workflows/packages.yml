@@ -18,5 +18,5 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:packages
-      - run: node --test packages/core/test/annotation.mjs
+      - run: node --test packages/core/test/annotation.mjs packages/core/test/history.mjs
       - run: node --test packages/identity/test/identity.mjs packages/core/test/store.mjs packages/core/test/library.mjs packages/core/test/registry.mjs packages/core/test/ingest.mjs packages/core/test/selection.mjs packages/core/test/measurement.mjs

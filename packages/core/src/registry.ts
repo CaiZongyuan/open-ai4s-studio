@@ -9,6 +9,7 @@ import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
 import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
+import { diff, sceneSources } from './history.js';
 import packageInfo from '../package.json' with { type: 'json' };
 
 type Options = { version?: string; idempotencyKey?: string };
@@ -159,8 +160,35 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('annotation.update', (input, { actorId }, { idempotencyKey }) => {
     if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
     const context = { projectId: input.projectId, actorId, idempotencyKey };
-    const receipt = storage.updateAnnotation(context, input, packageInfo.version);
+    const receipt = storage.revise(context, { operationId: 'annotation.update', input }, packageInfo.version);
     return { output: { ref: receipt.resultRefs[0] }, receipt };
+  });
+
+  bind('scene.create', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const sources = sceneSources(ingest.get, input.projectId, input.scene);
+    const receipt = storage.saveDerived({ projectId: input.projectId, actorId, idempotencyKey }, input.name, {
+      kind: 'scene', payload: input.scene, sources, engineVersion: packageInfo.version,
+    });
+    return { output: { ref: receipt.resultRefs[0] }, receipt };
+  });
+  bind('scene.save', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const sources = sceneSources(ingest.get, input.projectId, input.scene);
+    const context = { projectId: input.projectId, actorId, idempotencyKey };
+    const receipt = storage.revise(context, { operationId: 'scene.save', input, sources }, packageInfo.version);
+    return { output: { ref: receipt.resultRefs[0] }, receipt };
+  });
+  bind('history.diff', input => ({ output: diff(ingest.get, input) }));
+  bind('history.restore', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const source = ingest.get(input);
+    if (source.kind === 'scene') sceneSources(ingest.get, input.projectId, source.payload);
+    else if (source.kind === 'annotation') resolveSelection(storage, { projectId: input.projectId, anchor: source.payload.anchor });
+    else fail('INVALID_INPUT', 'Choose a scene or annotation.', ['ref']);
+    const context = { projectId: input.projectId, actorId, idempotencyKey };
+    const receipt = storage.revise(context, { operationId: 'history.restore', input, source }, packageInfo.version);
+    return { output: { ref: receipt.resultRefs[0], restoredFrom: input.ref }, receipt };
   });
 
   return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };
