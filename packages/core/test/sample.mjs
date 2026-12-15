@@ -8,6 +8,7 @@ function asset(bytes, mediaType) {
 }
 
 export const context = { projectId: 'alpha', actorId: 'local', idempotencyKey: 'first' };
+export const currentIdentity = () => ({ actorId: context.actorId, can: () => true });
 
 export async function sample(id, name) {
   const bytes = readFileSync(new URL('../../../fixtures/data/' + name, import.meta.url));

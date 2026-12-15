@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createCore } from '@open-ai4s/core';
-import { context, sample } from './sample.mjs';
+import { context, currentIdentity, sample } from './sample.mjs';
 
 const original = await sample('first', '1HHO.cif');
 const incoming = await sample('second', '1AKE.cif');
@@ -37,7 +37,7 @@ function verify(store, projectId, receipt, input) {
 
 test('deduplicates bytes across projects, scopes references, rejects invalid retries', async t => {
   const workspace = scratch(t);
-  const core = await createCore({ workspace });
+  const core = await createCore({ workspace, currentIdentity });
   t.after(() => core.close());
   const { store } = core;
   const beta = { ...context, projectId: 'beta' };
@@ -66,7 +66,7 @@ test('deduplicates bytes across projects, scopes references, rejects invalid ret
 for (const point of ['before-rename', 'before-commit', 'after-commit']) {
   test('recover after SIGKILL ' + point, async t => {
     const workspace = scratch(t);
-    const initial = await createCore({ workspace });
+    const initial = await createCore({ workspace, currentIdentity });
     const project = initial.store.createProject(context, 'Alpha');
     const first = initial.store.commitImport(context, original);
     await initial.close();
@@ -80,7 +80,7 @@ for (const point of ['before-rename', 'before-commit', 'after-commit']) {
     mkdirSync(cache, { recursive: true });
     writeFileSync(join(cache, 'preview'), 'discard');
     rmSync(cache, { recursive: true });
-    const restored = await createCore({ workspace });
+    const restored = await createCore({ workspace, currentIdentity });
     const receipts = restored.store.listReceipts(context.projectId);
     const committed = point === 'after-commit';
     assert.deepEqual(receipts.slice(0, 2), [project, first]);
@@ -107,7 +107,7 @@ for (const point of ['before-rename', 'before-commit', 'after-commit']) {
     assert.equal(files.length, point === 'before-rename' ? 2 : 4);
     assert.equal(pending.length, point === 'before-rename' ? 1 : 0);
     for (const path of [...files, ...pending]) utimesSync(path, 1, 1);
-    const reopened = await createCore({ workspace });
+    const reopened = await createCore({ workspace, currentIdentity });
     try {
       assert.equal(inventory(workspace).length, committed ? 4 : 2);
       assert.deepEqual(readdirSync(staging), []);

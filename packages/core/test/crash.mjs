@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { DatabaseSync } from 'node:sqlite';
 import { createCore } from '@open-ai4s/core';
-import { context, sample } from './sample.mjs';
+import { context, currentIdentity, sample } from './sample.mjs';
 
 const [, , workspace, point] = process.argv;
-const core = await createCore({ workspace });
+const core = await createCore({ workspace, currentIdentity });
 const input = await sample('second', '1AKE.cif');
 
 function stop() {
