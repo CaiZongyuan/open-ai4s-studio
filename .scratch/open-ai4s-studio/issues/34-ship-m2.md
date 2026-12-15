@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ship-m2
 
-**Integrated commit:** -
+**Integrated commit:** f5408428fbfb6e17e47d473be6a5f43209a71f50
 
 **阶段** M2 · SHIP-M2 · US-34  
 **验收依据** 计划 v0.5 §15 M2 及对应阶段各票，Spec D11 · T1–T4  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 按 M2 分镜串联 A 版网页、CLI、外部 Agent、独立宿主与离线恢复。
-- [ ] 展示选区 A 和 B 的差异及旧修订读回。
-- [ ] 录下一个未授权引用、一个冷缓存恢复和一次切换释放。
-- [ ] 注明 M4 联动尚待交付，所有界面证据来自本阶段构建。
-- [ ] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
-- [ ] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
-- [ ] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
+- [x] 按 M2 分镜串联 A 版网页、CLI、外部 Agent、独立宿主与离线恢复。
+- [x] 展示选区 A 和 B 的差异及旧修订读回。
+- [x] 录下一个未授权引用、一个冷缓存恢复和一次切换释放。
+- [x] 注明 M4 联动尚待交付，所有界面证据来自本阶段构建。
+- [x] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
+- [x] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
+- [x] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
 
 ## 录制顺序与旁白样例
 
@@ -54,3 +54,5 @@ M2 成片、字幕、口播、A 版关键帧、任务耗时与交接回执索引
 2026-12-15 PM claimed ae2523ab41b3fb4c2dab5150835127dfda01b93d Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 3093a7aac4843edc8a5414751b47d1b71753ca45 Independently verified Chrome playback, 6 chapters, waveform and 101 cues.
+
+2026-12-15 PM integrated 3093a7aac4843edc8a5414751b47d1b71753ca45 Recording from f540842. 31 shots, 101 cues. GitHub download SHA-256 d3d341578c380ad3a6f648ab2f59e61485aab80ffe620d6e6bcc5dedf7ebd3a7. https://github.com/CaiZongyuan/open-ai4s-studio/issues/34#issuecomment-7749017866
