@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { homedir } from 'node:os';
@@ -63,8 +64,16 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
     }
   });
   try {
-    server.listen(port, '127.0.0.1');
-    await once(server, 'listening');
+    // Some Windows dynamic port ranges include browser-blocked ports such as 4045.
+    for (let attempt = 0; ; attempt++) {
+      server.listen(port || randomInt(10000, 49152), '127.0.0.1');
+      try {
+        await once(server, 'listening');
+        break;
+      } catch (error) {
+        if (port || error.code !== 'EADDRINUSE' || attempt >= 5) throw error;
+      }
+    }
   } catch (error) { await client.close(); throw error; }
   return {
     url: 'http://127.0.0.1:' + server.address().port,

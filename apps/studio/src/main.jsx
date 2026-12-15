@@ -8,6 +8,7 @@ import { createEditor } from '../inspector/editor';
 import { request, invoke, read, write, asset, list, importFile, labels, refOf } from './api';
 import { hydrate, anchorFor, pickOf } from './structure';
 import { Tree, Inspector, Tracks } from './panels';
+import { HistoryPanel } from './history';
 import './studio.css';
 
 function App() {
@@ -222,7 +223,9 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     return () => window.removeEventListener('beforeunload', before);
   }, [dirty, draft]);
   useEffect(() => {
-    const escape = event => { if (event.key === 'Escape') { closePanel(); setFocusMode(false); } };
+    const escape = event => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) { closePanel(); setFocusMode(false); }
+    };
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, []);
@@ -289,7 +292,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     projectId, workspaceId: session.workspaceId, ready };
   return <div className={'studio ' + (focusMode ? 'focus ' : '') + (panel ? 'show-' + panel : '')}>
     <header>{projectMenu}<span className="scene-title">/　{scene?.name ?? '复合物全景'} {scene && ' · v' + scene.revision}</span>
-      <div className="spacer"/>{imports}
+      <div className="spacer"/><HistoryPanel {...side} commit={commit}/>{imports}
       {scene?.payload.mvs && <Button onClick={() => exportMvs().catch(fail)}><Download/>导出</Button>}
       {writable && <Button className="primary" disabled={!ready || draft} onClick={() => save(false).catch(fail)}><Save/>保存场景</Button>}
     </header>

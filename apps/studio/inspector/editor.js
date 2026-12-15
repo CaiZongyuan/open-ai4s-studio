@@ -168,7 +168,7 @@ export function createEditor({ projectId, read, invoke, locate, setLevel, onSave
   };
   $('#cancel').onclick = () => finish('已取消草稿');
   const escape = event => {
-    if (event.key === 'Escape' && draft && !$('fieldset').disabled) finish('已取消草稿');
+    if (event.key === 'Escape' && draft && !$('fieldset').disabled && !$('dialog[open]')) finish('已取消草稿');
   };
   document.addEventListener('keydown', escape);
   return {
