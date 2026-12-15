@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** core-install
 
@@ -48,3 +48,5 @@
 ## Comments
 
 2026-12-15 PM claimed 4bb8f2e35bcb24b31da92f1a6c4c47de229aa313 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 34dd328232baf4d03a7e8f9abc0fa9e4d4c214fb Bidirectional isolated package handoff.
