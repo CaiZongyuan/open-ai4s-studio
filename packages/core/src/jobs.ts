@@ -33,6 +33,10 @@ export const jobSchema = `
 `;
 
 export function importJobs(db: DatabaseSync, currentIdentity?: CurrentIdentity) {
+  db.exec(`CREATE TABLE IF NOT EXISTS job_cancel_receipt (
+    project_id TEXT, actor_id TEXT, request_key TEXT, content TEXT NOT NULL,
+    PRIMARY KEY (project_id, actor_id, request_key)
+  ) STRICT`);
   // On recovery the original host must re-authorize and replay the request.
   db.exec("UPDATE import_job SET status='queued', processed=0 WHERE status='running'");
 
@@ -56,13 +60,50 @@ export function importJobs(db: DatabaseSync, currentIdentity?: CurrentIdentity) 
     };
   }
 
-  function cancel(ref: JobRef) {
+  function acknowledge(jobId: string, requestDigest: string) {
+    const first = db.prepare(`SELECT receipt_id, sequence FROM event
+      WHERE job_id=? AND job_status='queued' ORDER BY sequence LIMIT 1`).get(jobId);
+    if (!first) fail('NOT_FOUND', 'Missing import acknowledgement.');
+    const receipt: Receipt = {
+      receiptId: String(first.receipt_id), operationId: 'structure.import', operationVersion: '1.0.0',
+      requestDigest, resultRefs: [], warnings: [], eventSequence: Number(first.sequence),
+    };
+    return { output: { jobId }, receipt };
+  }
+
+  function cancel(ref: JobRef, idempotencyKey?: string) {
     const identity = requireIdentity(currentIdentity);
     authorize(identity, 'job:read', ref.projectId);
     authorize(identity, 'job:cancel', ref.projectId);
-    db.prepare(`UPDATE import_job SET status='cancelled', error_code='CANCELLED', source=NULL
-      WHERE project_id=? AND job_id=? AND status IN ('queued','running')`).run(ref.projectId, ref.jobId);
-    return get(ref);
+    if (idempotencyKey !== undefined && (typeof idempotencyKey !== 'string' || !idempotencyKey.trim())) {
+      fail('INVALID_INPUT', 'Provide a non-empty cancellation key.');
+    }
+    const key = idempotencyKey === undefined ? 'job:' + ref.jobId : 'key:' + idempotencyKey;
+    const requestDigest = digest(JSON.stringify(ref));
+    const previous = db.prepare(`SELECT content FROM job_cancel_receipt
+      WHERE project_id=? AND actor_id=? AND request_key=?`).get(ref.projectId, identity.actorId, key);
+    if (previous) {
+      const receipt: Receipt = JSON.parse(String(previous.content));
+      if (receipt.requestDigest !== requestDigest) fail('INVALID_INPUT', 'Cancellation key used for another job.');
+      return { output: get(ref), receipt };
+    }
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.prepare(`UPDATE import_job SET status='cancelled', error_code='CANCELLED', source=NULL
+        WHERE project_id=? AND job_id=? AND status IN ('queued','running')`).run(ref.projectId, ref.jobId);
+      const output = get(ref);
+      const receipt: Receipt = {
+        receiptId: randomUUID(), operationId: 'job.cancel', operationVersion: '1.0.0',
+        requestDigest, resultRefs: [], warnings: [],
+      };
+      db.prepare('INSERT INTO job_cancel_receipt VALUES (?, ?, ?, ?)')
+        .run(ref.projectId, identity.actorId, key, JSON.stringify(receipt));
+      db.exec('COMMIT');
+      return { output, receipt };
+    } catch (error) {
+      if (db.isTransaction) db.exec('ROLLBACK');
+      throw error;
+    }
   }
 
   function finish(jobId: string, receipt: Receipt) {
@@ -125,5 +166,5 @@ export function importJobs(db: DatabaseSync, currentIdentity?: CurrentIdentity) 
     }
   }
 
-  return { get, cancel, finish, lookup, enqueue, run };
+  return { get, cancel, acknowledge, finish, lookup, enqueue, run };
 }

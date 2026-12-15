@@ -35,6 +35,33 @@ async function terminal(core, ref) {
   assert.fail('Job did not finish');
 }
 
+test('invoke replays queue and cancellation acknowledgements across restart and rejects key reuse', async t => {
+  const { workspace, core, input } = await setup(t);
+  const submit = instance => instance.operations.invoke('structure.import', input, options);
+  const queued = await submit(core);
+  const ref = { projectId, ...queued.output };
+  const cancel = (instance, target = ref) => instance.operations.invoke('job.cancel', target, { idempotencyKey: 'cancel' });
+  const replay = await submit(core);
+  const cancelled = cancel(core);
+  assert.deepEqual(cancel(core), cancelled);
+  assert.deepEqual(replay, queued);
+  assert.equal(cancelled.output.status, 'cancelled');
+  const next = await core.structures.import({ ...input, ...core.uploads.stage({ projectId, bytes: archive }) }, {
+    ...options, idempotencyKey: 'other',
+  });
+  assert.throws(() => cancel(core, { projectId, ...next }), { code: 'INVALID_INPUT' });
+  assert.equal(core.jobs.get({ projectId, ...next }).status, 'queued');
+  await core.close();
+  const reopened = await createCore({ workspace, currentIdentity });
+  try {
+    assert.deepEqual(await submit(reopened), queued);
+    assert.deepEqual(cancel(reopened), cancelled);
+    assert.throws(() => cancel(reopened, { projectId, ...next }), { code: 'INVALID_INPUT' });
+  } finally {
+    await reopened.close();
+  }
+});
+
 test('second client cancels during import, reconnects and filters job history', async t => {
   const session = new AsyncLocalStorage();
   const { core, input } = await setup(t, () => session.getStore() ?? currentIdentity());
@@ -94,7 +121,8 @@ test('replay of interrupted work uses durable bytes and a single final receipt',
     assert.equal(job.processedBytes, archive.length);
     assert.deepEqual(recovered.jobs.cancel(ref), job);
     const replay = await recovered.operations.invoke('structure.import', input, options);
-    assert.deepEqual(replay.receipt, job.receipt);
+    assert.equal(replay.receipt.eventSequence, 2);
+    assert.deepEqual(recovered.jobs.get(ref).receipt, job.receipt);
     assert.deepEqual(recovered.artifacts.list({ projectId }).refs, job.receipt.resultRefs);
     const events = recovered.events.read({ projectId, after: 0 }).events;
     assert.deepEqual(events.slice(1).map(event => event.status), ['queued', 'running', 'queued', 'running', 'succeeded']);
@@ -112,22 +140,23 @@ test('two actors have independent idempotency scopes and stable terminal results
   const runs = await Promise.all(actors.map(actor => session.run(actor, async () => {
     const upload = core.uploads.stage({ projectId, bytes: archive });
     const input = { projectId, ...upload, format: 'mmCIF', name: 'Test' };
-    const handle = await core.structures.import(input, options);
-    const ref = { projectId, ...handle };
+    const queued = await core.operations.invoke('structure.import', input, options);
+    const ref = { projectId, ...queued.output };
     const job = await terminal(core, ref);
     assert.equal(job.status, 'succeeded');
     assert.deepEqual(core.jobs.cancel(ref), job);
-    return { actor, input, job };
+    return { actor, input, job, queued };
   })));
   assert.notEqual(runs[0].job.jobId, runs[1].job.jobId);
   await core.close();
   const reopened = await createCore({ workspace, currentIdentity: () => session.getStore() });
   try {
-    for (const { actor, input, job } of runs) {
+    for (const { actor, input, job, queued } of runs) {
       await session.run(actor, async () => {
         const replay = await reopened.operations.invoke('structure.import', input, options);
         assert.equal(replay.output.jobId, job.jobId);
-        assert.deepEqual(replay.receipt, job.receipt);
+        assert.deepEqual(replay, queued);
+        assert.deepEqual(reopened.jobs.get({ projectId, jobId: job.jobId }).receipt, job.receipt);
         await assert.rejects(reopened.structures.import({ ...input, name: 'conflict' }, options), { code: 'INVALID_INPUT' });
         assert.equal(reopened.artifacts.list({ projectId }).refs.length, 2);
       });

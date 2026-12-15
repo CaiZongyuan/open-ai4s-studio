@@ -113,7 +113,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   });
   bind('events.subscribe', input => ({ output: store.readEvents(input) }));
   bind('job.get', input => ({ output: storage.jobs.get(input) }));
-  bind('job.cancel', input => ({ output: storage.jobs.cancel(input) }));
+  bind('job.cancel', (input, _identity, options) => storage.jobs.cancel(input, options.idempotencyKey));
 
   const ingest = ingestion(storage, currentIdentity);
   bind('artifact.list', ({ projectId, kind }) => ({ output: { refs: store.listArtifacts(projectId, true, kind) } }));

@@ -75,7 +75,8 @@ export async function createCore({ workspace, currentIdentity }: {
     events: { read: (input: OperationInput<'events.subscribe'>) => operations.call('events.subscribe', input) },
     jobs: {
       get: (input: OperationInput<'job.get'>) => operations.call('job.get', input),
-      cancel: (input: OperationInput<'job.cancel'>) => operations.call('job.cancel', input),
+      cancel: (input: OperationInput<'job.cancel'>, options?: { idempotencyKey: string }) =>
+        operations.call('job.cancel', input, options),
     },
     async close() {
       if (!writer.isOpen) return;
