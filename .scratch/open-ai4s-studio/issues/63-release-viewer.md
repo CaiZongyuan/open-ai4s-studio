@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** release-viewer
 
-**Integrated commit:** -
+**Integrated commit:** 9788eaf86f6476f56f82f10a57ad08876b28daaa
 
 **阶段** M5 · REL-03 · US-63  
 **验收依据** 计划 v0.5 §15 M5、附录 A.2，Spec D11 · T1–T4  
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 9ca27f6ce54456f56282964bf543d053c501d200 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 8293b1928136cee39d374b51099334dea991106a Check cold host and bundled third-party dependencies.
+
+2026-12-15 PM integrated 8293b1928136cee39d374b51099334dea991106a Reviewer fixtures, CI 49676942473. Integrated Viewer RC offline replay on 9788eaf, 1123 IDs and 5 WebGL releases, bundled component graph verified.
