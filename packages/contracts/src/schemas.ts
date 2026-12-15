@@ -25,8 +25,10 @@ export const structure = z.strictObject({
 });
 export const selection = z.strictObject({ anchor: molecularAnchor });
 export const annotation = z.strictObject({ anchor: molecularAnchor, text, label: text });
-export const endpoints = z.strictObject({ from: molecularAnchor, to: molecularAnchor });
-export const measurement = endpoints.extend({
+const endpoint = z.union([molecularAnchor, artifactRef]);
+export const endpoints = z.strictObject({ from: endpoint, to: endpoint });
+export const measurement = z.strictObject({
+  from: molecularAnchor, to: molecularAnchor,
   value: z.number().nonnegative(), unit: z.literal('angstrom'), frameId: text, algorithmVersion: text,
 });
 export const scene = z.strictObject({

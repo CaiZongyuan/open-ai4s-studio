@@ -172,20 +172,26 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     });
   }
 
-  function saveSelection(context: Context, name: string, payload: OperationOutput<'selection.get'>) {
+  function saveDerived(context: Context, name: string, record: {
+    kind: 'selection' | 'measurement';
+    payload: OperationOutput<'selection.get'> | Extract<Artifact, { kind: 'measurement' }>['payload'];
+    sources: ArtifactRef[];
+    engineVersion: string;
+  }) {
     const { projectId, actorId } = context;
     check('artifact:write', projectId, actorId);
     requireText(name);
-    const operationId = 'selection.save';
-    const requestDigest = digest(JSON.stringify({ projectId, name, ...payload }));
+    const { kind, payload, sources, engineVersion } = record;
+    const operationId = kind === 'selection' ? 'selection.save' : 'measurement.create';
+    const request = kind === 'selection' ? { projectId, name, ...payload } : { projectId, name, sources, ...payload };
+    const requestDigest = digest(JSON.stringify(request));
     return commit(context, operationId, requestDigest, () => {
       const ref = { id: randomUUID(), revision: 1 };
-      const sources = [payload.anchor.instance.structure];
       const document = artifact.parse({
-        ...ref, schemaVersion: 1, kind: 'selection', name, payload, sources, assets: [],
+        ...ref, schemaVersion: 1, kind, name, payload, sources, assets: [],
         provenance: {
           actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
-          inputs: sources, parametersHash: requestDigest, engineVersion: payload.anchor.parserVersion,
+          inputs: sources, parametersHash: requestDigest, engineVersion,
         },
       });
       db.prepare('INSERT INTO revision VALUES (?, ?, 1, ?)').run(projectId, ref.id, JSON.stringify(document));
@@ -213,7 +219,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       fail('UNRESOLVED_SELECTION', 'Choose a verified structure revision.', ['anchor.instance.structure']);
     }
     const bytes = files.read(revision.index.sha256);
-    const index: { atoms: { objectId: string }[] } = JSON.parse(new TextDecoder().decode(bytes));
+    const index: { atoms: { objectId: string; xyz?: number[] }[] } = JSON.parse(new TextDecoder().decode(bytes));
     return { ...revision.details.payload, atoms: index.atoms };
   }
 
@@ -275,5 +281,5 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
-  return { store, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveSelection };
+  return { store, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived };
 }

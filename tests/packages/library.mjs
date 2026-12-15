@@ -39,8 +39,16 @@ if (process.argv[2] === 'busy') {
   const saved = core.selections.save({ projectId, name: 'A', anchor }, { idempotencyKey: 'selection' });
   assert.deepEqual(core.operations.call('selection.get', { projectId, ...saved }), { anchor });
   console.log('Installed selection', saved.ref);
+  const to = { ...anchor, objectIds: [atoms[1].objectId] };
+  const distance = core.measurements.create({ projectId, name: 'Distance', from: saved.ref, to }, {
+    idempotencyKey: 'measurement',
+  });
+  assert.equal(distance.unit, 'angstrom');
+  const stored = core.artifacts.get({ projectId, ref: distance.ref });
+  assert.equal(stored.payload.value, distance.value);
+  console.log('Installed measurement', distance.ref, distance.value, distance.unit);
   const { cursor } = core.events.read({ projectId, after: 0 });
-  assert.equal(cursor, receipt.eventSequence + 2);
+  assert.equal(cursor, receipt.eventSequence + 3);
   console.log(admin.actorId, projectId, 'cursor', cursor);
   identity = { actorId: 'guest', can: () => false };
   assert.deepEqual(core.store.listProjects(), []);
