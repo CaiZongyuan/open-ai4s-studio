@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** results
 
-**Integrated commit:** -
+**Integrated commit:** b7122fd677df7d5b1d9da4e2138833712d895bc0
 
 **阶段** M4 · RES-01 · US-50  
 **验收依据** 计划 v0.5 §5.6、§8、§10.1，Spec D05、D09 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 原始文件与清单可按固定引用读取。
-- [ ] 缺乏明确语义的字段保留原值与 unknown，计算、实验、数据库、文献和人工解释分别展示。
-- [ ] 损坏文件或格式非法整次拒绝。
-- [ ] 可解析但目标缺失或映射不唯一时保留未关联行、报告原因，禁止自动生成三维定位。
-- [ ] 同一原始文件从另一客户端读回，核对固定引用、来源类别及未知值。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 原始文件与清单可按固定引用读取。
+- [x] 缺乏明确语义的字段保留原值与 unknown，计算、实验、数据库、文献和人工解释分别展示。
+- [x] 损坏文件或格式非法整次拒绝。
+- [x] 可解析但目标缺失或映射不唯一时保留未关联行、报告原因，禁止自动生成三维定位。
+- [x] 同一原始文件从另一客户端读回，核对固定引用、来源类别及未知值。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 9e0960b64d4d592d808bc6cd634d8525ebf41db6 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 13667d60b4ee9949802fb802ccdba24b090044ad ResultManifest and file readback.
+
+2026-12-15 PM integrated 13667d60b4ee9949802fb802ccdba24b090044ad PM checked raw bytes, unknown fields, stale mapping and grant handling. CI 49644259660. Combined 42 tests and 7 focused replay cases on b7122fd.
