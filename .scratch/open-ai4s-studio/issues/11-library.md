@@ -10,7 +10,7 @@
 
 **Owner:** library
 
-**Integrated commit:** 4652bd6386cb98415a3b4dd4eea20c1a1a99ee8a
+**Integrated commit:** 877e7d14247315cdd1a357065f2c3a41ecab0732
 
 **阶段** M1 · LIB-01 · US-11  
 **验收依据** 计划 v0.5 §4.3–4.4、§5.4，Spec D02、D04 · T1、T3  
@@ -51,3 +51,5 @@
 2026-12-15 PM in-review d62d3d9ab1edfd30d8eb22944fefa1dc44a84e9a Lifecycle and access checks.
 
 2026-12-15 PM integrated d62d3d9ab1edfd30d8eb22944fefa1dc44a84e9a PM independent Standards and Spec review, CI 49563360404. 10/10 replay, alias contention, process death, cursor 2 to 3 and revoked permissions verified. Data access requires currentIdentity.
+
+2026-12-15 PM integrated af8a7c1e1fb66f881a8a12f2b7e00e31b3e17383 Regression follow-up CI 49577126772 reproduced with forced GC. Retained the Core test handle through SIGKILL. PM reran 16/16 after CI 49578920845 passed.
