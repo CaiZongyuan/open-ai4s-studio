@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** release-agent
 
-**Integrated commit:** -
+**Integrated commit:** ab7bf5a83ad82f392826947f45a7f0262cc3ad42
 
 **阶段** M5 · REL-05 · US-65  
 **验收依据** 计划 v0.5 §15 M5、附录 A.2，Spec D11 · T1–T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 对每个宿主从安装入口执行固定引用、受限提案和恢复。
-- [ ] 明确区分原生能力、CLI 保底和未覆盖项，失败路径提供恢复动作。
-- [ ] 只读账号不可发出候选，未获授权的画面不可读。
-- [ ] 缺证据的宿主功能不得进入兼容承诺。
-- [ ] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 对每个宿主从安装入口执行固定引用、受限提案和恢复。
+- [x] 明确区分原生能力、CLI 保底和未覆盖项，失败路径提供恢复动作。
+- [x] 只读账号不可发出候选，未获授权的画面不可读。
+- [x] 缺证据的宿主功能不得进入兼容承诺。
+- [x] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 60653fc3602f954f44d66d895d50c9d921970ca8 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review e69b6f4198562c084f7b6a29d4835f0a690b32f9 Packaged skill transport and archived real-host evidence.
+
+2026-12-15 PM integrated e69b6f4198562c084f7b6a29d4835f0a690b32f9 PM independently installed and replayed candidate and repacked ab7bf5a. CI 49676942283. Local replay, real host scope limited to #43 and #58, automated review.
