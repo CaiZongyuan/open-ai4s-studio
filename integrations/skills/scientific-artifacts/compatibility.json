@@ -1,0 +1,135 @@
+{
+  "protocol": 1,
+  "operationVersion": "1.0.0",
+  "permissions": [
+    "operation:read",
+    "project:read",
+    "artifact:read",
+    "comment:read",
+    "comment:reply",
+    "delivery:receive",
+    "delivery:read",
+    "delivery:acknowledge",
+    "draft:write",
+    "draft:submit",
+    "viewer:snapshot"
+  ],
+  "required": [
+    "operation.list",
+    "delivery.get",
+    "delivery.acknowledge",
+    "selection.resolve",
+    "observation.bundle",
+    "comment.reply",
+    "draft.create",
+    "draft.submit"
+  ],
+  "hosts": [
+    {
+      "host": "Claude Code",
+      "version": "2.1.346 (Claude Code)",
+      "model": "zhipu/glm-5.3-flash[1m]",
+      "revision": "29af05843bdd24db5b40f00389ecaf3305f93fa5",
+      "transport": "stdio MCP",
+      "mode": "automation",
+      "participants": 0,
+      "evidence": {
+        "proof.json": "486f90980d36889936e3dff0212fbca990bd36d0701d57cacb4169961b8243bc",
+        "timeline.jsonl": "6e5d0435caeb8e17088150eeff8e27b05bdc32eaba24c2cbe6c65da9435aad6c",
+        "studio.webm": "bd83df2229ab4938dd485e9cca9b8677dc67f8baef35151677a7cfb05e26ac2a",
+        "claude.webm": "3866482370ec4acc5fd1a1068da172cff5c9b4fa3059e6dde1d86057e9e05ffd"
+      },
+      "tasks": [
+        {
+          "source": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+          "revision": 1,
+          "instance": "deposited",
+          "snapshot": "6c7ea2ac-c35b-4061-8ab2-96e615253067",
+          "candidate": "8334e75a-58f4-44e9-920d-65f39c4790f5",
+          "decision": "accepted",
+          "reviewer": "review-automation",
+          "count": 43,
+          "receipts": [
+            "06f92621-d174-4c20-8bb9-e58114ee1c25",
+            "04eccffa-138a-445a-b63a-9e73fa6d72db",
+            "5d191d46-6e2a-455e-b12a-64f6110949e5",
+            "a8daa345-9a26-4c33-ba0a-a9d861a47241",
+            "b24bf868-b0e1-4956-b49f-eabda3107aad"
+          ]
+        },
+        {
+          "source": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+          "revision": 1,
+          "instance": "deposited",
+          "snapshot": "656c9bfa-c252-417f-be2d-2e4c3ddabccd",
+          "candidate": "a330ba15-a9f8-403d-acd5-f21da9e5fb49",
+          "decision": "rejected",
+          "reviewer": "review-automation",
+          "count": 43,
+          "receipts": [
+            "0a3a3a0c-7c5c-494e-92ef-122d1782135b",
+            "daccc828-7ac5-4f0e-a3ba-ce6fb9b0be9d",
+            "fa85b4b1-829c-463e-86ee-483bdb6d240c",
+            "cdfefe83-06a2-46be-b919-6e2bac5cb225",
+            "0feb2ce0-5a55-479d-9a86-cc9ae1eea4ab"
+          ]
+        }
+      ]
+    },
+    {
+      "host": "Codex runtime",
+      "version": {
+        "installedBinary": "codex-cli 0.177.4",
+        "modelReportedBy": "operator",
+        "transport": "local receiver + sci-artifact"
+      },
+      "model": "GPT-6",
+      "revision": "1e29bbf19cf9818d090bd18f174deb48b1e6f5e0",
+      "transport": "local receiver",
+      "mode": "automation",
+      "participants": 0,
+      "evidence": {
+        "proof.json": "11dd2faf3c8d3111144d9a9542755ce2f593a99dc0084f82c7e319c6e2e9ab99",
+        "timeline.jsonl": "5d56abe91394118d05083e7c97e23be26f71516355cef71ed8d457d8f33a260a",
+        "studio.webm": "3531d64262336cb43f1aadbb7e66227add1e911e12767b1b27f9ee18e38900cd",
+        "codex.webm": "abc5ac0872f4e5b96f4ad02a2bc2081f90c6505f522a8a433b8d8e0b592f3073"
+      },
+      "tasks": [
+        {
+          "source": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+          "revision": 1,
+          "instance": "deposited",
+          "snapshot": "fde68e2e-cc49-4a56-9db0-0365655b5152",
+          "candidate": "c9431544-7eaa-448a-b5c8-a9534c960d94",
+          "decision": "accepted",
+          "reviewer": "review-automation",
+          "count": 43,
+          "receipts": [
+            "7bb0afe5-358d-40bd-88d2-963ce4a4851e",
+            "20e7aa4d-b9be-4661-9f8d-5cd7010561b4",
+            "4e71c8fa-2975-469f-aa40-aab57766ed10",
+            "5f8b82c5-3150-4dd3-aa19-8fd1f0b04122",
+            "1256525b-18b7-4489-966b-7ad799ee2553"
+          ]
+        },
+        {
+          "source": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+          "revision": 1,
+          "instance": "deposited",
+          "snapshot": "1dab2e11-0f75-42ff-9335-d7268de43363",
+          "candidate": "0bad6675-019e-4997-a8d3-c36d58c4affb",
+          "decision": "rejected",
+          "reviewer": "review-automation",
+          "count": 43,
+          "receipts": [
+            "669865eb-ad47-4a6c-8112-2b880d9940bb",
+            "673d2f68-e636-41bd-b106-26c7cd27ee46",
+            "e3ccc0ff-90f8-464e-8955-035d41f3a8f9",
+            "96355a52-5c2c-4e53-8e77-836920cce855",
+            "89a6c89c-1573-473f-a21c-4527d77a8b8c"
+          ]
+        }
+      ]
+    }
+  ]
+}

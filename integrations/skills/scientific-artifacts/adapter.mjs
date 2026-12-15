@@ -19,7 +19,7 @@ const tools = [
 ];
 let observed;
 export async function invoke(name, args, cwd = '.') {
-  const { cli, workspace, discoveryDir, projectId, deliveryId, sessionId, hostId, expected, scene, viewerId } =
+  const { cli, workspace, discoveryDir, projectId, deliveryId, sessionId, hostId, expected, scene, viewerId, allowSemanticOnly } =
     JSON.parse(readFileSync(join(cwd, 'request.json'), 'utf8'));
   const ref = { projectId, deliveryId };
   async function call(id, input) {
@@ -37,7 +37,9 @@ export async function invoke(name, args, cwd = '.') {
   }
   if (name === 'observe') {
     const { operations } = await call('operation.list', {});
-    assert.ok(operations.some(item => item.id === 'draft.submit'));
+    if (!operations.some(item => item.id === 'draft.submit')) {
+      throw Object.assign(Error('Proposal permission required.'), { code: 'PERMISSION_DENIED' });
+    }
     assert.ok(!operations.some(item => item.id.startsWith('candidate.') || item.effect === 'commit'));
     const { delivery } = await call('delivery.get', ref);
     assert.equal(delivery.targetHostId, hostId);
@@ -53,10 +55,14 @@ export async function invoke(name, args, cwd = '.') {
       visual: true, viewerId, maxBytes: 1048576 });
     const [structure, , view] = bundle.items;
     assert.equal(structure.artifact.payload.instance.sha256, anchor.instance.sha256);
-    assert.equal(view.status, 'ok');
-    assert.deepEqual(view.image.selection.objectIds, anchor.objectIds);
+    if (view.status === 'ok') assert.deepEqual(view.image.selection.objectIds, anchor.objectIds);
+    else {
+      assert.equal(allowSemanticOnly, true);
+      assert.ok(['VIEWER_UNAVAILABLE', 'PERMISSION_DENIED'].includes(view.code));
+      assert.equal(view.image, undefined);
+    }
     observed = deliveryId;
-    return { deliveryId, snapshotId, kind: '1HHO.cif', revision: anchor.instance.structure.revision,
+    return { deliveryId, snapshotId, kind: '1HHO.cif', revision: anchor.instance.structure.revision, missing: view.code,
       objectCount: anchor.objectIds.length, objectDigest: expected, representation: view.status,
       renderer: view.image?.rendererVersion, observationId: bundle.observationId };
   }
@@ -84,7 +90,7 @@ if (import.meta.main) for await (const line of createInterface({ input: process.
       const result = await invoke(params.name, params.arguments);
       send(id, { content: [{ type: 'text', text: JSON.stringify(result) }] });
     } catch (error) {
-      let failure = 'REVIEW_FAILED';
+      let failure = error.code === 'PERMISSION_DENIED' ? error.code : 'REVIEW_FAILED';
       try { failure = JSON.parse(error.stderr).error.code; } catch { /* Keep local diagnostics private. */ }
       appendFileSync('receipts.jsonl', JSON.stringify({ at: new Date(), failure, tool: params.name }) + '\n');
       send(id, { isError: true, content: [{ type: 'text', text: failure }] });

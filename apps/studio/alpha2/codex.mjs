@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { invoke } from './adapter.mjs';
+import { invoke } from '../../../integrations/skills/scientific-artifacts/adapter.mjs';
 import { publish, waitFor } from './receiver.mjs';
 
 export async function openCodex(cwd, sessionId, log, dir, model) {
