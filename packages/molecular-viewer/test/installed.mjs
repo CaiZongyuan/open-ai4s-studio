@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { copyFile, mkdtemp, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import manifest from '../../../fixtures/manifest.json' with { type: 'json' };
+import { loadStructure } from '@open-ai4s/identity';
+import { verifyScene } from './verify-scene.mjs';
 
 const evidence = process.argv[2];
 const root = await mkdtemp(join(tmpdir(), 'viewer-host-'));
@@ -14,23 +17,49 @@ const host = join(root, 'host');
 const pnpm = process.env.npm_execpath;
 async function install() {
   await mkdir(host);
-  execFileSync(process.execPath, [pnpm, 'pack', '--out', join(root, 'viewer.tgz')], { stdio: 'inherit' });
+  const archive = join(root, 'molecular-viewer.tgz');
+  if (process.env.AI4S_VIEWER_ARCHIVE) await copyFile(process.env.AI4S_VIEWER_ARCHIVE, archive);
+  else execFileSync(process.execPath, [pnpm, 'pack', '--out', archive], { stdio: 'inherit' });
   await writeFile(join(host, 'package.json'), JSON.stringify({ private: true,
-    dependencies: { '@open-ai4s/molecular-viewer': 'file:../viewer.tgz' } }));
+    dependencies: { '@open-ai4s/molecular-viewer': 'file:../molecular-viewer.tgz' } }));
   execFileSync(process.execPath, [pnpm, 'install', '--offline', '--ignore-scripts', '--no-frozen-lockfile'], { cwd: host });
+  const installed = join(host, 'node_modules/@open-ai4s/molecular-viewer');
+  const pkg = JSON.parse(await readFile(join(installed, 'package.json')));
+  const sbom = JSON.parse(await readFile(join(installed, 'dist/sbom.json')));
+  const component = sbom.components.find(item => item.name === pkg.name);
+  assert.equal(component.version, pkg.version);
+  const digest = createHash('sha256').update(await readFile(join(installed, 'dist/index.js'))).digest('hex');
+  assert.equal(component.hashes[0].content, digest);
+  console.log('Installed', pkg.name, pkg.version, 'ESM SHA-256', digest);
   const samples = [];
   for (const { name, sha256, format } of manifest.files) {
     const data = await readFile('../../fixtures/data/' + name);
     samples.push({ name, source: { id: name, revision: 1, sha256, format }, data: data.toString('base64') });
   }
+  const mvsj = await readFile('../../apps/mol-spike/1HHO.mvsj', 'utf8');
+  const cif = samples.find(sample => sample.name === '1HHO.cif');
+  const source = { ...cif.source, assemblyId: '1' };
+  const index = await loadStructure(Buffer.from(cif.data, 'base64'), {
+    structure: { id: source.id, revision: source.revision }, format: source.format, assemblyId: '1', operatorId: '2',
+  });
+  const selection = { instanceId: index.instance.instanceId, granularity: 'chain',
+    objectIds: index.atoms.filter(atom => atom.labelAsymId === 'B').map(atom => atom.objectId).sort() };
+  assert.equal(selection.objectIds.length, 1123);
+  const scene = { name: '1HHO.mvsj', source, mvsj, selection };
   await writeFile(join(host, 'samples.js'), 'export const samples = ' + JSON.stringify(samples) +
-    '.map(s => ({ ...s, bytes: Uint8Array.fromBase64(s.data) }))');
+    '.map(s => ({ ...s, bytes: Uint8Array.fromBase64(s.data) })); export const scene = ' + JSON.stringify(scene));
+  await copyFile('test/types.mts', join(host, 'types.mts'));
+  execFileSync(process.execPath, [resolve('../../node_modules/typescript/bin/tsc'), '--strict', '--noEmit',
+    '--module', 'NodeNext', 'types.mts'], { cwd: host, stdio: 'inherit' });
   for (const file of ['host.html', 'host.mjs']) await copyFile('test/' + file, join(host, file));
   await build({ absWorkingDir: host, entryPoints: ['host.mjs'], bundle: true, outfile: 'host.js', platform: 'browser' });
   if (evidence) {
     await mkdir(evidence, { recursive: true });
-    for (const file of ['host.html', 'host.js']) await copyFile(join(host, file), join(evidence, file));
+    for (const file of ['host.html', 'host.js', 'host.mjs', 'samples.js', 'types.mts', 'pnpm-lock.yaml', 'package.json']) {
+      await copyFile(join(host, file), join(evidence, file));
+    }
   }
+  return scene;
 }
 
 async function test(browser) {
@@ -142,9 +171,13 @@ async function test(browser) {
 }
 
 try {
-  await install();
+  const scene = await install();
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-  try { await test(browser); }
+  try {
+    console.log('Chromium', browser.version(), process.platform, process.arch, process.version);
+    await test(browser);
+    await verifyScene(browser, pathToFileURL(join(host, 'host.html')), scene, evidence);
+  }
   finally { await browser.close(); }
 } finally {
   await rm(root, { recursive: true, force: true, maxRetries: 3 });
