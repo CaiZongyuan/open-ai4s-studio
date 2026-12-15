@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ship-m1
 
-**Integrated commit:** -
+**Integrated commit:** 70be6539f3666344cf8d0ad74188c9178e78445e
 
 **阶段** M1 · SHIP-M1 · US-24  
 **验收依据** 计划 v0.5 §15 M1 及对应阶段各票，Spec D11 · T1–T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 按 M1 分镜走读 24 项目录、同一修订、独占写入、跨入口重试和冲突，逐处指出实际回执与结果。
-- [ ] 演示 WORKSPACE_BUSY 与可行恢复，再展示同键重试只有一次提交。
-- [ ] 出现未打包依赖要回到预览票修正。
-- [ ] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
-- [ ] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
-- [ ] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
+- [x] 按 M1 分镜走读 24 项目录、同一修订、独占写入、跨入口重试和冲突，逐处指出实际回执与结果。
+- [x] 演示 WORKSPACE_BUSY 与可行恢复，再展示同键重试只有一次提交。
+- [x] 出现未打包依赖要回到预览票修正。
+- [x] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
+- [x] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
+- [x] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
 
 ## 录制顺序与旁白样例
 
@@ -53,3 +53,5 @@ M1 章节成片、同步字幕、配音、重放材料与包摘要清单。
 2026-12-15 PM claimed 3d28eaed1a5df1759c1c199f8b5680b2b44e7328 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 0be263029b860510aabe8ec7b2dc43fddb030d78 Six chapters, independent playback and receipt overlay verification.
+
+2026-12-15 PM integrated 0be263029b860510aabe8ec7b2dc43fddb030d78 Recorded 70be653. Reviewer baseline, six chapters, 62 cues verified. Media commit 2f78dd0, remote SHA-256 dbf6bc52b29052983aa46a1fbf1d4842db37e0eec32428ea340eb1ccf2c69306. https://github.com/CaiZongyuan/open-ai4s-studio/issues/24#issuecomment-7746359840
