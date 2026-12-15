@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** mol-spike
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 705abd3edcbafa11f03eea649371342e9fe22424 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 7e3e7ea531dd792811ae39493e4376ef397ec9ef Two assembly operators, six browser clicks, late event review.
