@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** chemistry
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 7e746dba3a8bc10ff21cde6249c23fd10fc28aca Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 141c1608f14a92382305f2da94b3b129b53ef341 Browser 2D and 3D supplied record checks.
