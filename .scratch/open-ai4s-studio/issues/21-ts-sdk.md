@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ts-sdk
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 036b222aa44cde93850bbb397310ddfbf7f14907 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 567b792759403aa01ffee4e2db2783373feac10f Independent SDK consumer verification.
