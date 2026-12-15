@@ -77,6 +77,7 @@ test('one writer through directory aliases, competing starts and abrupt exit', {
   }
   await host.close();
   const children = [workspace, alias].map(path => fork(new URL('./contender.mjs', import.meta.url), [path], {
+    execArgv: ['--expose-gc'],
     timeout: 15000,
   }));
   const exited = children.map(child => once(child, 'exit'));
