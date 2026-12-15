@@ -1,0 +1,160 @@
+import { Vec2, Vec3 } from 'molstar/lib/mol-math/linear-algebra.js';
+import { StructureElement } from 'molstar/lib/mol-model/structure.js';
+import { mountViewer } from './renderer';
+
+export type StructureSource = Readonly<{
+  id: string;
+  revision: number;
+  sha256: string;
+  format: 'mmCIF' | 'PDB';
+  assemblyId?: '1';
+}>;
+
+export type ViewerEvent = { source: StructureSource } & (
+  | { type: 'loading' }
+  | { type: 'ready'; atomCount: number; renderer: string; record: number }
+  | { type: 'selection'; instanceId: string; objectIds: string[] }
+  | { type: 'error'; code: string }
+);
+export interface ViewerPorts {
+  read(source: StructureSource, signal: AbortSignal): Promise<Uint8Array>;
+  emit(event: ViewerEvent): void;
+}
+
+type Session = Awaited<ReturnType<typeof mountViewer>>;
+
+async function firstPick(session: Session, target: HTMLElement, signal: AbortSignal) {
+  const canvas = session.plugin.canvas3d!;
+  const before = canvas.didDraw.value;
+  canvas.requestDraw();
+  while (canvas.didDraw.value === before) {
+    signal.throwIfAborted();
+    if (!target.clientWidth || !target.clientHeight) throw new Error('VIEWPORT_HIDDEN');
+    if (canvas.webgl.gl.isContextLost()) throw new Error('WEBGL_CONTEXT_LOST');
+    await new Promise(requestAnimationFrame);
+  }
+  await canvas.webgl.waitForGpuCommandsComplete();
+  signal.throwIfAborted();
+  for (let y = 0.25; y < 0.8; y += 0.045) {
+    for (let x = 0.25; x < 0.8; x += 0.045) {
+      const hit = canvas.identify(Vec2.create(target.clientWidth * x, target.clientHeight * y));
+      if (!hit) continue;
+      const { loci } = canvas.getLoci(hit.id);
+      if (!StructureElement.Loci.is(loci)) continue;
+      const location = StructureElement.Loci.getFirstLocation(loci);
+      if (location) return location.unit.model.atomicConformation.atomId.value(location.element);
+    }
+  }
+  throw new Error('NO_PICKABLE_STRUCTURE');
+}
+
+function move(session: Session, event: KeyboardEvent) {
+  const canvas = session.plugin.canvas3d!;
+  const { target, position, up } = canvas.camera.getSnapshot();
+  const eye = Vec3.sub(Vec3(), position, target);
+  if (event.key === 'Home') {
+    canvas.requestCameraReset({ durationMs: 0 });
+  } else if (['+', '=', '-'].includes(event.key)) {
+    Vec3.scaleAndAdd(position, target, eye, event.key === '-' ? 1.15 : 1 / 1.15);
+    canvas.camera.setState({ position });
+  } else if (event.key.startsWith('Arrow')) {
+    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+    const direction = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 1 : -1;
+    const right = Vec3.normalize(Vec3(), Vec3.cross(Vec3(), up, eye));
+    if (event.shiftKey) {
+      const delta = Vec3.scale(Vec3(), horizontal ? right : up, direction * Vec3.magnitude(eye) * 0.04);
+      Vec3.add(position, position, delta);
+      Vec3.add(target, target, delta);
+    } else {
+      const axis = horizontal ? Vec3.clone(up) : right;
+      Vec3.rotateAroundAxis(eye, eye, axis, direction * 0.15);
+      Vec3.rotateAroundAxis(up, up, axis, direction * 0.15);
+      Vec3.add(position, target, eye);
+    }
+    canvas.camera.setState({ position, target, up });
+  } else return;
+  canvas.requestDraw();
+  event.preventDefault();
+}
+
+export function createViewer(host: HTMLElement, ports: ViewerPorts) {
+  const frame = document.createElement('div');
+  frame.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden';
+  frame.tabIndex = 0;
+  frame.setAttribute('aria-label', '分子视图，方向键旋转，Shift 加方向键平移，加减键缩放，Home 复位');
+  host.append(frame);
+  let disposed = false;
+  let controller: AbortController | undefined;
+  let session: Session | undefined;
+  const observer = new ResizeObserver(() => session?.plugin.handleResize());
+  observer.observe(frame);
+  frame.onkeydown = event => {
+    if (session && !event.ctrlKey && !event.metaKey && !event.altKey) move(session, event);
+  };
+
+  function cancel() {
+    controller?.abort();
+    controller = undefined;
+    session?.dispose();
+    session = undefined;
+    frame.replaceChildren();
+  }
+
+  async function load(input: StructureSource) {
+    if (disposed) throw new Error('VIEWER_DISPOSED');
+    cancel();
+    controller = new AbortController();
+    const { signal } = controller;
+    const source = Object.freeze({ ...input });
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:absolute;inset:0';
+    frame.append(stage);
+    const error = (reason: Error) => {
+      if (!signal.aborted) ports.emit({ source, type: 'error', code: reason.message });
+    };
+    let pending: Session | undefined;
+    try {
+      ports.emit({ type: 'loading', source });
+      signal.throwIfAborted();
+      const cancelled = new Promise<never>((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      });
+      const bytes = await Promise.race([ports.read(source, signal), cancelled]);
+      signal.throwIfAborted();
+      pending = await mountViewer(stage, new Uint8Array(bytes), anchor => {
+        if (!signal.aborted && session) {
+          session.select(anchor);
+          ports.emit({ type: 'selection', source, instanceId: anchor.instance.instanceId, objectIds: anchor.objectIds });
+        }
+      }, error, undefined, source, signal);
+      signal.throwIfAborted();
+      const record = await firstPick(pending, stage, signal);
+      signal.throwIfAborted();
+      session = pending;
+      const atomCount = session.structure.elementCount;
+      stage.querySelector('canvas')!.addEventListener('webglcontextlost', () => {
+        error(new Error('WEBGL_CONTEXT_LOST'));
+      }, { once: true, signal });
+      ports.emit({ type: 'ready', source, atomCount, renderer: 'Mol* 5.14.0', record });
+    } catch (cause) {
+      pending?.dispose();
+      stage.remove();
+      if (signal.aborted) return;
+      error(cause instanceof Error ? cause : new Error('LOAD_FAILED'));
+      throw cause;
+    }
+  }
+
+  return {
+    load, cancel,
+    reset() { session?.plugin.canvas3d!.requestCameraReset({ durationMs: 0 }); },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      cancel();
+      observer.disconnect();
+      frame.onkeydown = null;
+      frame.remove();
+    },
+  };
+}
