@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** bootstrap
 
-**Integrated commit:** -
+**Integrated commit:** e34bdce58050c17876defb25abba20fc78f5d5d2
 
 **阶段** M0 · INF-01 · US-03  
 **验收依据** 计划 v0.5 §3.3、§12，Spec D01、D02 · T1  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 在两个独立干净目录分别安装本地打包物。
-- [ ] Node 导入、初始化、关闭且无监听端口。
-- [ ] 服务从独立入口启动，外部客户端读健康信息并关闭。
-- [ ] 隔离仓库源码、提升依赖、浏览器和 Python 环境后复跑。
-- [ ] 缺声明或类型不可解析时 CI 明确指出失败单元。
-- [ ] 两个仓库外空目录分别安装打包结果，禁用工作区隐式依赖。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
+- [x] 在两个独立干净目录分别安装本地打包物。
+- [x] Node 导入、初始化、关闭且无监听端口。
+- [x] 服务从独立入口启动，外部客户端读健康信息并关闭。
+- [x] 隔离仓库源码、提升依赖、浏览器和 Python 环境后复跑。
+- [x] 缺声明或类型不可解析时 CI 明确指出失败单元。
+- [x] 两个仓库外空目录分别安装打包结果，禁用工作区隐式依赖。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M0 Ship 票 08。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/03-bootstrap in .worktrees/03-bootstrap. Evidence M0/03/ under the external evidence root.
 
 2026-12-15 PM in-review 408dd12363881898cbe90713cfc76aadb93140fa Packed consumer replay and Linux CI.
+
+2026-12-15 PM integrated 408dd12363881898cbe90713cfc76aadb93140fa Reviewer fixtures passed Standards and Spec. Ubuntu CI 49555359864. PM replayed pnpm test:packages on e34bdce. Health 200, exclusive writer, clean handoff, missing declarations TS7016. See docs/research/m0-packages.md for #8.
