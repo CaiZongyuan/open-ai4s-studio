@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** import
 
-**Integrated commit:** -
+**Integrated commit:** 602a19daf0de691dce748894242a01f2de161ff7
 
 **阶段** M5 · PROJ-01 · US-56  
 **验收依据** 计划 v0.5 §5.5、§13.2、§15 M5，Spec D10 · T1、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 按原场景、评论、快照、结果行和修订回读。
-- [ ] 重复导入返回原副本，显式创建新副本时身份隔离。
-- [ ] 迁入的待投递记录仅留历史，重新发送要重新指定和授权。
-- [ ] 损坏包、异常路径、超限、缺资产和未知 schema 均可解释拒绝，失败后没有半项目或意外外联。
-- [ ] 本地审批身份不随包迁移。
-- [ ] 在隔离工作区检查完整和分享两种范围，独立遍历固定引用并逐一解析。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 按原场景、评论、快照、结果行和修订回读。
+- [x] 重复导入返回原副本，显式创建新副本时身份隔离。
+- [x] 迁入的待投递记录仅留历史，重新发送要重新指定和授权。
+- [x] 损坏包、异常路径、超限、缺资产和未知 schema 均可解释拒绝，失败后没有半项目或意外外联。
+- [x] 本地审批身份不随包迁移。
+- [x] 在隔离工作区检查完整和分享两种范围，独立遍历固定引用并逐一解析。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 232e8d755aee89749d9eb88bbc9bcc033a7c012b Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review dda5d28b4c5c22ae16d1666d45bff7af27fdca92 Review clean imported copies, migration and offline Linux transfer.
+
+2026-12-15 PM integrated dda5d28b4c5c22ae16d1666d45bff7af27fdca92 PM 7 package checks on 602a19d. Candidate CI 49659825014 verified export transfer between two Linux runners and offline namespace recovery. Original authority not transferred.
