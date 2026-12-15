@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** registry
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed ef69e84b5a13bc21fdbe2595545c8d25110e4e94 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review ea4cf6afb4033dd8155835b7e6228fa71a42eadd Registry and installed consumer checks.
