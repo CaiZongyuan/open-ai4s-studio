@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
   project, receipt, revision, scene, selection, structure, text,
@@ -94,6 +95,10 @@ export const operations = [
     scope.extend({ after: cursor }), object({ events: z.array(event), cursor })),
   operation('scene.exportMVS', 'Export the pinned local MVSJ document', 'export', ['artifact:read', 'asset:read'],
     fixed, object({ ref: artifactRef, asset: assetRef, mvsj: text, warnings: z.array(text) }), ['scene'], ['UNSUPPORTED_FORMAT']),
+  operation('observation.bundle', 'Read a bounded page of a fixed observation', 'read', ['project:read', 'artifact:read'],
+    bundleInput, bundle, kinds, ['LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE']),
+  operation('viewer.snapshot', 'Capture an authorized viewer', 'read', ['project:read', 'artifact:read', 'viewer:snapshot'],
+    snapshotInput, snapshot, ['scene'], ['LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE']),
 ] as const;
 
 export type OperationId = typeof operations[number]['id'];

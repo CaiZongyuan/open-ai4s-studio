@@ -9,6 +9,7 @@ import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
 import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
+import { observations, snapshot } from './observation.js';
 import { diff, sceneSources } from './history.js';
 import packageInfo from '../package.json' with { type: 'json' };
 
@@ -204,5 +205,18 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     return { output: { ref, asset, mvsj: new TextDecoder().decode(bytes), warnings } };
   });
 
-  return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };
+  const observation = observations(projectId => store.listArtifacts(projectId, true), ingest.get, version);
+  bind('observation.bundle', (input, identity) => {
+    store.inspectProject(input);
+    return { output: observation.bundle(input, identity) };
+  });
+  bind('viewer.snapshot', input => {
+    store.inspectProject(input);
+    return { output: snapshot(input) };
+  });
+
+  return {
+    bind, operations: { invoke, call }, stage: ingest.stage,
+    clear() { ingest.clear(); observation.clear(); },
+  };
 }

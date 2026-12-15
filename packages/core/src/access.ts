@@ -1,8 +1,9 @@
 import { fail } from './assets.js';
+import type { ArtifactRef } from '@open-ai4s/contracts';
 
 export type Identity = {
   actorId: string;
-  can(permission: string, projectId?: string): boolean;
+  can(permission: string, projectId?: string, ref?: ArtifactRef): boolean;
 };
 
 export type CurrentIdentity = () => Identity | undefined;

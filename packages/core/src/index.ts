@@ -51,6 +51,14 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    observations: {
+      bundle: (input: OperationInput<'observation.bundle'>): OperationOutput<'observation.bundle'> =>
+        operations.call('observation.bundle', input),
+    },
+    viewer: {
+      snapshot: (input: OperationInput<'viewer.snapshot'>): OperationOutput<'viewer.snapshot'> =>
+        operations.call('viewer.snapshot', input),
+    },
     scenes: {
       exportMVS: (input: OperationInput<'scene.exportMVS'>) => operations.call('scene.exportMVS', input),
       create: (input: OperationInput<'scene.create'>, options: { idempotencyKey: string }) =>

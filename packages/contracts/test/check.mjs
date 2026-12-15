@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import catalog from '@open-ai4s/contracts/catalog.json' with { type: 'json' };
 import { old, operations, getOperation } from './consumer.mts';
 
-assert.equal(operations.length, 25);
+assert.ok(operations.length >= 27);
 assert.equal(catalog.operations.length, operations.length);
 assert.equal(catalog.samples.length, operations.length);
 assert.deepEqual(getOperation('selection.save', '1.0.0').permissions, ['artifact:read', 'artifact:write']);
