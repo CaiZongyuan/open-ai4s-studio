@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Bookmark, Box, Check, ChevronDown, Copy, Database, Dna, Eye, EyeOff, Hexagon, Layers, Pencil, Plus, Ruler, Search, SquareDashed, X } from 'lucide-react';
 import { anchorFor } from './structure';
+import { Review } from './review';
 import { SequenceTracks } from './sequence';
 import { Chemistry } from './chemistry';
 
@@ -35,7 +36,8 @@ export function Tree({ docs, model, selection, scene, writable, open, jump, clos
   </aside>;
 }
 
-export function Inspector({ docs, selection, model, closePanel, projectId, workspaceId, jump, writable, fail }) {
+export function Inspector(props) {
+  const { docs, selection, model, projectId, workspaceId, jump, writable, fail } = props;
   const { atom, anchor } = selection ?? {};
   const source = anchor?.instance ?? model?.current.instance;
   const [copied, setCopied] = useState(false);
@@ -46,7 +48,7 @@ export function Inspector({ docs, selection, model, closePanel, projectId, works
       setCopied(true); setTimeout(() => setCopied(false), 1300);
     } catch { fail(Error('无法访问剪贴板')); }
   }
-  return <aside className="right"><SideTitle closePanel={closePanel}>检查器</SideTitle>
+  return <aside className="right"><Review {...props}>
     {atom ? <div className="object"><div className="symbol"><Hexagon/></div>
       <div><strong>{anchor.granularity === 'chain' ? '链 ' + atom.authAsymId : atom.authCompId + ' ' + atom.authSeqId}</strong>
       <div>{atom.authCompId === 'HEM' ? '血红素 · 配体' : atom.authAtomId} · 链 {atom.authAsymId}</div></div>
@@ -67,7 +69,7 @@ export function Inspector({ docs, selection, model, closePanel, projectId, works
     <div className="group"><h3>标注 <small>{notes.length}</small></h3>{notes.map(doc => <button key={doc.id} className="row" onClick={() => jump(doc.payload.anchor)}><Bookmark/>{doc.payload.text}</button>)}</div>
     {source && <div className="group"><h3>数据来源</h3><p><Database/> wwPDB · {model.structure.name} · v{source.structure.revision}</p>
       <details><summary>固定来源与摘要</summary><code>{source.structure.id}<br/>{source.sha256}</code></details></div>}
-  </aside>;
+  </Review></aside>;
 }
 
 export function Tracks({ docs, model, selection, tab, setTab, jump, projectId, ready }) {

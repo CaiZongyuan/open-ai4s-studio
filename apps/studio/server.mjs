@@ -14,7 +14,11 @@ const reads = new Set(['operation.list', 'workspace.inspect', 'project.list', 'a
 const writes = new Set(['project.create', 'structure.import', 'selection.save', 'annotation.create', 'annotation.update',
   'measurement.create', 'scene.create', 'scene.save', 'history.restore']);
 
-export async function startStudio({ workspace, discoveryDir, readOnly = false, port = 0 }) {
+for (const id of ['comment.list', 'delivery.get', 'observation.bundle']) reads.add(id);
+for (const id of ['comment.send', 'delivery.cancel', 'candidate.accept', 'candidate.reject', 'record.archive']) writes.add(id);
+
+export async function startStudio({ workspace, discoveryDir, readOnly = false, port = 0, targets = [] }) {
+  const destinations = targets.map(({ targetHostId, targetSessionId }) => ({ targetHostId, targetSessionId }));
   const connect = () => connectWorkspace({ workspace, discoveryDir }, service);
   let client = await connect();
   let reconnect;
@@ -41,7 +45,7 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
       }
       if (path === '/session' || path === '/reconnect') {
         const { projects } = await client.projects.list();
-        return respond({ workspaceId: client.workspaceId, projects, readOnly, version: client.health.version });
+        return respond({ workspaceId: client.workspaceId, projects, readOnly, targets: destinations, version: client.health.version });
       }
       const chunks = [];
       let length = 0;
@@ -57,10 +61,13 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
       }
       if (path !== '/call') return respond({ error: 'PERMISSION_DENIED' }, 403);
       const { id, input, options } = JSON.parse(bytes);
+      if (id === 'comment.send' && !destinations.some(target => target.targetHostId === input.targetHostId &&
+          target.targetSessionId === input.targetSessionId)) return respond({ error: 'PERMISSION_DENIED' }, 403);
       if (!reads.has(id) && (readOnly || !writes.has(id))) return respond({ error: 'PERMISSION_DENIED' }, 403);
       return respond(await client.operations.invokeDynamic(id, input, options));
     } catch (error) {
-      return respond({ error: error.code ?? 'SERVICE_OFFLINE', missing: error.missing, conflict: error.conflict }, error.status || 503);
+      return respond({ error: error.code ?? 'SERVICE_OFFLINE', missing: error.missing, conflict: error.conflict,
+        decision: error.decision }, error.status || 503);
     }
   });
   try {

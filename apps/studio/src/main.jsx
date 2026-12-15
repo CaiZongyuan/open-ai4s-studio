@@ -292,11 +292,15 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     a.href = URL.createObjectURL(new Blob([mvsj], { type: 'application/json' }));
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  function jump(anchor, origin = 'studio') {
-    if (!model || ![...model.indexes.values()].some(index => index.instance.structure.id === anchor.instance.structure.id)) {
-      const source = docs.find(item => item.id === anchor.instance.structure.id);
-      if (source) open(source, docs, anchor);
-      else fail(Error('NOT_FOUND'));
+  async function jump(anchor, origin = 'studio') {
+    const ref = anchor.instance.structure;
+    if (!model || ![...model.indexes.values()].some(({ instance }) =>
+      instance.structure.id === ref.id && instance.structure.revision === ref.revision)) {
+      const token = ++pickId.current;
+      try {
+        const source = await read('artifact.get', project({ ref }));
+        if (token === pickId.current) await open(source, docs, anchor);
+      } catch (error) { if (token === pickId.current) fail(error); }
       return;
     }
     if (!visible) { setVisible(true); viewer.current.setVisible(true); }
@@ -314,7 +318,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     mark();
   }
   const side = { docs, model, scene, selection, writable, open, jump, closePanel, visible, toggle, tab, setTab, fail,
-    projectId, workspaceId: session.workspaceId, ready };
+    projectId, workspaceId: session.workspaceId, ready, session, commit, refresh };
   return <div className={'studio ' + (focusMode ? 'focus ' : '') + (panel ? 'show-' + panel : '')}>
     <header>{projectMenu}<span className="scene-title">/　{scene?.name ?? '复合物全景'} {scene && ' · v' + scene.revision}</span>
       <div className="spacer"/><HistoryPanel {...side} commit={commit}/>{imports}

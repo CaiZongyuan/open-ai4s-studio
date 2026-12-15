@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { createCore } from '@open-ai4s/core';
-import { loadStructure } from '@open-ai4s/identity';
+import { seedRevision } from './seed-revision.mjs';
 import { mountService } from '../../../apps/server/dist/index.js';
 
 const key = idempotencyKey => ({ idempotencyKey });
@@ -18,29 +17,6 @@ const agent = { actorId: 'agent', actorType: 'agent', hostId: 'host', sessionId:
 const denied = { code: 'PERMISSION_DENIED' };
 const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
 const create = { action: 'create', kind: 'annotation', name: 'New', text: 'Suggested', label: 'Site' };
-
-// The current importer creates revision 1. Seed historical revisions with the real archive parser.
-async function seedRevision(workspace, projectId, original, revision) {
-  const structure = { id: original.id, revision };
-  const { instance, atoms } = await loadStructure(bytes, { structure, format: 'mmCIF' });
-  const data = Buffer.from(JSON.stringify({ instance, atoms }));
-  const sha256 = createHash('sha256').update(data).digest('hex');
-  const path = join(workspace, 'assets', 'sha256', sha256.slice(0, 2));
-  mkdirSync(path, { recursive: true });
-  writeFileSync(join(path, sha256), data);
-  const db = new DatabaseSync(join(workspace, 'core.sqlite'));
-  try {
-    const doc = JSON.parse(db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=1')
-      .get(projectId, original.id).content);
-    doc.revision = revision;
-    doc.index = { ...doc.index, sha256, assetId: sha256, byteLength: data.length };
-    doc.details.payload.instance = instance;
-    db.prepare('INSERT INTO revision VALUES (?, ?, ?, ?)').run(projectId, original.id, revision, JSON.stringify(doc));
-    for (const asset of [doc.source, doc.index]) {
-      db.prepare('INSERT INTO asset_ref VALUES (?, ?, ?, ?)').run(projectId, original.id, revision, asset.sha256);
-    }
-  } finally { db.close(); }
-}
 
 async function setup(t) {
   const workspace = mkdtempSync(join(tmpdir(), 'review-'));
