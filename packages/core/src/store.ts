@@ -1,0 +1,167 @@
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
+
+type Context = { projectId: string; actorId: string; idempotencyKey: string };
+type ArtifactRef = { id: string; revision: number };
+type Import = { id: string; name: string; parserVersion: string; source: ImportAsset; index: ImportAsset };
+type StoredRevision = ArtifactRef & {
+  name: string;
+  parserVersion: string;
+  source: ReturnType<typeof describe>;
+  index: ReturnType<typeof describe>;
+};
+type Receipt = {
+  receiptId: string;
+  operationId: string;
+  operationVersion: '1.0.0';
+  requestDigest: string;
+  resultRefs: ArtifactRef[];
+  warnings: string[];
+  eventSequence: number;
+};
+
+const schema = `
+  BEGIN IMMEDIATE;
+  CREATE TABLE project (project_id TEXT PRIMARY KEY, name TEXT NOT NULL) STRICT;
+  CREATE TABLE revision (
+    project_id TEXT REFERENCES project, id TEXT, revision INTEGER, content TEXT NOT NULL,
+    PRIMARY KEY(project_id, id, revision)
+  ) STRICT;
+  CREATE TABLE asset_ref (
+    project_id TEXT, id TEXT, revision INTEGER, sha256 TEXT,
+    PRIMARY KEY(project_id, id, revision, sha256),
+    FOREIGN KEY(project_id, id, revision) REFERENCES revision
+  ) STRICT;
+  CREATE TABLE event (
+    sequence INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL REFERENCES project,
+    operation_id TEXT NOT NULL, receipt_id TEXT NOT NULL UNIQUE
+  ) STRICT;
+  CREATE TABLE receipt (
+    project_id TEXT, actor_id TEXT, operation_id TEXT, request_key TEXT,
+    receipt_id TEXT NOT NULL UNIQUE REFERENCES event(receipt_id), content TEXT NOT NULL,
+    PRIMARY KEY(project_id, actor_id, operation_id, request_key)
+  ) STRICT;
+  PRAGMA user_version = 1;
+  COMMIT;
+`;
+
+function requireText(...values: string[]) {
+  if (values.some(value => typeof value !== 'string' || !value.trim())) {
+    fail('INVALID_INPUT', 'Provide non-empty names, identifiers and versions.');
+  }
+}
+
+// Called only while holding the workspace writer lock.
+export function openStore(workspace: string) {
+  const db = new DatabaseSync(join(workspace, 'core.sqlite'));
+  try {
+    const version = db.prepare('PRAGMA user_version').get()!.user_version;
+    if (version === 0) db.exec(schema);
+    else if (version !== 1) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    const files = assetFiles(workspace);
+    const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
+    files.recover(new Set(references.map(row => String(row.sha256))));
+    return { store: methods(db, files), close: () => db.close() };
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+}
+
+function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>) {
+  function commit(context: Context, operationId: string, input: object, publish: () => ArtifactRef[]): Receipt {
+    const { projectId, actorId, idempotencyKey } = context;
+    requireText(projectId, actorId, idempotencyKey);
+    const requestDigest = digest(JSON.stringify(input));
+    const previous = db.prepare(`SELECT content FROM receipt
+      WHERE project_id=? AND actor_id=? AND operation_id=? AND request_key=?`)
+      .get(projectId, actorId, operationId, idempotencyKey);
+    if (previous) {
+      const receipt: Receipt = JSON.parse(String(previous.content));
+      if (receipt.requestDigest !== requestDigest) fail('INVALID_INPUT', 'Idempotency key already used for different input.');
+      return receipt;
+    }
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const resultRefs = publish();
+      const receiptId = randomUUID();
+      const event = db.prepare('INSERT INTO event(project_id, operation_id, receipt_id) VALUES (?, ?, ?)')
+        .run(projectId, operationId, receiptId);
+      const receipt: Receipt = {
+        receiptId, operationId, operationVersion: '1.0.0', requestDigest, resultRefs,
+        warnings: [], eventSequence: Number(event.lastInsertRowid),
+      };
+      db.prepare('INSERT INTO receipt VALUES (?, ?, ?, ?, ?, ?)')
+        .run(projectId, actorId, operationId, idempotencyKey, receiptId, JSON.stringify(receipt));
+      db.exec('COMMIT');
+      return receipt;
+    } catch (error) {
+      if (db.isTransaction) db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  function createProject(context: Context, name: string) {
+    requireText(name);
+    const { projectId } = context;
+    return commit(context, 'project.create', { projectId, name }, () => {
+      const created = db.prepare('INSERT INTO project VALUES (?, ?) ON CONFLICT DO NOTHING').run(projectId, name);
+      if (!created.changes) fail('REVISION_CONFLICT', 'Project already exists.');
+      return [];
+    });
+  }
+
+  function commitImport(context: Context, input: Import) {
+    const { projectId } = context;
+    const { id, name, parserVersion, source, index } = input;
+    requireText(projectId, id, name, parserVersion);
+    if (!db.prepare('SELECT 1 FROM project WHERE project_id=?').get(projectId)) fail('NOT_FOUND', 'Unknown project.');
+    const revision: StoredRevision = {
+      id, revision: 1, name, parserVersion, source: describe(source), index: describe(index),
+    };
+    return commit(context, 'structure.import', revision, () => {
+      if (db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=?').get(projectId, id)) {
+        fail('REVISION_CONFLICT', 'Artifact already exists.');
+      }
+      files.place(source);
+      files.place(index);
+      db.prepare('INSERT INTO revision VALUES (?, ?, 1, ?)').run(projectId, id, JSON.stringify(revision));
+      const link = db.prepare('INSERT INTO asset_ref VALUES (?, ?, 1, ?) ON CONFLICT DO NOTHING');
+      link.run(projectId, id, revision.source.sha256);
+      link.run(projectId, id, revision.index.sha256);
+      return [{ id, revision: 1 }];
+    });
+  }
+
+  function readArtifact(projectId: string, ref: ArtifactRef): StoredRevision {
+    const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=?')
+      .get(projectId, ref.id, ref.revision);
+    if (!row) fail('NOT_FOUND', 'Unknown artifact revision.');
+    return JSON.parse(String(row.content));
+  }
+
+  function readAsset(projectId: string, assetId: string) {
+    const row = db.prepare('SELECT sha256 FROM asset_ref WHERE project_id=? AND sha256=?').get(projectId, assetId);
+    if (!row) fail('NOT_FOUND', 'Unknown project asset.');
+    return files.read(String(row.sha256));
+  }
+
+  function listProjects() {
+    return db.prepare('SELECT project_id, name FROM project ORDER BY project_id').all()
+      .map(row => ({ projectId: String(row.project_id), name: String(row.name) }));
+  }
+
+  function listArtifacts(projectId: string): ArtifactRef[] {
+    return db.prepare('SELECT id, revision FROM revision WHERE project_id=? ORDER BY id, revision').all(projectId)
+      .map(row => ({ id: String(row.id), revision: Number(row.revision) }));
+  }
+
+  function listReceipts(projectId: string): Receipt[] {
+    return db.prepare(`SELECT content FROM receipt JOIN event USING (receipt_id)
+      WHERE receipt.project_id=? ORDER BY sequence`).all(projectId).map(row => JSON.parse(String(row.content)));
+  }
+
+  return { createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts };
+}
