@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** benchmark
 
-**Integrated commit:** -
+**Integrated commit:** 4762a2902ae21d4b669725c281c10b7520f3aa4c
 
 **阶段** M5 · BENCH-01 · US-60  
 **验收依据** 计划 v0.5 §14.2–14.4、§15 M5，Spec D11 · T4  
@@ -26,11 +26,11 @@
 
 - [ ] 核对身份、单位、来源、越权拒绝、任务成功率、恢复、token、费用、时间、审阅耗时与人工重复量。
 - [ ] 研究人员复核解释，保留完整分母。
-- [ ] 权限或可用数据不同的任务单列，失败和退化必须展示。
-- [ ] 无 GUI 则评估结构化降级。
-- [ ] 没有真实对照前不声称提效。
-- [ ] 预注册输入和预算，保留原始分布、失败样本与复算依据。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 权限或可用数据不同的任务单列，失败和退化必须展示。
+- [x] 无 GUI 则评估结构化降级。
+- [x] 没有真实对照前不声称提效。
+- [x] 预注册输入和预算，保留原始分布、失败样本与复算依据。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 24271117dc7d741efa4161b6e95c2bf3ce09d29f Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 8b90dd5a37adc1aed33a0f38d3d0d98fc4edcce7 Nine preregistered Claude Code sessions. Researcher explanations and timing pending.
+
+2026-12-15 PM integrated 8b90dd5a37adc1aed33a0f38d3d0d98fc4edcce7 Software and report integrated. PM recalculated all 9/9 at 4762a29; CI 49671596817. Human timing, manual repetition and researcher interpretation review pending; no measured human benefit claimed.
