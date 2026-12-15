@@ -1,0 +1,15 @@
+.review-tabs { position:sticky;top:0;z-index:1;background:white;padding:0 12px;gap:4px }
+.review-tabs button { height:100%;border-radius:0;border-bottom:2px solid transparent }
+.review-tabs button[aria-pressed=true] { border-color:#515cd9;color:#414ad2 }
+#ask-agent { margin:16px 20px 0 }
+.review-body { padding:15px 18px;overflow-wrap:anywhere }
+.review-body article,.compose { margin-top:16px;border-top:1px solid var(--line);padding:15px 0 }
+.review-body label,.delivery small { display:block;margin-top:8px;color:#516380 }
+.review-body textarea,.review-body select,.review-body input {display:block;font:inherit;width:100%;padding:7px;margin:6px 0;border:1px solid var(--line);border-radius:7px}
+.review-body textarea { min-height:78px;resize:vertical }
+.review-body button { margin:4px 6px 4px 0;white-space:normal }
+.review-body code { margin:5px 0;max-height:none }
+.review-warning,.proposal .before,.proposal .after,.decision,.review-receipt { padding:10px;background:#eef2fa;border-radius:8px }
+.review-warning { background:#fff4da;color:#935611 }
+.proposal .after,.decision { background:#e4f7f1;color:#155d57 }
+.review-receipt { margin-top:10px }
