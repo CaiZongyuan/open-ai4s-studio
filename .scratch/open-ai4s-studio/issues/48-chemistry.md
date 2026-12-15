@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** chemistry
 
-**Integrated commit:** -
+**Integrated commit:** 5b2411b4ac3b22bc3df6aa17cfcae21cc47631e3
 
 **阶段** M4 · CHEM-01 · US-48  
 **验收依据** 计划 v0.5 §7.2、§10.2、§11，Spec D06、D09 · T2、T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 映射明确时两端选择一致，检查器展示成分、来源和固定版本。
-- [ ] 卸载后释放 WASM 对象、资源与订阅，重开可用。
-- [ ] 无明确映射时保留只读图并显示原因。
-- [ ] 资源不可用时原三维与选区保持可操作，不根据名称或数组位置自动对应。
-- [ ] 桌面键盘与鼠标双向往返，再核对失败或缺口状态和切换后的回收。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 映射明确时两端选择一致，检查器展示成分、来源和固定版本。
+- [x] 卸载后释放 WASM 对象、资源与订阅，重开可用。
+- [x] 无明确映射时保留只读图并显示原因。
+- [x] 资源不可用时原三维与选区保持可操作，不根据名称或数组位置自动对应。
+- [x] 桌面键盘与鼠标双向往返，再核对失败或缺口状态和切换后的回收。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 7e746dba3a8bc10ff21cde6249c23fd10fc28aca Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 141c1608f14a92382305f2da94b3b129b53ef341 Browser 2D and 3D supplied record checks.
+
+2026-12-15 PM integrated 141c1608f14a92382305f2da94b3b129b53ef341 Reviewer fixtures. CI 49645302010. PM rechecked both Studio sequence and chemistry scripts. Explicit unique mappings, error and remount verified.
