@@ -93,6 +93,10 @@ test('explicit display links give identical results in Library and HTTP after re
       identity = { actorId: owner.actorId, can: (permission, scope, ref) =>
         permission !== 'artifact:write' && ref?.id !== query.to.id };
       assert.equal((await invoke('mapping.inspect', query)).error.code, 'PERMISSION_DENIED');
+      assert.equal((await invoke('artifact.get', { projectId, ref: query.ref })).error.code, 'PERMISSION_DENIED');
+      const bundle = await core.observations.bundle({ projectId, refs: [query.ref] });
+      assert.equal(bundle.items[0].status, 'denied');
+      assert.ok(!JSON.stringify(bundle).includes(query.to.id));
       assert.equal((await invoke(id, input, kind)).error.code, 'PERMISSION_DENIED');
       identity = owner;
     }

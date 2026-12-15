@@ -102,8 +102,26 @@ test('two archive representations retain explicit correspondences, immutable sou
       const raw = core.assets.read({ projectId, assetId: doc.assets[0].assetId });
       assert.equal(sha256(Buffer.from(raw.base64, 'base64')), endpoint.digest);
     }
-    identity = { actorId: owner.actorId, can: (permission, scope, ref) => ref?.id !== left.ref.id };
-    assert.equal((await invoke('comparison.inspect', query)).error.code, 'PERMISSION_DENIED');
+    const fixed = { projectId, ref: query.ref };
+    const observation = { projectId, refs: [query.ref] };
+    for (const restricted of [left.ref, right.ref, query.ref]) {
+      identity = { actorId: owner.actorId, can: (permission, scope, ref) => ref?.id !== restricted.id };
+      assert.throws(() => core.comparisons.inspect(query), { code: 'PERMISSION_DENIED' });
+      assert.throws(() => core.artifacts.get(fixed), { code: 'PERMISSION_DENIED' });
+      for (const [id, request] of [['comparison.inspect', query], ['artifact.get', fixed]]) {
+        const response = await invoke(id, request);
+        assert.equal(response.error.code, 'PERMISSION_DENIED');
+        assert.ok(!JSON.stringify(response).includes(restricted.id));
+      }
+      const bundle = await core.observations.bundle(observation);
+      assert.deepEqual((await invoke('observation.bundle', observation)).output.items, bundle.items);
+      assert.equal(bundle.items[0].status, 'denied');
+      assert.deepEqual(bundle.items[0].evidence, []);
+      assert.equal(bundle.items[0].artifact, undefined);
+      assert.ok(!JSON.stringify(bundle).includes(restricted.id));
+    }
+    identity = owner;
+    assert.deepEqual(core.artifacts.get(fixed).payload, record);
     console.log(record.mode, record.source, record.version, record.coverage, record.transform, left.digest, right.digest);
   } finally {
     await core.close();

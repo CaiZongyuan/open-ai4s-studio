@@ -127,10 +127,10 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   const mappings = mappingOperations(storage);
   bind('sequence.import', mappings.importer('sequence'));
   bind('chemical.import', mappings.importer('chemical'));
-  bind('mapping.inspect', (input, identity) => ({ output: mappings.inspect(input, identity) }));
+  bind('mapping.inspect', input => ({ output: mappings.inspect(input) }));
   const comparison = comparisonOperations(storage, packageInfo.version);
   bind('comparison.create', comparison.create);
-  bind('comparison.inspect', (input, identity) => ({ output: comparison.inspect(input, identity) }));
+  bind('comparison.inspect', input => ({ output: comparison.inspect(input) }));
   bind('artifact.list', ({ projectId, kind }) => ({ output: { refs: store.listArtifacts(projectId, true, kind) } }));
   bind('artifact.get', input => ({ output: ingest.get(input) }));
   bind('asset.read', input => ({ output: ingest.read(input) }));

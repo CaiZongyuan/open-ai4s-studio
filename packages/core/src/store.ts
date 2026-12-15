@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { artifact, type Artifact, type ArtifactRef, type OperationInput, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
-import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
+import { authorize, checkRead, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 import { importJobs, jobSchema } from './jobs.js';
 import { commentSchema, discussion } from './comments.js';
@@ -95,6 +95,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     }
     requireText(projectId);
     authorize(identity, permission, projectId);
+    return identity;
   }
 
   function previousReceipt(context: Context, operationId: string, requestDigest: string) {
@@ -296,11 +297,17 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   }
 
   function readRevision(projectId: string, ref: ArtifactRef): StoredRevision | Artifact {
-    check('artifact:read', projectId);
+    const identity = check('artifact:read', projectId);
+    checkRead(identity, projectId, ref);
     const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=?')
       .get(projectId, ref.id, ref.revision);
     if (!row) fail('NOT_FOUND', 'Unknown artifact revision in this project.', ['ref']);
-    return JSON.parse(String(row.content));
+    const document: StoredRevision | Artifact = JSON.parse(String(row.content));
+    if ('kind' in document && (document.kind === 'comparison' || document.kind === 'mapping')) {
+      checkRead(identity, projectId, document.payload.from);
+      checkRead(identity, projectId, document.payload.to);
+    }
+    return document;
   }
 
   function readArtifact(projectId: string, ref: ArtifactRef): StoredRevision {

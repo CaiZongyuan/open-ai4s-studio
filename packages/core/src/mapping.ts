@@ -1,4 +1,4 @@
-import { displayFile, type ArtifactRef, type OperationInput, type OperationOutput } from '@open-ai4s/contracts';
+import { displayFile, type OperationInput, type OperationOutput } from '@open-ai4s/contracts';
 import type { Identity } from './access.js';
 import { digest, fail } from './assets.js';
 import type { openStore } from './store.js';
@@ -6,10 +6,6 @@ import type { openStore } from './store.js';
 type Input = OperationInput<'sequence.import'>;
 type Mapping = OperationOutput<'mapping.inspect'>;
 type Row = Mapping['rows'][number];
-
-export function checkRead(identity: Identity, projectId: string, ref: ArtifactRef) {
-  if (identity.can('artifact:read', projectId, ref) !== true) fail('PERMISSION_DENIED', 'Mapping endpoint unavailable.');
-}
 
 export function classify(rowIds: string[], pairs: Input['pairs'], known: Set<string>) {
   const records = Map.groupBy(rowIds, id => id);
@@ -34,7 +30,6 @@ export function mappingOperations(storage: ReturnType<typeof openStore>) {
     return (input: Input, identity: Identity, options: { idempotencyKey?: string }) => {
       const { projectId, structure, method, pairs, file, sha256, name } = input;
       if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
-      checkRead(identity, projectId, structure);
       const bytes = Buffer.from(file);
       if (bytes.length > 512 * 1024) fail('LIMIT_EXCEEDED', 'Use a display file up to 512 KiB.', ['file']);
       if (digest(bytes) !== sha256) fail('INVALID_INPUT', 'File digest mismatch.', ['sha256']);
@@ -64,14 +59,12 @@ export function mappingOperations(storage: ReturnType<typeof openStore>) {
     };
   }
 
-  function inspect(input: OperationInput<'mapping.inspect'>, identity: Identity): Mapping {
+  function inspect(input: OperationInput<'mapping.inspect'>): Mapping {
     const { projectId, ref } = input;
-    checkRead(identity, projectId, ref);
     const doc = storage.readRevision(projectId, ref);
     if (!('kind' in doc) || doc.kind !== 'mapping') fail('INVALID_INPUT', 'Choose a mapping revision.', ['ref']);
     for (const side of ['from', 'to'] as const) {
       const expected = doc.payload[side];
-      checkRead(identity, projectId, expected);
       const supplied = input[side];
       if (supplied && (expected.id !== supplied.id || expected.revision !== supplied.revision)) {
         fail('REVISION_CONFLICT', 'Use the original mapping endpoints.', [side]);

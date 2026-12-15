@@ -34,3 +34,9 @@ export function authorize(identity: Identity, permission: string, projectId?: st
     fail('PERMISSION_DENIED', 'The current identity lacks permission.');
   }
 }
+
+export function checkRead(identity: Identity, projectId: string, ref: ArtifactRef) {
+  if (identity.can('artifact:read', projectId, ref) !== true) {
+    fail('PERMISSION_DENIED', 'Access to this revision or its sources is unavailable.');
+  }
+}

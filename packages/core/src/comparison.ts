@@ -1,7 +1,7 @@
 import type { Identity } from './access.js';
 import type { OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import { fail } from './assets.js';
-import { checkRead, classify } from './mapping.js';
+import { classify } from './mapping.js';
 import type { openStore } from './store.js';
 
 type Comparison = OperationOutput<'comparison.inspect'>;
@@ -20,8 +20,6 @@ export function comparisonOperations(storage: ReturnType<typeof openStore>, engi
     const { from, to, transform, pairs, objectIds } = record;
     if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
     if (from.id === to.id) fail('INVALID_INPUT', 'Choose two distinct structure resources.', ['to']);
-    checkRead(identity, projectId, from);
-    checkRead(identity, projectId, to);
     const left = storage.readIndex(projectId, from);
     const right = storage.readIndex(projectId, to);
     const available = new Set(left.atoms.map(atom => atom.objectId));
@@ -50,15 +48,13 @@ export function comparisonOperations(storage: ReturnType<typeof openStore>, engi
     return { output: { ref: receipt.resultRefs[0] }, receipt };
   }
 
-  function inspect(input: OperationInput<'comparison.inspect'>, identity: Identity): Comparison {
+  function inspect(input: OperationInput<'comparison.inspect'>): Comparison {
     const { projectId, ref } = input;
-    checkRead(identity, projectId, ref);
     const doc = storage.readRevision(projectId, ref);
     if (!('kind' in doc) || doc.kind !== 'comparison') fail('INVALID_INPUT', 'Choose a comparison.', ['ref']);
     const record = doc.payload;
     for (const side of ['from', 'to'] as const) {
       const pinned = record[side];
-      checkRead(identity, projectId, pinned);
       const current = input[side];
       if (current && (current.id !== pinned.id || current.revision !== pinned.revision)) {
         record.reasons.push(side + '-changed');
