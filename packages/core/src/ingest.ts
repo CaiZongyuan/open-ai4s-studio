@@ -50,7 +50,7 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     if (typeof idempotencyKey !== 'string' || !idempotencyKey.trim()) fail('INVALID_INPUT', 'Provide an idempotency key.');
     const context = { actorId, projectId, idempotencyKey };
     const requestDigest = digest(JSON.stringify(input));
-    const previous = store.replayImport(context, requestDigest);
+    const previous = storage.replayImport(context, requestDigest);
     if (previous) return { output: { jobId: previous.receiptId }, receipt: previous };
     const bytes = uploads.get(uploadId);
     if (!bytes || uploadId !== uploadKey(projectId, actorId, bytes)) {
@@ -61,11 +61,12 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     const parsed = await loadStructure(bytes, { structure, format, assemblyId, operatorId }).catch(rejectArchive);
     const { instance, atoms, parserVersion } = parsed;
     const index = Buffer.from(JSON.stringify({ instance, atoms }));
-    const receipt = store.commitImport(context, {
+    const receipt = storage.persistImport(context, {
       id, name, parserVersion,
       source: asset(bytes, format === 'mmCIF' ? 'chemical/x-mmcif' : 'chemical/x-pdb'),
       index: asset(index, 'application/json'),
-      details: { requestDigest, payload: { format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length } },
+    }, {
+      requestDigest, payload: { format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length },
     });
     uploads.delete(uploadId);
     return { output: { jobId: receipt.receiptId }, receipt };
@@ -87,7 +88,7 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
   }
 
   function read({ projectId, assetId }: OperationInput<'asset.read'>) {
-    const { asset, bytes } = store.readAssetRecord(projectId, assetId);
+    const { asset, bytes } = storage.readAssetRecord(projectId, assetId);
     return { asset, base64: Buffer.from(bytes).toString('base64') };
   }
 

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createCore } from '@open-ai4s/core';
-import { currentIdentity } from './sample.mjs';
+import { context, currentIdentity, sample } from './sample.mjs';
 import manifest from '../../../fixtures/manifest.json' with { type: 'json' };
 
 const bytesOf = name => readFileSync(new URL('../../../fixtures/data/' + name, import.meta.url));
@@ -20,6 +20,28 @@ function read(core, projectId, asset) {
   assert.deepEqual(result.asset, asset);
   return Buffer.from(result.base64, 'base64');
 }
+
+test('raw imports cannot publish caller-supplied structure metadata', async t => {
+  const core = await createCore({ workspace: makeWorkspace(t), currentIdentity });
+  try {
+    const { projectId } = context;
+    core.store.createProject(context, 'Raw');
+    const raw = await sample('legacy', '1HHO.cif');
+    const { instance, atoms } = JSON.parse(raw.index.bytes);
+    assert.equal(atoms.length, 2396);
+    const details = {
+      requestDigest: '0'.repeat(64),
+      payload: { instance, atomCount: 1, format: 'mmCIF', parserVersion: 'archive-v1', indexVersion: '1' },
+    };
+    assert.throws(() => core.store.commitImport(context, { ...raw, details }), { code: 'INVALID_INPUT' });
+    assert.deepEqual(core.store.listArtifacts(projectId), []);
+    const saved = core.store.commitImport(context, raw);
+    assert.equal(core.store.readArtifact(projectId, saved.resultRefs[0]).details, undefined);
+    assert.deepEqual(core.artifacts.list({ projectId }), { refs: [] });
+  } finally {
+    await core.close();
+  }
+});
 
 test('frozen sources, normalized index, receipts and assembly instances survive restart', async t => {
   const workspace = makeWorkspace(t);

@@ -8,14 +8,14 @@ import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.j
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
   id: string; name: string; parserVersion: string; source: ImportAsset; index: ImportAsset;
-  details?: { payload: OperationOutput<'structure.inspect'>; requestDigest: string };
 };
+type VerifiedImport = { payload: OperationOutput<'structure.inspect'>; requestDigest: string };
 type StoredRevision = ArtifactRef & {
   name: string;
   parserVersion: string;
   source: ReturnType<typeof describe>;
   index: ReturnType<typeof describe>;
-  details?: Import['details'] & { actorId: string; createdAt: string };
+  details?: VerifiedImport & { actorId: string; createdAt: string };
 };
 
 const schema = `
@@ -66,7 +66,7 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
     const files = assetFiles(workspace);
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
-    return { workspaceId, store: methods(db, files, currentIdentity), close: () => db.close() };
+    return { workspaceId, ...methods(db, files, currentIdentity), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
@@ -140,6 +140,11 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
   }
 
   function commitImport(context: Context, input: Import) {
+    if ('details' in input) fail('INVALID_INPUT', 'Structure metadata must come from the archive parser.');
+    return persistImport(context, input);
+  }
+
+  function persistImport(context: Context, input: Import, details?: VerifiedImport) {
     context = { ...context };
     check('structure:import', context.projectId, context.actorId);
     const { projectId } = context;
@@ -149,10 +154,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     const revision: StoredRevision = {
       id, revision: 1, name, parserVersion, source: describe(source), index: describe(index),
     };
-    const requestDigest = input.details?.requestDigest ?? digest(JSON.stringify(revision));
+    const requestDigest = details?.requestDigest ?? digest(JSON.stringify(revision));
     return commit(context, 'structure.import', requestDigest, () => {
-      if (input.details) {
-        revision.details = { ...input.details, actorId: context.actorId, createdAt: new Date().toISOString() };
+      if (details) {
+        revision.details = { ...details, actorId: context.actorId, createdAt: new Date().toISOString() };
       }
       if (db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=?').get(projectId, id)) {
         fail('REVISION_CONFLICT', 'Artifact already exists.');
@@ -228,8 +233,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     return { events, cursor: events.at(-1)?.sequence ?? after };
   }
 
-  return {
+  const store = {
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
-    inspectProject, readEvents, replayImport, readAssetRecord,
+    inspectProject, readEvents,
   };
+  return { store, persistImport, replayImport, readAssetRecord };
 }
