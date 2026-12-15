@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** comparison
 
-**Integrated commit:** -
+**Integrated commit:** 2341f96dafd9b0fed0883f4438da6ec8d3c68722
 
 **阶段** M4 · MAP-01 · US-46  
 **验收依据** 计划 v0.5 §5.3、§7.2–7.3、§14.1，Spec D03、D09 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 在原始文件摘要保持一致时重开比较，方向和输入可追溯，结果与冻结对照在既定容差内一致，缺项数与覆盖率可读。
-- [ ] 交付完整 MAP-01 的映射、单位与缺项对照样例，供三个面板统一消费。
-- [ ] 缺映射、方向不明或坐标系不一致时只允许独立并列查看。
-- [ ] 禁止用残基同号或视图重叠推断对应。
-- [ ] 双入口对照明确映射与歧义样例，重载后重新核对来源。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 在原始文件摘要保持一致时重开比较，方向和输入可追溯，结果与冻结对照在既定容差内一致，缺项数与覆盖率可读。
+- [x] 交付完整 MAP-01 的映射、单位与缺项对照样例，供三个面板统一消费。
+- [x] 缺映射、方向不明或坐标系不一致时只允许独立并列查看。
+- [x] 禁止用残基同号或视图重叠推断对应。
+- [x] 双入口对照明确映射与歧义样例，重载后重新核对来源。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 7daa1d08a341754650f5a65bef178890ea5ba63b Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 3c2fb6061b3a2320f85e6bed90e0851117884c25 Comparison and fixed mapping review.
+
+2026-12-15 PM integrated 5e154f5c68d94ea1206044e17148ec959780dbcb Reviewer fixtures confirmed grants on both endpoints across inspect, get, and composite. CI 49637760500. PM combined proposal and mapping checks at 2341f96.
