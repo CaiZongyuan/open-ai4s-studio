@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ingest
 
-**Integrated commit:** -
+**Integrated commit:** 3a47a3fcbbd27313d541a5b76ecac7b240e9bd5e
 
 **阶段** M1 · DOM-02 · US-13  
 **验收依据** 计划 v0.5 §5.1–5.4、§7、§14.1，Spec D03、D04 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 原始字节可解引用，统计与 04 的独立样例一致。
-- [ ] 再次打开仍返回相同来源字段与实例，显示编号和对象 ID 可区分。
-- [ ] 空输入、损坏文件、不支持的格式或装配分别报告原因与缺项。
-- [ ] 失败导入不留可见的半成品，其他项目仍可读。
-- [ ] 用固定样例和独立预期比较输入修订、对象集合、结果与单位。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 原始字节可解引用，统计与 04 的独立样例一致。
+- [x] 再次打开仍返回相同来源字段与实例，显示编号和对象 ID 可区分。
+- [x] 空输入、损坏文件、不支持的格式或装配分别报告原因与缺项。
+- [x] 失败导入不留可见的半成品，其他项目仍可读。
+- [x] 用固定样例和独立预期比较输入修订、对象集合、结果与单位。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 177ab30004959e47ddf8c20a8e4701ce7b126edf Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 5d2758784c872036af65d5e00b3219ee628c724f Independent ingest review.
+
+2026-12-15 PM integrated b239accec5ce468dd4f71dc99a514410aaa901c8 Reviewer bootstrap reproduced incorrect caller metadata on 5d27587, confirmed rejection on b239acc. CI 49576326408. PM replayed 16 tests on 3a47a3f. Staging is in memory. Job lifecycle follows in #18.
