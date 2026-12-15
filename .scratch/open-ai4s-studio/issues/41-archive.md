@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** archive
 
 **Integrated commit:** -
 
@@ -42,3 +42,7 @@
 ## PM 复核
 
 领取时由 PM 分配独立分支、工作树和资源编号。复核人从集成候选复跑可见行为，对照上列每个条件登记证据。未合入集成基线的上游结果只供准备。
+
+## Comments
+
+2026-12-15 PM claimed f8ba35db3c5778a59b0aa1907780b53d0c70651e Isolated branch and worktree per dispatch.json. Evidence outside repository.
