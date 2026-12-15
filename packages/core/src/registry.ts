@@ -18,12 +18,13 @@ import { proposals } from './proposals.js';
 import { reviewer } from './decision.js';
 import { observations } from './observation.js';
 import { viewerBridge } from './viewer.js';
+import { exportProject } from './export.js';
 import { diff, sceneSources } from './history.js';
 import packageInfo from '../package.json' with { type: 'json' };
 
-type Options = { version?: string; idempotencyKey?: string; background?: boolean };
+type Options = { version?: string; idempotencyKey?: string; background?: boolean; signal?: AbortSignal };
 type Result<Output> = { output: Output; receipt: Receipt };
-type Completion<Id, T> = Id extends 'structure.import' ? Promise<T>
+type Completion<Id, T> = Id extends 'structure.import' | 'project.export' ? Promise<T>
   : Id extends 'observation.bundle' | 'viewer.snapshot' ? MaybeAsync<T> : T;
 type MaybeAsync<T> = T | Promise<T>;
 type Handled<T> = { output: T; receipt?: Receipt };
@@ -129,6 +130,9 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('job.cancel', (input, _identity, options) => storage.jobs.cancel(input, options.idempotencyKey));
 
   const ingest = ingestion(storage, currentIdentity);
+  bind('project.export', async (input, identity, options) => ({
+    output: await exportProject(storage, ingest.get, input, identity, currentIdentity, options.signal),
+  }));
   bind('result.import', ingest.importResult);
   const evidence = evidenceOperations(storage, packageInfo.version);
   bind('evidence.attach', evidence.attach);

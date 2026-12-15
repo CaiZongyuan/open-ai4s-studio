@@ -171,6 +171,8 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     workspace: { inspect: () => operations.call('workspace.inspect', {}) },
     projects: {
+      export: (input: OperationInput<'project.export'>, options?: { signal?: AbortSignal }) =>
+        operations.call('project.export', input, options),
       list: () => operations.call('project.list', {}),
       inspect: (input: OperationInput<'project.inspect'>) => operations.call('project.inspect', input),
       create: (input: OperationInput<'project.create'>, options: { idempotencyKey: string }) =>

@@ -85,7 +85,7 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
     const origin = digest(process.platform === 'win32' ? workspace.toLowerCase() : workspace);
-    return { workspaceId, ...methods(db, files, origin, currentIdentity), close: () => db.close() };
+    return { workspaceId, workspace, ...methods(db, files, origin, currentIdentity), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
@@ -458,10 +458,24 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   const records = discussion(db, commit, origin);
   const deliveries = deliveryQueue(db, origin, records, commit, currentIdentity);
   const drafts = proposalStore(db, commit);
+  function exportRows(projectId: string, full: boolean, withComments: boolean) {
+    const refs = db.prepare('SELECT id, revision FROM revision WHERE project_id=? ORDER BY id, revision')
+      .all(projectId).map(row => ({ id: String(row.id), revision: Number(row.revision) }));
+    const revisions = full ? db.prepare('SELECT draft_id, revision FROM draft WHERE project_id=? ORDER BY rowid').all(projectId) : [];
+    const candidates = full ? db.prepare('SELECT candidate_id FROM candidate WHERE project_id=? ORDER BY rowid').all(projectId) : [];
+    const discussion = withComments ? records.read({ projectId }) : { comments: [], deliveries: [] };
+    return {
+      refs, ...discussion,
+      decisions: db.prepare('SELECT decision FROM candidate WHERE project_id=? AND status=? ORDER BY rowid')
+        .all(projectId, 'accepted').map(row => JSON.parse(String(row.decision)) as OperationOutput<'candidate.accept'>['decision']),
+      drafts: revisions.map(row => drafts.read(projectId, String(row.draft_id), Number(row.revision))),
+      candidates: candidates.map(row => drafts.get(projectId, String(row.candidate_id))),
+    };
+  }
   const decide = decisionStore(db, commit, drafts.get, appendRevision);
   return {
     store, jobs, discussion: records, deliveries, drafts, decide, archives: archiveStore(db, commit, appendRevision),
-    persistImport, replayImport,
+    persistImport, replayImport, exportRows,
     readAssetRecord, readRevision, readIndex, evidenceRefs, saveDerived, saveMapping, saveResult, revise,
   };
 }

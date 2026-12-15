@@ -26,6 +26,7 @@ function displayExample(kind) {
     method: 'declared', pairs: [] };
 }
 export const examples = {
+  'project.export': { ...scope, mode: 'share', refs: [first] },
   'result.import': { ...scope, uploadIds: ['staged'], manifest: {
     schemaVersion: 1, sourceKind: 'database', title: 'Archived records', inputs: [ref],
     files: [{ assetId: 'f'.repeat(64), sha256: 'f'.repeat(64), byteLength: 42, mediaType: 'application/json' }],
