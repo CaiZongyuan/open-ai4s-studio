@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Bookmark, Box, Check, ChevronDown, Copy, Database, Dna, Eye, EyeOff, Hexagon, Layers, Pencil, Plus, Ruler, Search, SquareDashed, X } from 'lucide-react';
 import { anchorFor } from './structure';
+import { SequenceTracks } from './sequence';
 
 function SideTitle({ children, closePanel }) {
   return <div className="side-title"><b>{children}</b><button className="close mobile" aria-label={'关闭' + children} onClick={closePanel}><X/></button></div>;
@@ -67,16 +68,13 @@ export function Inspector({ docs, selection, model, closePanel, projectId, works
   </aside>;
 }
 
-export function Tracks({ docs, model, selection, tab, setTab, jump }) {
+export function Tracks({ docs, model, selection, tab, setTab, jump, projectId, ready }) {
   const notes = docs.filter(d => d.kind === 'annotation');
   const distances = docs.filter(d => d.kind === 'measurement');
   return <div className="tracks"><nav>{[['序列', Dna], ['标注', Bookmark, notes.length], ['测量', Ruler, distances.length]].map(([name, Icon, count]) =>
     <button key={name} className={tab === name ? 'active' : ''} onClick={() => setTab(name)}><Icon/>{name} {count}</button>)}</nav>
-    <div className="strip">{tab === '序列' && model?.chains.map(chain => <div className="sequence" key={chain.name}>
-      <b><i className={'dot ' + chain.name}/>链 {chain.name}</b>
-      {chain.residues.map(r => <button key={r.key} title={r.name + ' ' + r.number} className={selection?.anchor.objectIds.includes(r.ids[0]) ? 'selected' : chain.name}
-        onClick={() => jump(anchorFor(model.current, r.ids, 'residue'))}>{r.letter}</button>)}
-    </div>)}
+    <div className="strip">{tab === '序列' && ready && model &&
+      <SequenceTracks {...{ docs, model, selection, jump, projectId }}/>}
       {tab === '标注' && notes.map(d => <button key={d.id} onClick={() => jump(d.payload.anchor)}>{d.name} · {d.payload.text}</button>)}
       {tab === '测量' && distances.map(d => <div key={d.id}>{d.name} · {d.payload.value.toFixed(4)} Å
         <button onClick={() => jump(d.payload.from)}>起点</button><button onClick={() => jump(d.payload.to)}>终点</button></div>)}
