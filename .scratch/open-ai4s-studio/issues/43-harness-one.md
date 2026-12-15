@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** harness-one
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed f935e0b0ecf3e7930c9283e75e044d284eadecf4 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 29af05843bdd24db5b40f00389ecaf3305f93fa5 Real Claude session and two browser-driven user decisions.
