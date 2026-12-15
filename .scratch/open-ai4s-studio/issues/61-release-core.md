@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** release-core
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 2316ead97acfa758799dfb4b5f3194999259b2b8 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 49321579d977362ee7116a336e7ded684dc0da18 Review independent RC pack, SBOM, versions and migration.
