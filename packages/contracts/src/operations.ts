@@ -5,7 +5,7 @@ import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
   project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256,
-  comparisonRecord, comparison, decision, resultManifest, result,
+  comparisonRecord, comparison, decision, resultManifest, result, evidence, evidenceInput,
   type Artifact, type OperationError,
 } from './schemas.js';
 
@@ -69,6 +69,12 @@ export const operations = [
     scope.extend({ manifest: resultManifest, uploadIds: z.array(text).min(1) }), committed, ['result'], ['LIMIT_EXCEEDED', 'UNSUPPORTED_FORMAT']),
   operation('result.inspect', 'Read an existing table with field definitions and link status', 'read', 'artifact:read',
     fixed, result, ['result']),
+  operation('evidence.attach', 'Attach cited evidence to a fixed result row', 'commit', ['artifact:read', 'artifact:write'],
+    scope.extend(evidenceInput.shape), committed, ['result', 'evidence'], unresolved),
+  operation('evidence.list', 'Read evidence for one pinned result or row', 'read', 'artifact:read',
+    scope.extend({ result: artifactRef, rowId: text.optional() }), object({ entries: z.array(object({
+      ref: artifactRef, authorId: text, createdAt: text, payload: evidence,
+    })) }), ['result', 'evidence']),
   operation('operation.list', 'List authorized operations', 'read', 'operation:read',
     discovery, object({ operations: z.array(description) })),
   operation('operation.describe', 'Read a versioned operation schema', 'read', 'operation:read',

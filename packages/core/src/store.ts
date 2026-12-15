@@ -280,13 +280,13 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   }
 
   function saveDerived(context: Context, name: string, record: { engineVersion: string } &
-    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'> | Derived<'comparison'>)) {
+    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'> | Derived<'comparison'> | Derived<'evidence'>)) {
     const { projectId, actorId } = context;
     check('artifact:write', projectId, actorId);
     requireText(name);
     const { engineVersion, ...content } = record;
     const { kind, payload, sources } = content;
-    const operationId = kind === 'selection' ? 'selection.save' : kind + '.create';
+    const operationId = kind === 'selection' ? 'selection.save' : kind === 'evidence' ? 'evidence.attach' : kind + '.create';
     const request = kind === 'selection' ? { projectId, name, ...payload } : { projectId, name, sources, ...payload };
     const requestDigest = digest(JSON.stringify(request));
     return commit(context, operationId, requestDigest, () => {
@@ -335,6 +335,14 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     });
   }
 
+  function evidenceRefs(projectId: string, result: ArtifactRef, rowId?: string): ArtifactRef[] {
+    return db.prepare(`SELECT id, revision FROM revision WHERE project_id=? AND json_extract(content, '$.kind')='evidence'
+      AND json_extract(content, '$.payload.result.id')=? AND json_extract(content, '$.payload.result.revision')=?
+      AND (? IS NULL OR json_extract(content, '$.payload.rowId')=?) ORDER BY rowid`)
+      .all(projectId, result.id, result.revision, rowId ?? null, rowId ?? null)
+      .map(item => ({ id: String(item.id), revision: Number(item.revision) }));
+  }
+
   function readRevision(projectId: string, ref: ArtifactRef): StoredRevision | Artifact {
     const identity = check('artifact:read', projectId);
     checkRead(identity, projectId, ref);
@@ -345,6 +353,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     if ('kind' in document && document.kind === 'research-record') {
       const exists = db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=? AND revision=?');
       return scopeArchive(document, projectId, identity, item => !!exists.get(projectId, item.id, item.revision));
+    }
+    if ('kind' in document && document.kind === 'evidence') {
+      readRevision(projectId, document.payload.result);
+      for (const source of document.sources) checkRead(identity, projectId, source);
     }
     if ('kind' in document && document.kind === 'result') {
       for (const source of document.sources) checkRead(identity, projectId, source);
@@ -447,7 +459,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   return {
     store, jobs, discussion: records, deliveries, drafts, decide, archives: archiveStore(db, commit, appendRevision),
     persistImport, replayImport,
-    readAssetRecord, readRevision, readIndex, saveDerived, saveMapping, saveResult, revise,
+    readAssetRecord, readRevision, readIndex, evidenceRefs, saveDerived, saveMapping, saveResult, revise,
   };
 }
 

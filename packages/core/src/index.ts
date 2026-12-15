@@ -61,6 +61,11 @@ export async function createCore({ workspace, currentIdentity }: {
       reject: (input: OperationInput<'candidate.reject'>, options: { idempotencyKey: string }) =>
         operations.call('candidate.reject', input, options),
     },
+    evidence: {
+      attach: (input: OperationInput<'evidence.attach'>, options: { idempotencyKey: string }) =>
+        operations.call('evidence.attach', input, options),
+      list: (input: OperationInput<'evidence.list'>): OperationOutput<'evidence.list'> => operations.call('evidence.list', input),
+    },
     results: {
       import: (input: OperationInput<'result.import'>, options: { idempotencyKey: string }) =>
         operations.call('result.import', input, options),
