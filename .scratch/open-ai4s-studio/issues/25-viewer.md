@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** viewer
 
-**Integrated commit:** -
+**Integrated commit:** 292bbec6f7b3f0e7e885bec1292f25829c733651
 
 **阶段** M2 · VIEW-01 · US-25  
 **验收依据** 计划 v0.5 §6–7、§11、§15 M2，Spec D06 · T2、T3  
@@ -24,11 +24,11 @@
 
 ## Acceptance criteria
 
-- [ ] 首个正确可交互画面才报告就绪，用户可旋转、平移、缩放、复位，离线读取同一对象。
-- [ ] 只读用法无需 Core 服务。
-- [ ] 快速切换或在加载中卸载，迟到结果不得覆盖新对象。
-- [ ] 取消后释放订阅、GPU、Worker 和临时 URL，WebGL 不可用时明示原因。
-- [ ] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
+- [x] 首个正确可交互画面才报告就绪，用户可旋转、平移、缩放、复位，离线读取同一对象。
+- [x] 只读用法无需 Core 服务。
+- [x] 快速切换或在加载中卸载，迟到结果不得覆盖新对象。
+- [x] 取消后释放订阅、GPU、Worker 和临时 URL，WebGL 不可用时明示原因。
+- [x] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 71c08950723278e34f13899a69b3f696411a346d Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 3d83b3bba2ff5068fb94c0fdb6cc0d182acf8791 Independent browser replay and scope review.
+
+2026-12-15 PM integrated 3d83b3bba2ff5068fb94c0fdb6cc0d182acf8791 PM independent replay and integrated browser test. CI 49586774824. Three offline samples, WebGL unavailable, cancellation, remount and 5 context releases.
