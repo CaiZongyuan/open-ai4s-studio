@@ -9,7 +9,7 @@ export async function openSession(cwd, sessionId, log) {
     ? join(process.env.APPDATA, 'npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe') : 'claude');
   const version = execFileSync(executable, ['--version'], { encoding: 'utf8', windowsHide: true }).trim();
   const skill = await readFile(new URL('../../../integrations/skills/scientific-artifacts/SKILL.md', import.meta.url), 'utf8');
-  await copyFile(new URL('adapter.mjs', import.meta.url), join(cwd, 'adapter.mjs'));
+  await copyFile(new URL('../../../integrations/skills/scientific-artifacts/adapter.mjs', import.meta.url), join(cwd, 'adapter.mjs'));
   const config = { mcpServers: { studio: { command: process.execPath, args: [join(cwd, 'adapter.mjs')], cwd } } };
   const allowed = ['mcp__studio__observe', 'mcp__studio__propose'];
   const proc = spawn(executable, ['-p', '--tools', '', '--allowedTools', ...allowed,

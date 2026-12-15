@@ -12,7 +12,7 @@ pnpm --filter @open-ai4s/studio test:alpha2 D:/evidence/alpha2-run
 
 ## 工具边界
 
-[轻量 Skill](../../integrations/skills/scientific-artifacts/SKILL.md) 作为 Claude Code 的系统指令加载。宿主使用独立临时目录、真实会话 ID 和本机用户设置，禁用内置工具和会话持久化。控制器只提供 observe 与 propose 两个本地 MCP 工具。所有领域调用均由 [适配器](../../apps/studio/alpha2/adapter.mjs) 通过 sci-artifact 的标准输入执行。模型得到公开样例的选择摘要、计数、来源修订、状态和交接标识。截图在本机核对。
+[轻量 Skill](../../integrations/skills/scientific-artifacts/SKILL.md) 作为 Claude Code 的系统指令加载。宿主使用独立临时目录、真实会话 ID 和本机用户设置，禁用内置工具和会话持久化。控制器只提供 observe 与 propose 两个本地 MCP 工具。所有领域调用均由 [适配器](../../integrations/skills/scientific-artifacts/adapter.mjs) 通过 sci-artifact 的标准输入执行。模型得到公开样例的选择摘要、计数、来源修订、状态和交接标识。截图在本机核对。
 
 A 版界面显示投递目标。发送时冻结 HEM 143 的 43 个位置，改选 HEM 147 后离开 Studio 页面并关闭服务和 Core。重开后原会话重新连接，独立观察窗口在 B 保持原位时旋转 A。第一轮在收件后注入一次确认丢失，按原投递 ID 对账。撤权检查独立执行。外部模型读取投递、确认、核对锚点和视觉快照，产生回复与新标注提议。正式写入和裁决权限由原宿主另行控制。回到 Studio 查看差异和决定并显式归档。
 

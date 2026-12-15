@@ -1,6 +1,6 @@
 # M5 · 两种真实宿主的交接复验
 
-两条路径共享 [科学产物 Skill](../../integrations/skills/scientific-artifacts/SKILL.md)、[CLI 适配器](../../apps/studio/alpha2/adapter.mjs) 和 [Studio 任务](../../apps/studio/alpha2/run.mjs)。单轮从 1HHO.cif 固定版本选择 HEM 143 的 43 个显示位置，送出后改选 HEM 147 并离开页面。宿主恢复、确认和核对 A 后，回复并提交一份显示标注。每个宿主独立建立项目、工作区和服务发现目录，依次完成两轮。
+两条路径共享 [科学产物 Skill](../../integrations/skills/scientific-artifacts/SKILL.md)、[CLI 适配器](../../integrations/skills/scientific-artifacts/adapter.mjs) 和 [Studio 任务](../../apps/studio/alpha2/run.mjs)。单轮从 1HHO.cif 固定版本选择 HEM 143 的 43 个显示位置，送出后改选 HEM 147 并离开页面。宿主恢复、确认和核对 A 后，回复并提交一份显示标注。每个宿主独立建立项目、工作区和服务发现目录，依次完成两轮。
 
 首次连接前的取消、接收确认丢失和撤权是受控检查。每轮只开放 observe 与 propose，按相同顺序通过 sci-artifact 执行目录发现、投递读取、会话确认、选区核验、复合观察、回复、创建草稿及提交。复合观察预算为 1 MiB。图片在本机核对，接收会话只得到输入摘要、修订、对象计数、标识和显示状态。每段模型文字最多 300 个字符。默认由浏览器自动化分别采纳与拒绝，真人参与人数为零。追加 --manual 可改为现场审阅。
 

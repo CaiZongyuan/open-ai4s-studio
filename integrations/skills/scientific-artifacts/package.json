@@ -1,0 +1,11 @@
+{
+  "name": "@open-ai4s/scientific-artifacts",
+  "version": "1.0.0-rc.1",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^24.18.0" },
+  "files": ["SKILL.md", "README.md", "adapter.mjs", "compatibility.json"],
+  "exports": { ".": "./adapter.mjs", "./compatibility.json": "./compatibility.json", "./SKILL.md": "./SKILL.md" },
+  "scripts": { "release:candidate": "node ../../../release/agent/build.mjs" }
+}
