@@ -15,6 +15,15 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  apps/cli:
+    dependencies:
+      '@open-ai4s/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@open-ai4s/server':
+        specifier: workspace:*
+        version: link:../server
+
   apps/mol-spike:
     dependencies:
       '@open-ai4s/identity':
