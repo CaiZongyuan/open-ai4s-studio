@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ship-m0
 
@@ -50,3 +50,5 @@ M0 章节视频、配音、逐句字幕、来源索引及可重放的实验摘�
 ## Comments
 
 2026-12-15 PM claimed 33a4a68e3fb12748e35738cdbecc2f9a43f04341 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 7718e9da696a9f85c349169eaa3546a633b58296 Media 90fb691 recorded from faa5230, reviewer baseline.
