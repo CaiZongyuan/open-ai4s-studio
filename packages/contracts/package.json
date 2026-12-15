@@ -1,0 +1,15 @@
+{
+  "name": "@open-ai4s/contracts",
+  "version": "0.0.1-m1.0",
+  "type": "module",
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./catalog.json": "./dist/catalog.json"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/catalog.mjs",
+    "test": "pnpm build && node test/installed.mjs"
+  },
+  "dependencies": { "zod": "4.6.7" }
+}

@@ -1,0 +1,67 @@
+import { z } from 'zod';
+
+export const text = z.string().min(1);
+export const sha256 = z.string().regex(/^[a-f0-9]{64}$/);
+export const revision = z.int().positive();
+export const format = z.enum(['mmCIF', 'PDB']);
+export const artifactRef = z.strictObject({ id: text, revision });
+export const scopedRef = z.strictObject({ workspaceId: text, projectId: text, ref: artifactRef });
+export const assetRef = z.strictObject({ assetId: text, sha256, byteLength: z.int().nonnegative(), mediaType: text });
+export const project = z.strictObject({ projectId: text, name: text });
+export const receipt = z.strictObject({
+  receiptId: text, operationId: text, operationVersion: text, requestDigest: sha256,
+  resultRefs: z.array(artifactRef), warnings: z.array(text), eventSequence: z.int().nonnegative().optional(),
+});
+export const instance = z.strictObject({
+  structure: artifactRef, sha256, modelId: text, assemblyId: text.optional(), operatorId: text.optional(),
+  instanceId: text, frameId: text, unit: z.literal('angstrom'),
+});
+export const molecularAnchor = z.strictObject({
+  kind: z.literal('molecular-object'), parserVersion: text, instance, objectIds: z.array(text).min(1),
+  granularity: z.enum(['atom', 'residue', 'chain', 'component']),
+});
+export const structure = z.strictObject({
+  format, parserVersion: text, indexVersion: text, instance, atomCount: z.int().positive(),
+});
+export const selection = z.strictObject({ anchor: molecularAnchor });
+export const annotation = z.strictObject({ anchor: molecularAnchor, text, label: text });
+export const endpoints = z.strictObject({ from: molecularAnchor, to: molecularAnchor });
+export const measurement = endpoints.extend({
+  value: z.number().nonnegative(), unit: z.literal('angstrom'), frameId: text, algorithmVersion: text,
+});
+export const scene = z.strictObject({
+  structure: artifactRef, selection: artifactRef.optional(), annotations: z.array(artifactRef),
+  measurements: z.array(artifactRef), display: z.record(text, z.json()),
+});
+const envelope = z.strictObject({
+  schemaVersion: z.literal(1), ...artifactRef.shape, name: text,
+  sources: z.array(artifactRef), assets: z.array(assetRef), restoredFrom: artifactRef.optional(),
+  provenance: z.strictObject({
+    actorId: text, createdAt: z.iso.datetime({ offset: true }), operationId: text, operationVersion: text,
+    engineVersion: text.optional(), inputs: z.array(artifactRef), parametersHash: sha256, externalRunId: text.optional(),
+  }),
+});
+
+export const artifact = z.discriminatedUnion('kind', [
+  envelope.extend({ kind: z.literal('structure'), payload: structure }),
+  envelope.extend({ kind: z.literal('selection'), payload: selection }),
+  envelope.extend({ kind: z.literal('annotation'), payload: annotation }),
+  envelope.extend({ kind: z.literal('measurement'), payload: measurement }),
+  envelope.extend({ kind: z.literal('scene'), payload: scene }),
+]);
+export const kinds = artifact.options.map(schema => schema.shape.kind.value);
+export const errorCode = z.enum([
+  'INVALID_INPUT', 'NOT_FOUND', 'PERMISSION_DENIED', 'UNSUPPORTED_FORMAT', 'UNSUPPORTED_ASSEMBLY',
+  'UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING', 'FRAME_MISMATCH', 'WORKSPACE_BUSY', 'REVISION_CONFLICT',
+  'CANDIDATE_ALREADY_DECIDED', 'LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE', 'CANCELLED',
+]);
+export const operationError = z.strictObject({ code: errorCode, message: text, missing: z.array(text) });
+
+export type ArtifactRef = z.infer<typeof artifactRef>;
+export type ScopedRef = z.infer<typeof scopedRef>;
+export type AssetRef = z.infer<typeof assetRef>;
+export type Project = z.infer<typeof project>;
+export type Receipt = z.infer<typeof receipt>;
+export type MolecularAnchor = z.infer<typeof molecularAnchor>;
+export type Artifact = z.infer<typeof artifact>;
+export type OperationError = z.infer<typeof operationError>;
