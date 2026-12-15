@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** preview
 
-**Integrated commit:** -
+**Integrated commit:** 70be6539f3666344cf8d0ad74188c9178e78445e
 
 **阶段** M1 · PREVIEW-01 · US-23  
 **验收依据** 计划 v0.5 §15 M1、附录 A.1，Spec D05、D11 · T1  
@@ -24,14 +24,14 @@
 
 ## Acceptance criteria
 
-- [ ] 从发布物获取实际 ID，按 §15 M1 全表复跑。
-- [ ] 目录的 24 项操作与权限子集、类型、回执、版本及错误相符。
-- [ ] 列出实验性 API、已知限制与对应产物摘要。
-- [ ] 移除源码依赖和全部后续阶段产物仍可使用。
-- [ ] 故意移走一个必要交付件时报告缺项。
-- [ ] 示例不得要求后续项目包导入。
-- [ ] 用五个安装单元和随附示例复跑预览验收表，记录已支持与未覆盖。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 从发布物获取实际 ID，按 §15 M1 全表复跑。
+- [x] 目录的 24 项操作与权限子集、类型、回执、版本及错误相符。
+- [x] 列出实验性 API、已知限制与对应产物摘要。
+- [x] 移除源码依赖和全部后续阶段产物仍可使用。
+- [x] 故意移走一个必要交付件时报告缺项。
+- [x] 示例不得要求后续项目包导入。
+- [x] 用五个安装单元和随附示例复跑预览验收表，记录已支持与未覆盖。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -50,3 +50,5 @@
 2026-12-15 PM claimed 43ec2018f797dbb0c55702dca554f9c6e1072924 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 4f814fd3da8844e96a052ea793579f1054459fe8 Standalone five package replay and missing-file checks.
+
+2026-12-15 PM integrated f199547f9a42367f244b273085ce5c31f16ad686 Reviewer fixtures verified f199547. CI 49615992116. PM packed 70be653. Five tarballs, 24 definitions, isolated install, stale selection NOT_FOUND, conflict and crash. M1/24/preview.
