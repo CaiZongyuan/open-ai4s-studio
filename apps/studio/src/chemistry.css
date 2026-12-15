@@ -1,0 +1,11 @@
+.chemistry { margin:12px 19px; overflow-wrap:anywhere }
+.chemistry>button { border:none; padding:4px 0; font-weight:600; color:#3945bf }
+.chemistry>select { margin:6px 0; width:100% }
+.chem-drawing { position:relative; aspect-ratio:264 / 188; border-radius:8px; background:#f6f8fd; border:1px solid #dfe5f1 }
+.chem-drawing svg { width:100%; height:100%; stroke:#425471; stroke-width:1.5 }
+.chem-drawing button { position:absolute; transform:translate(-50%,-50%); min-width:30px; min-height:30px; padding:3px; border-radius:50%; max-width:55px; overflow:hidden }
+.chem-drawing button[aria-pressed=true] { background:#4a55dd; color:white; border-color:#4a55dd }
+.chem-drawing button[aria-pressed=true]:hover { color:#2738b7 }
+.chem-drawing button[aria-disabled=true] { border:1px dashed #948575; color:#71624f; cursor:help }
+.chem-hint { padding:5px 0; color:#384990 }
+.chem-source { font-size:12px; color:#52637b; margin-bottom:5px }

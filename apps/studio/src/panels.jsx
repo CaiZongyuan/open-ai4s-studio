@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Bookmark, Box, Check, ChevronDown, Copy, Database, Dna, Eye, EyeOff, Hexagon, Layers, Pencil, Plus, Ruler, Search, SquareDashed, X } from 'lucide-react';
 import { anchorFor } from './structure';
+import { Chemistry } from './chemistry';
 
 function SideTitle({ children, closePanel }) {
   return <div className="side-title"><b>{children}</b><button className="close mobile" aria-label={'关闭' + children} onClick={closePanel}><X/></button></div>;
@@ -49,6 +50,7 @@ export function Inspector({ docs, selection, model, closePanel, projectId, works
       <div><strong>{anchor.granularity === 'chain' ? '链 ' + atom.authAsymId : atom.authCompId + ' ' + atom.authSeqId}</strong>
       <div>{atom.authCompId === 'HEM' ? '血红素 · 配体' : atom.authAtomId} · 链 {atom.authAsymId}</div></div>
       <button aria-label="复制固定引用" onClick={copy}>{copied ? <Check/> : <Copy/>}</button></div> : <p>选择结构中的对象查看属性</p>}
+    {model && <Chemistry key={model.structure.id} {...{ docs, model, selection, jump, projectId }}/>}
     <div hidden={!writable} className="actions">
       <div id="editActions" hidden><button id="saveSelection" className="primary"><Bookmark/>保存选区</button><button id="annotate"><Pencil/>标注</button></div>
       <button id="measure" hidden><Ruler/>测量</button>
