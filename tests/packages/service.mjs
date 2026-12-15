@@ -159,3 +159,18 @@ try {
   await mountService({ core, discoveryDir });
 } finally { await core.close(); }
 assert.equal(await discoverService(location), undefined);
+
+const racing = await createCore({ workspace, currentIdentity: () => ({ actorId, can: () => true }) });
+const timeout = setTimeout(() => assert.fail('Mount and close did not settle'), 5000);
+try {
+  const [mount, close] = await Promise.allSettled([mountService({ core: racing, discoveryDir }), racing.close()]);
+  assert.equal(mount.status, 'rejected');
+  assert.match(mount.reason.message, /Core closed while mounting/);
+  assert.equal(close.status, 'fulfilled');
+  assert.equal(await discoverService(location), undefined);
+  const reopened = await startService(location);
+  await reopened.close();
+  console.log('Same-tick close settled, descriptor removed and workspace reopened');
+} finally {
+  clearTimeout(timeout);
+}

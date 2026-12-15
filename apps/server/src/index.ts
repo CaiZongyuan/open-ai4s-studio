@@ -19,6 +19,7 @@ export async function mountService({ core, port = 0, discoveryDir, maxUploadByte
   };
   const app = routes(core, connection, actorId, maxUploadBytes);
   const server = createAdaptorServer({ fetch: app.fetch });
+  let listening: Promise<unknown> | undefined;
   let publication: ReturnType<typeof publish> | undefined;
   let closing: Promise<void> | undefined;
   const detach = core.serviceHost.attach(close);
@@ -26,6 +27,8 @@ export async function mountService({ core, port = 0, discoveryDir, maxUploadByte
     closing ??= (async () => {
       try {
         connection.expiresAt = 0;
+        // Disposing before listen settles can suppress the listening event.
+        await listening?.catch(() => undefined);
         const stopped = server[Symbol.asyncDispose]();
         if ('closeAllConnections' in server) server.closeAllConnections();
         await stopped;
@@ -36,7 +39,9 @@ export async function mountService({ core, port = 0, discoveryDir, maxUploadByte
   }
   try {
     server.listen(port, '127.0.0.1');
-    await once(server, 'listening');
+    listening = once(server, 'listening');
+    await listening;
+    if (closing) throw new Error('Core closed while mounting service');
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('Expected TCP listener');
     connection.url = 'http://127.0.0.1:' + address.port;
