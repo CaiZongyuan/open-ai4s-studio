@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** studio-a
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 08a144d957c739e36ca25c58c4708fd8918c856b Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 843212bf2cf9d378f179218f7027c53ee1b6c566 Compared against studio-a baseline, replaying browser tests.
