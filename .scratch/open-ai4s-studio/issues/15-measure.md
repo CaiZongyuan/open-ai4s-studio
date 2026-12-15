@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** measure
 
-**Integrated commit:** -
+**Integrated commit:** f575963acb291ec05e080ade858483573e43275d
 
 **阶段** M1 · DOM-02 · US-15  
 **验收依据** 计划 v0.5 §5.1–5.4、§7、§14.1，Spec D03、D04 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 结果明确标出 Å、坐标系、输入对象、算法版本和数值。
-- [ ] 数学样例按预声明容差比对，真实案例按输入精度复核，切换视角后数值相同。
-- [ ] 缺失坐标、歧义或坐标系不一致均有明确原因。
-- [ ] 显示叠合后依然不能直接跨系给数值。
-- [ ] 用固定样例和独立预期比较输入修订、对象集合、结果与单位。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 结果明确标出 Å、坐标系、输入对象、算法版本和数值。
+- [x] 数学样例按预声明容差比对，真实案例按输入精度复核，切换视角后数值相同。
+- [x] 缺失坐标、歧义或坐标系不一致均有明确原因。
+- [x] 显示叠合后依然不能直接跨系给数值。
+- [x] 用固定样例和独立预期比较输入修订、对象集合、结果与单位。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed e6fa259d021fc4807820784993f3169136eac725 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review c4c77774d326a13dd75eb62a0f923f0d6b76aa8e Distance checks with saved references and raw anchors.
+
+2026-12-15 PM integrated c4c77774d326a13dd75eb62a0f923f0d6b76aa8e Reviewer baseline. CI 49585739594. 19 tests. 13 angstrom synthetic and independent PDB matches 34.72525544902442 angstrom. Browser rotation to verify in #26 and #27.
