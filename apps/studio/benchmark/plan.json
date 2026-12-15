@@ -1,0 +1,48 @@
+{
+  "protocol": "BENCH-01-v1",
+  "baseline": "612a0987aec0ea04c0fc0c89a2c27f3b830336b2",
+  "archive": "1HHO.cif",
+  "sha256": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+  "sourceVersion": "2.3",
+  "host": "2.1.346 (Claude Code)",
+  "model": "zhipu/glm-5.3-flash[1m]",
+  "scope": "deposited",
+  "revision": 1,
+  "unit": "angstrom",
+  "blocks": [
+    {
+      "target": "143",
+      "order": [
+        "gui",
+        "file",
+        "semantic"
+      ]
+    },
+    {
+      "target": "147",
+      "order": [
+        "file",
+        "semantic",
+        "gui"
+      ]
+    },
+    {
+      "target": "143",
+      "order": [
+        "semantic",
+        "gui",
+        "file"
+      ]
+    }
+  ],
+  "budget": {
+    "seconds": 120,
+    "turns": 4,
+    "maxTokens": 50000,
+    "maxUsd": 0.5,
+    "tools": 2,
+    "observationBytes": 1024,
+    "imageBytes": 0
+  },
+  "review": "pending"
+}
