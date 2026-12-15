@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** mvs-spike
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 069e39096b5726fe590cd28bfde4790f34077185 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review f6c62d8cb758b4bf744c6f88d5272a04551d2d69 Independent offline browser checks.
