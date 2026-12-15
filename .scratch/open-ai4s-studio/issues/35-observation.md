@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** observation
 
-**Integrated commit:** -
+**Integrated commit:** 54a8f54cd7ec41408cc6348aa83b8448fe63723b
 
 **阶段** M3 · OBS-01 · US-35  
 **验收依据** 计划 v0.5 §9.1–9.2、§13.2，Spec D07 · T1、T2  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 每项带状态、操作版本、证据引用与缺项原因。
-- [ ] 无在线 Viewer 时保留结构化结果，画面标 VIEWER_UNAVAILABLE，直接截图请求明确失败。
-- [ ] 读到一半新增正式修订，返回仍使用原基线。
-- [ ] 越权项不泄露内容，超限可缩小范围重试。
-- [ ] 观察前后正式版本和资源数一致。
-- [ ] 分别从无界面和可用视图的公开入口观察，核对权限、基线与每项完整性。
+- [x] 每项带状态、操作版本、证据引用与缺项原因。
+- [x] 无在线 Viewer 时保留结构化结果，画面标 VIEWER_UNAVAILABLE，直接截图请求明确失败。
+- [x] 读到一半新增正式修订，返回仍使用原基线。
+- [x] 越权项不泄露内容，超限可缩小范围重试。
+- [x] 观察前后正式版本和资源数一致。
+- [x] 分别从无界面和可用视图的公开入口观察，核对权限、基线与每项完整性。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
 
 ## 复验与交接
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed ec8f7c44c8fa7c2c8a86fb5231f89a878b0de56a Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 885274186967f8ae5793e1241a974e037c92e801 Fixed-reference observation with pagination, resource and permission checks.
+
+2026-12-15 PM integrated 885274186967f8ae5793e1241a974e037c92e801 PM reviewed fixed pagination and denial. CI 49624170705. 4 observation and registry tests passed. Online capture #36.
