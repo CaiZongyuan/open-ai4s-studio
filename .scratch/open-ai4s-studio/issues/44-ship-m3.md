@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ship-m3
 
-**Integrated commit:** -
+**Integrated commit:** 38ef45986bb0255f3a5f959effba6671e20ea3a0
 
 **阶段** M3 · SHIP-M3 · US-44  
 **验收依据** 计划 v0.5 §15 M3 及对应阶段各票，Spec D11 · T1–T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 按 M3 分镜录制 A 改 B、离线补投、接收确认、回复、候选、人工采纳与研究记录回放。
-- [ ] 加入一个过期更新与一个不同审阅者抢先决定。
-- [ ] 标出模拟故障注入的范围，与真实宿主画面分段。
-- [ ] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
-- [ ] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
-- [ ] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
+- [x] 按 M3 分镜录制 A 改 B、离线补投、接收确认、回复、候选、人工采纳与研究记录回放。
+- [x] 加入一个过期更新与一个不同审阅者抢先决定。
+- [x] 标出模拟故障注入的范围，与真实宿主画面分段。
+- [x] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
+- [x] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
+- [x] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
 
 ## 录制顺序与旁白样例
 
@@ -53,3 +53,5 @@ M3 成片、字幕、配音、真实会话版本、脱敏回执与时间码索�
 2026-12-15 PM claimed aba140af1aa95da2afd2ff58352739c39f37afec Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 1e29bbf19cf9818d090bd18f174deb48b1e6f5e0 PM verified final privacy edit, six chapter seeks and 96 aligned cues.
+
+2026-12-15 PM integrated 1e29bbf19cf9818d090bd18f174deb48b1e6f5e0 Real Claude Code host, browser reviewer automation, no human participant. GitHub SHA256 aad39546199d7d41775e0df844fad3438b21ed6792866c108e6bf92480dd5b1b. https://github.com/CaiZongyuan/open-ai4s-studio/issues/44#issuecomment-7752280950
