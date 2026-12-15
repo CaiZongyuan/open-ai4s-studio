@@ -41,7 +41,9 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     return { uploadId };
   }
 
-  async function importStructure(input: OperationInput<'structure.import'>, identity: Identity, options: { idempotencyKey?: string }) {
+  async function importStructure(input: OperationInput<'structure.import'>, identity: Identity, options: {
+    idempotencyKey?: string; background?: boolean;
+  }) {
     const { projectId, name, uploadId, format, assemblyId, operatorId } = input;
     const { actorId } = identity;
     const { idempotencyKey } = options;
@@ -49,25 +51,44 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     const context = { actorId, projectId, idempotencyKey };
     const requestDigest = digest(JSON.stringify(input));
     const previous = storage.replayImport(context, requestDigest);
-    if (previous) return { output: { jobId: previous.receiptId }, receipt: previous };
+    const job = storage.jobs.lookup(context, requestDigest);
+    if (previous) return { output: { jobId: job?.jobId ?? previous.receiptId }, receipt: previous };
+    if (job) {
+      if (job.status === 'queued') launch(job.jobId);
+      return { output: { jobId: job.jobId } };
+    }
     const bytes = uploads.get(uploadId);
     if (!bytes || uploadId !== uploadKey(projectId, actorId, bytes)) {
       fail('NOT_FOUND', 'Stage the source for this project and actor.', ['uploadId']);
     }
-    const id = digest(JSON.stringify([workspaceId, projectId, actorId, idempotencyKey]));
-    const structure = { id, revision: 1 };
-    const parsed = await loadStructure(bytes, { structure, format, assemblyId, operatorId }).catch(rejectArchive);
-    const { instance, atoms, parserVersion } = parsed;
-    const index = Buffer.from(JSON.stringify({ instance, atoms }));
-    const receipt = storage.persistImport(context, {
-      id, name, parserVersion,
-      source: asset(bytes, format === 'mmCIF' ? 'chemical/x-mmcif' : 'chemical/x-pdb'),
-      index: asset(index, 'application/json'),
-    }, {
-      requestDigest, payload: { format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length },
-    });
+    if (options.background) {
+      const jobId = storage.jobs.enqueue(context, requestDigest, bytes);
+      uploads.delete(uploadId);
+      launch(jobId);
+      return { output: { jobId } };
+    }
+    const receipt = await publish(bytes);
     uploads.delete(uploadId);
     return { output: { jobId: receipt.receiptId }, receipt };
+
+    function launch(jobId: string) {
+      void storage.jobs.run(jobId, context, workspaceId, uploadId, source => publish(source, jobId));
+    }
+
+    async function publish(bytes: Uint8Array, jobId?: string) {
+      const id = digest(JSON.stringify([workspaceId, projectId, actorId, idempotencyKey]));
+      const structure = { id, revision: 1 };
+      const parsed = await loadStructure(bytes, { structure, format, assemblyId, operatorId }).catch(rejectArchive);
+      const { instance, atoms, parserVersion } = parsed;
+      const index = Buffer.from(JSON.stringify({ instance, atoms }));
+      return storage.persistImport(context, {
+        id, name, parserVersion,
+        source: asset(bytes, format === 'mmCIF' ? 'chemical/x-mmcif' : 'chemical/x-pdb'),
+        index: asset(index, 'application/json'),
+      }, {
+        requestDigest, payload: { format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length },
+      }, jobId);
+    }
   }
 
   function get({ projectId, ref }: OperationInput<'artifact.get'>): Artifact {

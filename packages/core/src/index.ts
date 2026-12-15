@@ -49,7 +49,7 @@ export async function createCore({ workspace, currentIdentity }: {
       get: (input: OperationInput<'selection.get'>) => operations.call('selection.get', input),
     },
     structures: {
-      import: (input: OperationInput<'structure.import'>, options: { idempotencyKey: string }) =>
+      import: (input: OperationInput<'structure.import'>, options: { idempotencyKey: string; background?: boolean }) =>
         operations.call('structure.import', input, options),
       inspect: (input: OperationInput<'structure.inspect'>) => operations.call('structure.inspect', input),
     },
@@ -73,6 +73,10 @@ export async function createCore({ workspace, currentIdentity }: {
         operations.call('project.create', input, options),
     },
     events: { read: (input: OperationInput<'events.subscribe'>) => operations.call('events.subscribe', input) },
+    jobs: {
+      get: (input: OperationInput<'job.get'>) => operations.call('job.get', input),
+      cancel: (input: OperationInput<'job.cancel'>) => operations.call('job.cancel', input),
+    },
     async close() {
       if (!writer.isOpen) return;
       registry.clear();

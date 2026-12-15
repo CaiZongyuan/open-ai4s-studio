@@ -35,12 +35,16 @@ const named = scope.extend({ name: text });
 const committed = object({ ref: artifactRef });
 const unresolved: Code[] = ['UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING'];
 const jobRef = scope.extend({ jobId: text });
+const status = z.enum(['queued', 'running', 'succeeded', 'failed', 'cancelled']);
 const job = object({
-  jobId: text, status: z.enum(['queued', 'running', 'succeeded', 'failed', 'cancelled']),
+  jobId: text, status, processedBytes: z.int().nonnegative().optional(), totalBytes: z.int().nonnegative().optional(),
   receipt: receipt.optional(), errorCode: errorCode.optional(),
 });
 const cursor = z.int().nonnegative();
-const event = object({ sequence: cursor, projectId: text, operationId: text, receiptId: text.optional(), jobId: text.optional() });
+const event = object({
+  sequence: cursor, projectId: text, operationId: text, receiptId: text.optional(),
+  jobId: text.optional(), status: status.optional(),
+});
 
 export const operations = [
   operation('operation.list', 'List authorized operations', 'read', 'operation:read',
@@ -85,7 +89,7 @@ export const operations = [
     fixed.extend({ expectedRevision: revision }), committed.extend({ restoredFrom: artifactRef }),
     ['annotation', 'scene'], ['REVISION_CONFLICT']),
   operation('job.get', 'Read job state', 'read', 'job:read', jobRef, job),
-  operation('job.cancel', 'Request cancellation before commit', 'commit', 'job:cancel', jobRef, job, [], ['CANCELLED']),
+  operation('job.cancel', 'Request cancellation before commit', 'commit', ['job:read', 'job:cancel'], jobRef, job, [], ['CANCELLED']),
   operation('events.subscribe', 'Resume events after a cursor', 'read', 'events:read',
     scope.extend({ after: cursor }), object({ events: z.array(event), cursor })),
 ] as const;

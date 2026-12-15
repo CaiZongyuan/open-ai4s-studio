@@ -33,7 +33,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.deepEqual(operations.call('workspace.inspect', {}), workspaceInfo);
   const admin = operations.list().operations;
   console.log('Admin', admin.map(item => item.id));
-  assert.equal(admin.length, 16);
+  assert.equal(admin.length, 18);
   for (const item of admin) {
     assert.deepEqual(item, catalog.operations.find(entry => entry.id === item.id));
     assert.deepEqual(operations.describe({ id: item.id, version }), item);
@@ -68,7 +68,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.throws(() => operations.describe({ id: 'project.create', version, projectId }), absent);
   assert.throws(() => operations.list({ projectId: hidden.projectId }), denied);
   assert.throws(() => operations.call('events.subscribe', { projectId: hidden.projectId, after: 0 }), denied);
-  assert.throws(() => operations.call('job.get', {}), absent);
+  assert.throws(() => operations.call('scene.save', {}), absent);
   identity = { actorId: 'local', can: () => false };
   const stale = admin.find(item => item.id === 'project.create');
   assert.throws(() => operations.call(stale.id, input, options), denied);
@@ -92,11 +92,11 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
 
 test('a newly bound test operation is discovered and validated without a separate list', () => {
   const registry = createRegistry({ store: { listProjects: () => [] } }, currentIdentity);
-  const id = 'job.get';
+  const id = 'scene.save';
   let calls = 0;
   registry.bind(id, () => {
     calls++;
-    return { output: { jobId: 'demo', status: 'running' } };
+    return { output: { ref: { id: 'scene', revision: 2 } } };
   });
   assert.throws(() => registry.bind(id, () => {}), /Duplicate operation/);
   const { operations } = registry;
@@ -104,7 +104,8 @@ test('a newly bound test operation is discovered and validated without a separat
   assert.throws(() => operations.call(id, {}, { version: '2' }), absent);
   assert.throws(() => operations.call(id, {}), invalid);
   assert.equal(calls, 0);
-  assert.equal(operations.call(id, { projectId: 'demo', jobId: 'demo' }).status, 'running');
+  const example = catalog.samples.find(item => item.id === id);
+  assert.equal(operations.call(id, example.input).ref.revision, 2);
   assert.equal(calls, 1);
   console.log('Test binding discovered and invoked once', id);
 });
@@ -116,9 +117,9 @@ test('opening a v1 workspace preserves references, source bytes and event histor
   const created = original.store.createProject(context, 'First');
   const saved = original.store.commitImport(context, data);
   await original.close();
-  // The sole v2 addition is the workspace identity table. Restore the previous schema.
+  // Restore the original schema before workspace identity and job tracking.
   const db = new DatabaseSync(join(workspace, 'core.sqlite'));
-  db.exec('DROP TABLE workspace; PRAGMA user_version = 1');
+  db.exec('DROP TABLE import_job; ALTER TABLE event DROP COLUMN job_status; ALTER TABLE event DROP COLUMN job_id; DROP TABLE workspace; PRAGMA user_version = 1');
   db.close();
   const migrated = await createCore({ workspace, currentIdentity });
   try {
