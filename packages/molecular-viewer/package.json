@@ -6,7 +6,8 @@
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "scripts": {
     "build": "tsc && esbuild index.ts --bundle --platform=browser --format=esm --minify --outfile=dist/index.js",
-    "test": "node test/installed.mjs"
+    "test": "node test/installed.mjs",
+    "test:pick": "node test/pick.mjs"
   },
   "devDependencies": {
     "@open-ai4s/identity": "workspace:*",
