@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ship-m3
 
@@ -51,3 +51,5 @@ M3 成片、字幕、配音、真实会话版本、脱敏回执与时间码索�
 ## Comments
 
 2026-12-15 PM claimed aba140af1aa95da2afd2ff58352739c39f37afec Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 1e29bbf19cf9818d090bd18f174deb48b1e6f5e0 PM verified final privacy edit, six chapter seeks and 96 aligned cues.
