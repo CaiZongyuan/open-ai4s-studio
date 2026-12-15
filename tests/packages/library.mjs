@@ -47,8 +47,17 @@ if (process.argv[2] === 'busy') {
   const stored = core.artifacts.get({ projectId, ref: distance.ref });
   assert.equal(stored.payload.value, distance.value);
   console.log('Installed measurement', distance.ref, distance.value, distance.unit);
+  const initial = core.annotations.create({ projectId, name: 'Note', label: 'A', text: 'First', anchor }, {
+    idempotencyKey: 'note',
+  });
+  const edited = core.annotations.update({
+    projectId, id: initial.ref.id, expectedRevision: initial.ref.revision, text: 'Revised',
+  }, { idempotencyKey: 'edit' });
+  assert.equal(core.artifacts.get({ projectId, ...initial }).payload.text, 'First');
+  assert.equal(core.artifacts.get({ projectId, ...edited }).payload.text, 'Revised');
+  console.log('Installed annotation revisions', initial.ref, edited.ref);
   const { cursor } = core.events.read({ projectId, after: 0 });
-  assert.equal(cursor, receipt.eventSequence + 3);
+  assert.equal(cursor, receipt.eventSequence + 5);
   console.log(admin.actorId, projectId, 'cursor', cursor);
   identity = { actorId: 'guest', can: () => false };
   assert.deepEqual(core.store.listProjects(), []);
