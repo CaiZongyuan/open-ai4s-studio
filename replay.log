@@ -1,0 +1,104 @@
+Already up to date
+
+Done in 976ms using pnpm v11.22.0
+$ node replay.mjs
+Open AI4S Studio · Core Developer Preview 0.0.1-m1.0 70be6539f3666344cf8d0ad74188c9178e78445e
+v24.18.0 win32 x64 SQLite 3.53.1
+@open-ai4s/contracts 0.0.1-m1.0 912a27dae01b6be9fdc76384205d2f1bfa70d29ee24361ad6615ae49279eb218
+@open-ai4s/core 0.0.1-m0.0 08c588e58a397f48091b16b3db1f7cc09c0825d940ab389c860fec6afaa2e196
+@open-ai4s/server 0.0.1-m0.0 9e07d5d131209de7a3db4d3af5efbfb8b467fb3c895ee95beb8063ad5d3b542a
+@open-ai4s/sdk 0.0.1-m1.0 a5aab810c5080672cd9c71a98b21b70acfae7a1f62689f6384f117aca10a2f4f
+@open-ai4s/cli 0.0.1-m1.0 895aefbee38fdebc41188da5e5f2bc41d54ed020a2b1222ea7afc784c201dd04
+M1 operations 24 catalog SHA-256 08cf52e848caa339c0e883f4f966b80931d81a9f8571bb593a33df99989a2f23
+operation.list operation.describe workspace.inspect project.list project.create project.inspect artifact.list artifact.get asset.read structure.import structure.inspect selection.resolve selection.save selection.get measurement.create annotation.create annotation.update scene.create scene.save history.diff history.restore job.get job.cancel events.subscribe
+Installed core lock SHA-256 54550163495d453b12606b0c07127227ddfedd10a7a27b673070b79a4754b3fa
+Installed server lock SHA-256 7351519e2ff4375531165569782f3ca4e862a69ab2610bccd3e1475f9a4c07b7
+Installed contracts + sdk lock SHA-256 852ffaec24ea9de31057ff978949c8ed774e08b1561c58c3e0eeac06d504f377
+Installed cli lock SHA-256 94c2fa59d9bc3459ac3f4581ff4da9c7286acf4ff06a40bb71f0f50f5ac4ee66
+core annotation.update REVISION_CONFLICT { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 }
+core committed [
+  [ 'project.create', '7dda6b68-2299-45cf-9379-720954faba91', 1 ],
+  [ 'structure.import', '8cec6278-5c2a-438a-a8b9-dba2bfdc99e1', 2 ],
+  [ 'selection.save', 'f5e128e3-52eb-4ea0-ac90-69a393f2096e', 3 ],
+  [ 'annotation.create', '8c25da86-538b-4a3b-88ee-414634aa49b2', 4 ],
+  [ 'measurement.create', '3abdfa82-a213-47d4-9212-38ed980c2c67', 5 ],
+  [ 'annotation.update', '0cbc1d18-ad09-4475-bccd-c634d4adafb5', 6 ]
+]
+core fixed selection { id: '6cd827ba-3ad5-455c-87ef-68eb0827a984', revision: 1 } receipt f5e128e3-52eb-4ea0-ac90-69a393f2096e
+Library closed without listening · fixed selection 251617e7eee8a0fa2f0ce6e8897e8707f25ae3b27c54353cb5826a9584108b0b { id: '6cd827ba-3ad5-455c-87ef-68eb0827a984', revision: 1 }
+CLI idle workspace · project list OK
+Reader operation.list operation.describe project.list project.inspect artifact.list artifact.get structure.inspect selection.resolve selection.get history.diff · replay denied
+CLI pure Library WORKSPACE_BUSY Ask the host to mount its service or release the workspace, then retry.
+CLI mounted host · project list recovered
+Competing process rejected
+core -> server replayed { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 } {
+  receiptId: '0cbc1d18-ad09-4475-bccd-c634d4adafb5',
+  operationId: 'annotation.update',
+  operationVersion: '1.0.0',
+  requestDigest: '365539265f5eb6d21c4b9c2252330819ef8040d59b3108253d05f138de1a8f70',
+  resultRefs: [ { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 } ],
+  warnings: [],
+  eventSequence: 6
+} anchor [
+  'd567ce497108422b0af7454d9e1612fbe5b1d2b93f17cf86ed5c442c69ef5a3e.2240'
+] SHA-256 4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434 34.72525544902442 angstrom unchanged events 6 permissions and errors matched
+server annotation.update REVISION_CONFLICT { id: 'ad1aeafe-13d8-4ccb-8e42-79034be263fa', revision: 2 }
+server committed [
+  [ 'project.create', 'aa8740fe-6130-4584-8c59-38d2227421b3', 7 ],
+  [ 'structure.import', '7fd8285e-ed9c-4271-bd53-22e690ed2b01', 8 ],
+  [ 'selection.save', '09b5d938-fe34-4af3-af9f-26303773450c', 9 ],
+  [ 'annotation.create', '8c7aa7ba-5cc7-43c6-84ad-40f4c25c3807', 10 ],
+  [ 'measurement.create', '0f5c1403-a635-4026-b2c3-52bc49a7c9cb', 11 ],
+  [ 'annotation.update', '332d0444-f45f-4e25-9cfe-8f3f3b2080d6', 12 ]
+]
+server fixed selection { id: '186e8198-05ad-40fc-8987-943ebad274c8', revision: 1 } receipt 09b5d938-fe34-4af3-af9f-26303773450c
+Service + SDK + CLI · one fixed selection { id: '6cd827ba-3ad5-455c-87ef-68eb0827a984', revision: 1 } [
+  'd567ce497108422b0af7454d9e1612fbe5b1d2b93f17cf86ed5c442c69ef5a3e.2240'
+] f5e128e3-52eb-4ea0-ac90-69a393f2096e
+Stale selection { id: '6cd827ba-3ad5-455c-87ef-68eb0827a984', revision: 2 } HTTP 404 / SDK 404 / CLI exit 1 NOT_FOUND [ 'ref' ]
+core -> core replayed { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 } {
+  receiptId: '0cbc1d18-ad09-4475-bccd-c634d4adafb5',
+  operationId: 'annotation.update',
+  operationVersion: '1.0.0',
+  requestDigest: '365539265f5eb6d21c4b9c2252330819ef8040d59b3108253d05f138de1a8f70',
+  resultRefs: [ { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 } ],
+  warnings: [],
+  eventSequence: 6
+} anchor [
+  'd567ce497108422b0af7454d9e1612fbe5b1d2b93f17cf86ed5c442c69ef5a3e.2240'
+] SHA-256 4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434 34.72525544902442 angstrom unchanged events 6 permissions and errors matched
+server -> core replayed { id: 'ad1aeafe-13d8-4ccb-8e42-79034be263fa', revision: 2 } {
+  receiptId: '332d0444-f45f-4e25-9cfe-8f3f3b2080d6',
+  operationId: 'annotation.update',
+  operationVersion: '1.0.0',
+  requestDigest: '8f018036c9595e92d709c29ce845db95fc3078dc26876831f6b406506bb44c00',
+  resultRefs: [ { id: 'ad1aeafe-13d8-4ccb-8e42-79034be263fa', revision: 2 } ],
+  warnings: [],
+  eventSequence: 12
+} anchor [
+  '7f8ec5069a461baa041e79a92025744d6ae9986bc13f9bfe721f55eeaf46b053.2240'
+] SHA-256 4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434 34.72525544902442 angstrom unchanged events 6 permissions and errors matched
+Verified before forced exit · Library exited without close
+core -> server replayed { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 } {
+  receiptId: '0cbc1d18-ad09-4475-bccd-c634d4adafb5',
+  operationId: 'annotation.update',
+  operationVersion: '1.0.0',
+  requestDigest: '365539265f5eb6d21c4b9c2252330819ef8040d59b3108253d05f138de1a8f70',
+  resultRefs: [ { id: '059dbcca-2b0b-488f-9954-f21e1c3e62d7', revision: 2 } ],
+  warnings: [],
+  eventSequence: 6
+} anchor [
+  'd567ce497108422b0af7454d9e1612fbe5b1d2b93f17cf86ed5c442c69ef5a3e.2240'
+] SHA-256 4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434 34.72525544902442 angstrom unchanged events 6 permissions and errors matched
+server -> server replayed { id: 'ad1aeafe-13d8-4ccb-8e42-79034be263fa', revision: 2 } {
+  receiptId: '332d0444-f45f-4e25-9cfe-8f3f3b2080d6',
+  operationId: 'annotation.update',
+  operationVersion: '1.0.0',
+  requestDigest: '8f018036c9595e92d709c29ce845db95fc3078dc26876831f6b406506bb44c00',
+  resultRefs: [ { id: 'ad1aeafe-13d8-4ccb-8e42-79034be263fa', revision: 2 } ],
+  warnings: [],
+  eventSequence: 12
+} anchor [
+  '7f8ec5069a461baa041e79a92025744d6ae9986bc13f9bfe721f55eeaf46b053.2240'
+] SHA-256 4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434 34.72525544902442 angstrom unchanged events 6 permissions and errors matched
+PASS · five packages · 24 M1 operations · four CLI states · both handoffs · crash recovery
