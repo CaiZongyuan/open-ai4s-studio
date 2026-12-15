@@ -135,7 +135,7 @@ async function handoff(item, scene, views, iteration) {
   log('会话确认 · 已提交候选', proposal.candidateId);
   await showStudio();
   await page.click('#comments-tab');
-  await page.locator('.delivery').filter({ hasText: replies[0].message }).waitFor();
+  await page.locator('[data-delivery="' + deliveryId + '"]').filter({ hasText: replies[0].message }).waitFor();
   await pause();
   return proposal;
 }
