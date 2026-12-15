@@ -38,6 +38,10 @@ export async function createCore({ workspace, currentIdentity }: {
   return {
     store: storage.store,
     uploads: { stage: registry.stage },
+    measurements: {
+      create: (input: OperationInput<'measurement.create'>, options: { idempotencyKey: string }) =>
+        operations.call('measurement.create', input, options),
+    },
     selections: {
       resolve: (input: OperationInput<'selection.resolve'>) => operations.call('selection.resolve', input),
       save: (input: OperationInput<'selection.save'>, options: { idempotencyKey: string }) =>

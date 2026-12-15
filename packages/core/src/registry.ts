@@ -8,6 +8,8 @@ import { digest, fail } from './assets.js';
 import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
 import { resolveSelection } from './selection.js';
+import { measure } from './measurement.js';
+import packageInfo from '../package.json' with { type: 'json' };
 
 type Options = { version?: string; idempotencyKey?: string };
 type Result<Output> = { output: Output; receipt: Receipt };
@@ -125,13 +127,24 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('selection.save', (input, { actorId }, { idempotencyKey }) => {
     if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
     const payload = resolveSelection(storage, input);
-    const receipt = storage.saveSelection({ projectId: input.projectId, actorId, idempotencyKey }, input.name, payload);
+    const receipt = storage.saveDerived({ projectId: input.projectId, actorId, idempotencyKey }, input.name, {
+      kind: 'selection', payload, sources: [payload.anchor.instance.structure], engineVersion: payload.anchor.parserVersion,
+    });
     return { output: { ref: receipt.resultRefs[0] }, receipt };
   });
   bind('selection.get', input => {
     const document = ingest.get(input);
     if (document.kind !== 'selection') fail('INVALID_INPUT', 'Choose a saved selection.', ['ref']);
     return { output: document.payload };
+  });
+
+  bind('measurement.create', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const measurement = measure(storage, input);
+    const receipt = storage.saveDerived({ projectId: input.projectId, actorId, idempotencyKey }, input.name, {
+      kind: 'measurement', ...measurement, engineVersion: packageInfo.version,
+    });
+    return { output: { ref: receipt.resultRefs[0], ...measurement.payload }, receipt };
   });
 
   return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };

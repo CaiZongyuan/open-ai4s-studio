@@ -68,7 +68,7 @@ export const operations = [
   operation('selection.save', 'Save an anchored selection', 'commit', ['artifact:read', 'artifact:write'],
     named.extend(selection.shape), committed, ['selection'], unresolved),
   operation('selection.get', 'Read a saved selection', 'read', 'artifact:read', fixed, selection, ['selection']),
-  operation('measurement.create', 'Record a same-frame distance', 'derive', 'artifact:write',
+  operation('measurement.create', 'Record a same-frame atom distance from fixed selections or anchors', 'derive', ['artifact:read', 'artifact:write'],
     named.extend(endpoints.shape), committed.extend(measurement.shape), ['measurement'], [...unresolved, 'FRAME_MISMATCH']),
   operation('annotation.create', 'Create an anchored annotation', 'commit', 'artifact:write',
     named.extend(annotation.shape), committed, ['annotation'], unresolved),
