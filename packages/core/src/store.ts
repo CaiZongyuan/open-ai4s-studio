@@ -350,6 +350,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       for (const source of document.sources) checkRead(identity, projectId, source);
       if (document.payload.manifest.mapping) readRevision(projectId, document.payload.manifest.mapping);
     }
+    if ('kind' in document && document.kind === 'scene' && document.payload.comparison) {
+      for (const source of document.sources) checkRead(identity, projectId, source);
+    }
     if ('kind' in document && (document.kind === 'comparison' || document.kind === 'mapping')) {
       checkRead(identity, projectId, document.payload.from);
       checkRead(identity, projectId, document.payload.to);

@@ -4,6 +4,8 @@ import { PluginBehaviors } from 'molstar/lib/mol-plugin/behavior.js';
 import { DefaultPluginSpec } from 'molstar/lib/mol-plugin/spec.js';
 import { StructureElement, type Structure, type Unit } from 'molstar/lib/mol-model/structure.js';
 import { OrderedSet } from 'molstar/lib/mol-data/int.js';
+import { Mat4 } from 'molstar/lib/mol-math/linear-algebra.js';
+import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms.js';
 import { Color } from 'molstar/lib/mol-util/color/index.js';
 import { createStructureRepresentationParams } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params.js';
 import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state.js';
@@ -106,9 +108,17 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     const trajectory = await builder.parseTrajectory(data, format === 'PDB' ? 'pdb' : 'mmcif');
     signal?.throwIfAborted();
     const model = await builder.createModel(trajectory);
-    const node = await builder.createStructure(model, assemblyId
+    let node = await builder.createStructure(model, assemblyId
       ? { name: 'assembly', params: { id: assemblyId } }
       : { name: 'model', params: {} });
+    if (source?.primaryToSource) {
+      const matrix = Mat4.fromArray(Mat4(), [...source.primaryToSource], 0);
+      Mat4.transpose(matrix, matrix);
+      if (source.primaryToSource.length !== 16 || !source.primaryToSource.every(Number.isFinite) ||
+          !Mat4.tryInvert(matrix, matrix)) throw new Error('INVALID_DISPLAY_TRANSFORM');
+      node = await plugin.state.data.build().to(node).insert(StateTransforms.Model.TransformStructureConformation,
+        { transform: { name: 'matrix', params: { data: matrix, transpose: false } } }).commit();
+    }
     signal?.throwIfAborted();
     const structure = node.obj!.data;
     const { anchorOf, lociOf } = mapSites(structure, indexes);

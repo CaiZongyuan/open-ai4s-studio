@@ -9,7 +9,7 @@ import * as service from '@open-ai4s/server';
 
 const files = new Map([['/index.html', 'text/html'], ['/app.css', 'text/css'],
   ['/app.js', 'text/javascript'], ['/1HHO.cif', 'chemical/x-mmcif']]);
-const reads = new Set(['operation.list', 'workspace.inspect', 'project.list', 'artifact.list', 'artifact.get',
+const reads = new Set(['operation.list', 'workspace.inspect', 'project.list', 'artifact.list', 'artifact.get', 'comparison.inspect',
   'asset.read', 'selection.resolve', 'selection.get', 'structure.inspect', 'scene.exportMVS', 'history.diff']);
 const writes = new Set(['project.create', 'structure.import', 'selection.save', 'annotation.create', 'annotation.update',
   'measurement.create', 'scene.create', 'scene.save', 'history.restore']);
