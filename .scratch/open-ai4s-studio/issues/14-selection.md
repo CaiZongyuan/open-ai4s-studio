@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** selection
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 305f20ef8035f97d19cfe8e78460647f9131cbfa Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 5ee96a28c34bd86388b89beac4b64a51f282908c Canonical pinned selection and restart.
