@@ -11,6 +11,7 @@ import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
 import { mappingOperations } from './mapping.js';
 import { comments } from './comments.js';
+import { proposals } from './proposals.js';
 import { observations } from './observation.js';
 import { viewerBridge } from './viewer.js';
 import { diff, sceneSources } from './history.js';
@@ -211,7 +212,17 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     return result;
   });
   bind('comment.list', (input, identity) => ({ output: discussion.list(input, identity) }));
-  bind('delivery.get', (input, identity) => ({ output: storage.deliveries.get(input, identity) }));
+  const drafts = proposals(storage);
+  bind('draft.create', (input, identity, options) => drafts.write(input, identity, options.idempotencyKey ?? ''));
+  bind('draft.apply', (input, identity, options) => drafts.write(input, identity, options.idempotencyKey ?? ''));
+  bind('draft.submit', (input, identity, options) => drafts.submit(input, identity, options.idempotencyKey ?? ''));
+  bind('delivery.get', (input, identity) => {
+    const output = storage.deliveries.get(input, identity);
+    if (identity.can('candidate:read', input.projectId) !== true) return { output };
+    const candidates = storage.drafts.list(input.projectId, input.deliveryId)
+      .filter(item => item.references.every(ref => identity.can('artifact:read', input.projectId, ref) === true));
+    return { output: { ...output, candidates } };
+  });
   bind('delivery.acknowledge', (input, identity, options) =>
     storage.deliveries.change(input, identity, options.idempotencyKey ?? '', 'acknowledge'));
   bind('delivery.cancel', (input, identity, options) =>

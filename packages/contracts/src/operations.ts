@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { createDraft, applyDraft, submitDraft, draft, candidate } from './proposals.js';
 import { comment, delivery, createComment, sendComment, listComments, deliveryRef, reply } from './comments.js';
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
@@ -29,6 +30,7 @@ function operation<const Id extends string, Input, Output>(
 }
 
 const object = z.strictObject;
+const drafting: [string, ...string[]] = ['artifact:read', 'comment:read', 'delivery:read', 'draft:write'];
 const scope = object({ projectId: text });
 const discovery = scope.partial();
 const fixed = scope.extend({ ref: artifactRef });
@@ -116,13 +118,19 @@ export const operations = [
   operation('comment.list', 'Read comments and immutable delivery snapshots', 'read', ['artifact:read', 'comment:read'],
     listComments, object({ comments: z.array(comment), deliveries: z.array(delivery) }), ['structure']),
   operation('delivery.get', 'Read one handoff', 'read', ['artifact:read', 'comment:read', 'delivery:read'],
-    deliveryRef, object({ delivery })),
+    deliveryRef, object({ delivery, candidates: z.array(candidate).optional() })),
   operation('delivery.acknowledge', 'Confirm receipt by the target session', 'comment-write',
     ['artifact:read', 'comment:read', 'delivery:acknowledge'], deliveryRef, object({ delivery }), [], ['REVISION_CONFLICT']),
   operation('delivery.cancel', 'Cancel a pending handoff', 'comment-write',
     ['artifact:read', 'comment:read', 'delivery:cancel'], deliveryRef, object({ delivery }), [], ['REVISION_CONFLICT']),
   operation('comment.reply', 'Reply to an acknowledged handoff', 'comment-write',
     ['artifact:read', 'comment:read', 'comment:reply'], reply, object({ comment }), ['structure'], ['REVISION_CONFLICT']),
+  operation('draft.create', 'Draft a scoped change', 'draft-write', drafting,
+    createDraft, object({ draft }), ['annotation', 'scene']),
+  operation('draft.apply', 'Revise a draft or fork a submitted proposal', 'draft-write', drafting,
+    applyDraft, object({ draft }), ['annotation', 'scene'], ['REVISION_CONFLICT']),
+  operation('draft.submit', 'Submit a verified immutable proposal', 'draft-write', [...drafting, 'draft:submit'],
+    submitDraft, object({ candidate }), ['annotation', 'scene'], ['REVISION_CONFLICT']),
 ] as const;
 
 export type OperationId = typeof operations[number]['id'];

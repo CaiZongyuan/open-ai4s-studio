@@ -11,6 +11,16 @@ export type Identity = {
 
 export type CurrentIdentity = () => Identity | undefined;
 
+export type ViewerGrant = {
+  actorId: string;
+  viewerId: string;
+  projectId: string;
+  scene: ArtifactRef;
+  capture(signal: AbortSignal): Promise<Omit<OperationOutput<'viewer.snapshot'>, 'sources'> & {
+    projectId: string; structure: ArtifactRef;
+  }>;
+};
+
 export type DeliveryAdapter = {
   projectId: string;
   targetHostId: string;

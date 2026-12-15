@@ -1,19 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { ArtifactRef, OperationInput, OperationOutput } from '@open-ai4s/contracts';
-import { requireIdentity, type CurrentIdentity } from './access.js';
+import { requireIdentity, type CurrentIdentity, type ViewerGrant } from './access.js';
 import { fail } from './assets.js';
 import { resolveSelection } from './selection.js';
 import type { openStore } from './store.js';
 
 type Input = OperationInput<'viewer.snapshot'>;
 type Image = OperationOutput<'viewer.snapshot'>;
-export type ViewerGrant = {
-  actorId: string;
-  viewerId: string;
-  projectId: string;
-  scene: ArtifactRef;
-  capture(signal: AbortSignal): Promise<Omit<Image, 'sources'> & { projectId: string; structure: ArtifactRef }>;
-};
 
 function unavailable(): never {
   fail('VIEWER_UNAVAILABLE', 'Connect an authorized viewer for this scene and retry.', ['viewerId']);

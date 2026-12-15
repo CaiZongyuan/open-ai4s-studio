@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import type { DatabaseSync } from 'node:sqlite';
 import type { ArtifactRef, OperationInput, OperationOutput, Receipt } from '@open-ai4s/contracts';
 import { digest, fail } from './assets.js';
@@ -126,8 +127,11 @@ export function comments(storage: ReturnType<typeof openStore>) {
         if (identity.can('artifact:read', projectId, ref) !== true || identity.can('comment:edit', projectId, ref, destination) !== true) {
           fail('PERMISSION_DENIED', 'Check the edit grants.');
         }
-        if (!same(ref, comment.target) && !(comment.scene && same(ref, comment.scene))) {
-          fail('INVALID_INPUT', 'Limit references to the pinned structure and scene.', ['editScope.refs']);
+        if (same(ref, comment.target) || (comment.scene && same(ref, comment.scene))) continue;
+        const source = storage.readRevision(projectId, ref);
+        if (!('kind' in source) || source.kind !== 'annotation' || !editScope.kinds.includes('annotation') ||
+            !isDeepStrictEqual(source.payload.anchor, comment.anchor)) {
+          fail('INVALID_INPUT', 'Use a fixed annotation on the original anchor.', ['editScope.refs']);
         }
       }
     }

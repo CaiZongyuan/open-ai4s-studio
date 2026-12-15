@@ -5,8 +5,7 @@ import { openStore } from './store.js';
 import { createRegistry } from './registry.js';
 import type { OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity } from './access.js';
-export type { ViewerGrant } from './viewer.js';
-export type { CurrentIdentity, DeliveryAdapter, Identity } from './access.js';
+export type { CurrentIdentity, DeliveryAdapter, Identity, ViewerGrant } from './access.js';
 
 export async function createCore({ workspace, currentIdentity }: {
   workspace: string;
@@ -52,9 +51,17 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    drafts: {
+      create: (input: OperationInput<'draft.create'>, options: { idempotencyKey: string }): OperationOutput<'draft.create'> =>
+        operations.call('draft.create', input, options),
+      apply: (input: OperationInput<'draft.apply'>, options: { idempotencyKey: string }): OperationOutput<'draft.apply'> =>
+        operations.call('draft.apply', input, options),
+      submit: (input: OperationInput<'draft.submit'>, options: { idempotencyKey: string }): OperationOutput<'draft.submit'> =>
+        operations.call('draft.submit', input, options),
+    },
     deliveries: {
       connect: storage.deliveries.connect,
-      get: (input: OperationInput<'delivery.get'>) => operations.call('delivery.get', input),
+      get: (input: OperationInput<'delivery.get'>): OperationOutput<'delivery.get'> => operations.call('delivery.get', input),
       cancel: (input: OperationInput<'delivery.cancel'>, options: { idempotencyKey: string }) =>
         operations.call('delivery.cancel', input, options),
       acknowledge: (input: OperationInput<'delivery.acknowledge'>, options: { idempotencyKey: string }) =>

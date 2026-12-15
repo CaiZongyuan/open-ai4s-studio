@@ -160,7 +160,7 @@ test('v4 pending rows require explicit authorized replay', async t => {
   const ref = app.send('legacy');
   await app.core.close();
   const db = new DatabaseSync(join(app.workspace, 'core.sqlite'));
-  db.exec('ALTER TABLE delivery DROP COLUMN origin; ALTER TABLE delivery DROP COLUMN progress; PRAGMA user_version=4');
+  db.exec('DROP TABLE candidate; DROP TABLE draft; ALTER TABLE delivery DROP COLUMN origin; ALTER TABLE delivery DROP COLUMN progress; PRAGMA user_version=4');
   db.close();
   await app.reopen();
   app.as(host);
