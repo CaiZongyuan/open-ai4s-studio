@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** history
 
-**Integrated commit:** -
+**Integrated commit:** cea52a57b955820a66d6051f8a9497927894fb03
 
 **阶段** M1 · REV-01 · US-17  
 **验收依据** 计划 v0.5 §5.4、§8.2–8.3、§14.1，Spec D04、D05 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 差异明确指向输入版本。
-- [ ] 恢复产生第三版并记录 restoredFrom，三版固定引用均可读。
-- [ ] 改变视图未提交时版本不动。
-- [ ] 错误项目、越权、缺引用和过期预期版本均不得写入。
-- [ ] 重复恢复请求复用原回执，旧标注及场景仍可定位。
-- [ ] 两名调用者重放成功、冲突与重启后的同一请求，比较外部可见状态。
+- [x] 差异明确指向输入版本。
+- [x] 恢复产生第三版并记录 restoredFrom，三版固定引用均可读。
+- [x] 改变视图未提交时版本不动。
+- [x] 错误项目、越权、缺引用和过期预期版本均不得写入。
+- [x] 重复恢复请求复用原回执，旧标注及场景仍可定位。
+- [x] 两名调用者重放成功、冲突与重启后的同一请求，比较外部可见状态。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed c7f8e90c6a409cb2549826649f0e6ed49b7493e3 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 96a2562978b1857a7e1185bf58bd42ff34cabfd9 Scene revisions, diff and restoration.
+
+2026-12-15 PM integrated 96a2562978b1857a7e1185bf58bd42ff34cabfd9 Reviewer fixtures. Candidate CI 49595230252. Combined #18 and #17 registry test now uses test.status. PM replayed 27 tests and verified 24 registered definitions at cea52a5.
