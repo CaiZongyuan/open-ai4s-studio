@@ -12,6 +12,7 @@ import { measure } from './measurement.js';
 import { mappingOperations } from './mapping.js';
 import { comparisonOperations } from './comparison.js';
 import { comments } from './comments.js';
+import { archive } from './archive.js';
 import { proposals } from './proposals.js';
 import { reviewer } from './decision.js';
 import { observations } from './observation.js';
@@ -259,6 +260,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
 
   const bridge = viewerBridge(storage, currentIdentity);
   const observation = observations(projectId => store.listArtifacts(projectId, true), ingest.get, version, bridge, currentIdentity);
+  bind('record.archive', (input, identity, options) => archive(storage, observation.recorded, input, identity, options.idempotencyKey ?? ''));
   bind('observation.bundle', (input, identity) => {
     store.inspectProject(input);
     const result = observation.bundle(input, identity);

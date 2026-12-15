@@ -143,6 +143,10 @@ export const operations = [
   operation('candidate.reject', 'Retain the proposal and reason for rejection', 'commit',
     ['candidate:review', 'candidate:read', 'artifact:read'], review.extend({ reason: z.string().trim().min(1) }),
     object({ decision }), ['annotation', 'scene'], ['CANDIDATE_ALREADY_DECIDED']),
+  operation('record.archive', 'Archive one reviewed handoff with fixed observation evidence', 'commit',
+    ['record:archive', 'artifact:write', 'artifact:read', 'candidate:read', 'comment:read', 'delivery:read', 'events:read'],
+    named.extend({ candidateId: text, observationId: text, externalRunId: z.string().regex(/^[a-zA-Z0-9_.:-]{1,255}$/).optional() }),
+    committed, ['research-record'], ['REVISION_CONFLICT']),
 ] as const;
 
 export type OperationId = typeof operations[number]['id'];

@@ -51,6 +51,10 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    records: {
+      archive: (input: OperationInput<'record.archive'>, options: { idempotencyKey: string }) =>
+        operations.call('record.archive', input, options),
+    },
     candidates: {
       accept: (input: OperationInput<'candidate.accept'>, options: { idempotencyKey: string }) =>
         operations.call('candidate.accept', input, options),
