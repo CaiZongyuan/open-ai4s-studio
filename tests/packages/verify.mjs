@@ -67,7 +67,7 @@ function checkLibrary(cwd, state) {
 async function checkService(cwd, library) {
   const path = join(cwd, 'node_modules/@open-ai4s/server');
   const { bin, version } = JSON.parse(readFileSync(join(path, 'package.json')));
-  const child = fork(join(path, bin['ai4s-server']), [join(root, 'workspace')], {
+  const child = fork(join(path, bin['ai4s-server']), [join(root, 'workspace'), join(root, 'discovery')], {
     cwd, env: runtime, execArgv: ['--no-global-search-paths'],
     stdio: ['ignore', 'pipe', 'inherit', 'ipc'], timeout: 20000,
   });
@@ -102,6 +102,11 @@ try {
   checkLibrary(library, 'free');
   await checkService(server, library);
   checkLibrary(library, 'free');
+  writeFileSync(join(library, 'host.mjs'), "export { createCore } from '@open-ai4s/core';");
+  copyFileSync('tests/packages/service.mjs', join(server, 'service.mjs'));
+  execFileSync(process.execPath, ['--no-global-search-paths', 'service.mjs'], {
+    cwd: server, env: runtime, stdio: 'inherit', timeout: 60000,
+  });
   checkTypes(library, '@open-ai4s/core', 'createCore');
   checkTypes(server, '@open-ai4s/server', 'startService');
 } finally {

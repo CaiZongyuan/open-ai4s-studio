@@ -1,29 +1,63 @@
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import packageInfo from '../package.json' with { type: 'json' };
 import { createAdaptorServer } from '@hono/node-server';
-import { createCore } from '@open-ai4s/core';
-import { Hono } from 'hono';
+import { createCore, type CurrentIdentity } from '@open-ai4s/core';
+import { publish, type Connection } from './discovery.js';
+import { routes } from './http.js';
 
-const app = new Hono();
-app.get('/v1/health', (context) => context.json({ version: packageInfo.version, protocol: { min: 1, max: 1 } }));
+export { discoverService, type Connection } from './discovery.js';
 
-export async function startService({ workspace }: { workspace: string }) {
+type Options = { port?: number; discoveryDir?: string; maxUploadBytes?: number };
+type Core = Awaited<ReturnType<typeof createCore>>;
+
+export async function mountService({ core, port = 0, discoveryDir, maxUploadBytes = 8 * 1024 * 1024 }:
+  Options & { core: Core }) {
+  if (!Number.isSafeInteger(maxUploadBytes) || maxUploadBytes <= 0) throw new Error('Invalid upload limit');
+  const { workspace, workspaceId, actorId } = core.serviceHost.context();
+  const connection: Connection = {
+    workspaceId, url: '', token: randomBytes(32).toString('base64url'), expiresAt: Date.now() + 900000,
+  };
+  const app = routes(core, connection, actorId, maxUploadBytes);
   const server = createAdaptorServer({ fetch: app.fetch });
-  const core = await createCore({ workspace });
+  let publication: ReturnType<typeof publish> | undefined;
+  let closing: Promise<void> | undefined;
+  const detach = core.serviceHost.attach(close);
+  function close() {
+    closing ??= (async () => {
+      try {
+        connection.expiresAt = 0;
+        const stopped = server[Symbol.asyncDispose]();
+        if ('closeAllConnections' in server) server.closeAllConnections();
+        await stopped;
+        if (publication) await (await publication)();
+      } finally { detach(); }
+    })();
+    return closing;
+  }
   try {
-    server.listen(0, '127.0.0.1');
+    server.listen(port, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') throw new Error('Expected TCP listener');
-    return {
-      url: 'http://127.0.0.1:' + address.port,
-      async close() {
-        await server[Symbol.asyncDispose]();
-        await core.close();
-      },
-    };
+    connection.url = 'http://127.0.0.1:' + address.port;
+    publication = publish({ workspace, discoveryDir }, connection);
+    await publication;
+    if (closing) throw new Error('Core closed while mounting service');
+    return { ...connection, close };
   } catch (error) {
-    server.close();
+    await close();
+    throw error;
+  }
+}
+
+export async function startService({ workspace, currentIdentity, ...options }:
+  Options & { workspace: string; currentIdentity?: CurrentIdentity }) {
+  const local = () => ({ actorId: 'local', can: () => true });
+  const core = await createCore({ workspace, currentIdentity: currentIdentity ?? local });
+  try {
+    const service = await mountService({ ...options, core });
+    return { ...service, close: core.close };
+  } catch (error) {
     await core.close();
     throw error;
   }
