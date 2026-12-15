@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** performance
 
-**Integrated commit:** -
+**Integrated commit:** 6cd4b53c3260dfb106c435633547725beca24578
 
 **阶段** M5 · BENCH-01 · US-59  
 **验收依据** 计划 v0.5 §14.2–14.4、§15 M5，Spec D11 · T4  
@@ -24,11 +24,11 @@
 
 ## Acceptance criteria
 
-- [ ] 按相同硬件和表示汇总各档 p95、失败率、末五轮相对首五轮增幅和降级记录，交付原始观察与重放方法。
-- [ ] 压力下可取消、可继续检查并无损保存。
-- [ ] 区分人工与真实负载，崩溃、遗漏对象、虚报完整性均明确失败。
-- [ ] 预注册输入和预算，保留原始分布、失败样本与复算依据。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 按相同硬件和表示汇总各档 p95、失败率、末五轮相对首五轮增幅和降级记录，交付原始观察与重放方法。
+- [x] 压力下可取消、可继续检查并无损保存。
+- [x] 区分人工与真实负载，崩溃、遗漏对象、虚报完整性均明确失败。
+- [x] 预注册输入和预算，保留原始分布、失败样本与复算依据。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -47,3 +47,5 @@
 2026-12-15 PM claimed a0958150f4ec2da0eb754574c29df00668f2eaeb Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 29ba52b1c856e0d7c23a0ef40b2992a4b14fb4d7 Review preregistered raw timing and resource samples against 840ab63.
+
+2026-12-15 PM integrated 29ba52b1c856e0d7c23a0ef40b2992a4b14fb4d7 Independent PM raw replay and Gemmi 120/120. CI 49670908611. 20 annotations recovered, +7.05% JS heap, click targets missed on basic and stress, pressure cancellation and saving passed.
