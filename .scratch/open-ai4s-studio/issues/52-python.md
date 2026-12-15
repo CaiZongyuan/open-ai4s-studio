@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** python
 
-**Integrated commit:** -
+**Integrated commit:** 0db690d80c72f40bfb5e49aefe2a5c84e2d3b0d2
 
 **阶段** M4 · PY-01 · US-52  
 **验收依据** 计划 v0.5 §5.6、§8、§10.1，Spec D05、D09 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 从干净 uv 环境完成示例，读取结果、单位、来源、警告与引用一致，事件能重连。
-- [ ] 客户端关闭后服务仍可用，Core 单独运行不要求 Python。
-- [ ] 覆盖协议不兼容、超限传输、重复请求及权限撤销。
-- [ ] SDK 保留原始错误码和可重试原因，失败后检查无重复产物。
-- [ ] 同一原始文件从另一客户端读回，核对固定引用、来源类别及未知值。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 从干净 uv 环境完成示例，读取结果、单位、来源、警告与引用一致，事件能重连。
+- [x] 客户端关闭后服务仍可用，Core 单独运行不要求 Python。
+- [x] 覆盖协议不兼容、超限传输、重复请求及权限撤销。
+- [x] SDK 保留原始错误码和可重试原因，失败后检查无重复产物。
+- [x] 同一原始文件从另一客户端读回，核对固定引用、来源类别及未知值。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed d22ab558806df5ac00d5e610028dc03cc866efc4 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review e5f7e568517d2a6dd21c034e4a0f9a4d9daf7ef6 CPython wheel in isolated environment and cross-check with CLI.
+
+2026-12-15 PM integrated e5f7e568517d2a6dd21c034e4a0f9a4d9daf7ef6 Independent PM wheel installation and CLI replay on CPython 3.13.14, Linux package CI 49652458086. 413, 403, 404, protocol mismatch and reconnect passed.
