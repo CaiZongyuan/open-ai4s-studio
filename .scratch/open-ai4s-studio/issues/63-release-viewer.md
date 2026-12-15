@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** release-viewer
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 9ca27f6ce54456f56282964bf543d053c501d200 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 8293b1928136cee39d374b51099334dea991106a Check cold host and bundled third-party dependencies.
