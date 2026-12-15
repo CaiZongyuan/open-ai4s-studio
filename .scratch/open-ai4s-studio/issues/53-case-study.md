@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** case-study
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 4d446406cea1b4c5b2c3a938b93beb95ccee3b7b Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 59c9471b1c1bc4e0dbd2233fd9250cfe43586539 Independent real browser review of three display journeys and save/reopen.
