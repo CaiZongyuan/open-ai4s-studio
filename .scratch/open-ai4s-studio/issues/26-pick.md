@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** pick
 
@@ -47,3 +47,5 @@ A 版选中态、隐藏态、歧义态截图和程序读回。录制两个同名
 ## Comments
 
 2026-12-15 PM claimed 04b77a7c709121d0eb6a15ac06ac4bafe73eeccd Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 31a6ae7305949562c5d71ef4927d55772dddcc1f Browser and Core round-trip review.
