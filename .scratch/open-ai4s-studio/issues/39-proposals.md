@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** proposals
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed c8001e6103d004c2f6eb3535784fe3f503b95f5a Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review d4ddaeeaac5998bc81c46c6f65d2fc309ffd619d Draft and proposal integrity review.
