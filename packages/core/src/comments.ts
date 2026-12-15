@@ -9,7 +9,7 @@ import type { openStore } from './store.js';
 type Comment = OperationOutput<'comment.create'>['comment'];
 type Delivery = OperationOutput<'comment.send'>['delivery'];
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
-type Commit = (context: Context, operation: string, digest: string, publish: () => ArtifactRef[]) => Receipt;
+export type Commit = (context: Context, operation: string, digest: string, publish: () => ArtifactRef[]) => Receipt;
 
 export const commentSchema = `
   BEGIN IMMEDIATE;
@@ -27,9 +27,9 @@ export const commentSchema = `
   COMMIT;
 `;
 
-export function discussion(db: DatabaseSync, commit: Commit) {
+export function discussion(db: DatabaseSync, commit: Commit, origin: string) {
   function read({ projectId, commentId, deliveryId }: OperationInput<'comment.list'>) {
-    const rows = db.prepare(`SELECT c.content AS comment, d.content AS delivery, d.status
+    const rows = db.prepare(`SELECT c.content AS comment, d.content AS delivery, d.status, d.progress
       FROM comment c LEFT JOIN delivery d USING (project_id, comment_id)
       WHERE project_id=? AND (? IS NULL OR comment_id=?) AND (? IS NULL OR delivery_id=?)
       ORDER BY c.rowid, d.rowid`).all(projectId, commentId ?? null, commentId ?? null, deliveryId ?? null, deliveryId ?? null);
@@ -38,7 +38,9 @@ export function discussion(db: DatabaseSync, commit: Commit) {
     for (const row of rows) {
       const comment: Comment = JSON.parse(String(row.comment));
       comments.set(comment.commentId, comment);
-      if (row.delivery) deliveries.push({ ...JSON.parse(String(row.delivery)), status: row.status });
+      if (row.delivery) deliveries.push({
+        ...JSON.parse(String(row.delivery)), ...JSON.parse(String(row.progress)), status: row.status,
+      });
     }
     return { comments: [...comments.values()], deliveries };
   }
@@ -52,16 +54,21 @@ export function discussion(db: DatabaseSync, commit: Commit) {
         if (delivery.expiresAt && Date.parse(delivery.expiresAt) <= Date.now()) {
           fail('INVALID_INPUT', 'Choose a future expiration time.', ['expiresAt']);
         }
-        db.prepare('INSERT INTO delivery VALUES (?, ?, ?, ?, ?)')
-          .run(context.projectId, delivery.deliveryId, comment.commentId, delivery.status, JSON.stringify(delivery));
+        db.prepare('INSERT INTO delivery(project_id,delivery_id,comment_id,status,content,origin) VALUES (?, ?, ?, ?, ?, ?)')
+          .run(context.projectId, delivery.deliveryId, comment.commentId, delivery.status, JSON.stringify(delivery), origin);
       }
       return [];
     });
   }
-  return { read, write };
+  function original(projectId: string, deliveryId: string): Delivery {
+    const row = db.prepare('SELECT content FROM delivery WHERE project_id=? AND delivery_id=?').get(projectId, deliveryId);
+    if (!row) fail('NOT_FOUND', 'Unknown delivery.', ['deliveryId']);
+    return JSON.parse(String(row.content));
+  }
+  return { read, write, original };
 }
 
-function readable(identity: Identity, comment: Comment) {
+export function readable(identity: Identity, comment: Comment) {
   const canRead = (ref: ArtifactRef) => identity.can('artifact:read', comment.projectId, ref) === true;
   return canRead(comment.target) && (!comment.scene || canRead(comment.scene));
 }
@@ -132,15 +139,22 @@ export function comments(storage: ReturnType<typeof openStore>) {
       },
     };
     const receipt = discussion.write(context, input, comment, delivery, !!input.commentId);
-    const saved = discussion.read({ projectId, deliveryId }).deliveries[0];
+    const saved = discussion.original(projectId, deliveryId);
     return { output: { comment, delivery: saved }, receipt };
   }
 
   function list(input: OperationInput<'comment.list'>, identity: Identity) {
     const result = discussion.read(input);
-    const comments = result.comments.filter(comment => readable(identity, comment));
+    const target = identity.hostId || identity.sessionId;
+    const allowed = result.deliveries.filter(item => !target || (
+      identity.hostId === item.targetHostId && identity.sessionId === item.targetSessionId &&
+      identity.actorId === item.receiverId && ['delivered', 'acknowledged'].includes(item.status)
+    ));
+    const linked = new Set(allowed.map(item => item.commentId));
+    const comments = result.comments.filter(comment => readable(identity, comment) &&
+      (!target || linked.has(comment.commentId) || comment.authorId === identity.actorId));
     const visible = new Set(comments.map(comment => comment.commentId));
-    const deliveries = result.deliveries.filter(delivery => visible.has(delivery.commentId));
+    const deliveries = allowed.filter(delivery => visible.has(delivery.commentId));
     return { comments, deliveries };
   }
   return { create, send, list };

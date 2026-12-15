@@ -1,13 +1,25 @@
 import { fail } from './assets.js';
-import type { ArtifactRef } from '@open-ai4s/contracts';
+import type { ArtifactRef, OperationOutput } from '@open-ai4s/contracts';
 
 export type Identity = {
   actorId: string;
+  hostId?: string;
+  sessionId?: string;
   can(permission: string, projectId?: string, ref?: ArtifactRef,
     destination?: { targetHostId: string; targetSessionId: string }): boolean;
 };
 
 export type CurrentIdentity = () => Identity | undefined;
+
+export type DeliveryAdapter = {
+  projectId: string;
+  targetHostId: string;
+  targetSessionId: string;
+  lookupIdentity(actorId: string): Identity | undefined;
+  state(): 'online' | 'offline' | 'deleted';
+  hasReceived(deliveryId: string): boolean;
+  receive(envelope: OperationOutput<'comment.send'>): void;
+};
 
 export function requireIdentity(currentIdentity?: CurrentIdentity) {
   const identity = currentIdentity?.();

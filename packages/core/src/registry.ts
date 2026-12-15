@@ -198,8 +198,19 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
 
   const discussion = comments(storage);
   bind('comment.create', (input, identity, options) => discussion.create(input, identity, options.idempotencyKey ?? ''));
-  bind('comment.send', (input, identity, options) => discussion.send(input, identity, options.idempotencyKey ?? ''));
+  bind('comment.send', (input, identity, options) => {
+    const result = discussion.send(input, identity, options.idempotencyKey ?? '');
+    storage.deliveries.wake(input.projectId, result.output.delivery);
+    return result;
+  });
   bind('comment.list', (input, identity) => ({ output: discussion.list(input, identity) }));
+  bind('delivery.get', (input, identity) => ({ output: storage.deliveries.get(input, identity) }));
+  bind('delivery.acknowledge', (input, identity, options) =>
+    storage.deliveries.change(input, identity, options.idempotencyKey ?? '', 'acknowledge'));
+  bind('delivery.cancel', (input, identity, options) =>
+    storage.deliveries.change(input, identity, options.idempotencyKey ?? '', 'cancel'));
+  bind('comment.reply', (input, identity, options) =>
+    storage.deliveries.reply(input, identity, options.idempotencyKey ?? ''));
 
   bind('scene.exportMVS', ({ projectId, ref }) => {
     const scene = ingest.get({ projectId, ref });
@@ -223,6 +234,6 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
 
   return {
     bind, operations: { invoke, call }, stage: ingest.stage,
-    clear() { ingest.clear(); observation.clear(); },
+    clear() { ingest.clear(); observation.clear(); storage.deliveries.clear(); },
   };
 }

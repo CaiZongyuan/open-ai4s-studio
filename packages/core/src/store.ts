@@ -6,6 +6,7 @@ import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 import { importJobs, jobSchema } from './jobs.js';
 import { commentSchema, discussion } from './comments.js';
+import { deliveryQueue, deliverySchema } from './delivery.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -68,22 +69,24 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
       db.exec('CREATE TABLE workspace (id TEXT PRIMARY KEY) STRICT');
       db.prepare('INSERT INTO workspace VALUES (?)').run(randomUUID());
       db.exec('PRAGMA user_version = 2; COMMIT');
-    } else if (version !== 2 && version !== 3 && version !== 4) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    } else if (![2, 3, 4, 5].includes(Number(version))) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
     if (Number(version) < 3) db.exec(jobSchema);
     if (Number(version) < 4) db.exec(commentSchema);
+    if (Number(version) < 5) db.exec(deliverySchema);
     const workspaceId = db.prepare('SELECT id FROM workspace').get()?.id;
     if (typeof workspaceId !== 'string') fail('INVALID_INPUT', 'Missing workspace identifier.');
     const files = assetFiles(workspace);
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
-    return { workspaceId, ...methods(db, files, currentIdentity), close: () => db.close() };
+    const origin = digest(process.platform === 'win32' ? workspace.toLowerCase() : workspace);
+    return { workspaceId, ...methods(db, files, origin, currentIdentity), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
   }
 }
 
-function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, currentIdentity?: CurrentIdentity) {
+function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin: string, currentIdentity?: CurrentIdentity) {
   const jobs = importJobs(db, currentIdentity);
   function check(permission: string, projectId: string, actorId?: string) {
     const identity = requireIdentity(currentIdentity);
@@ -353,8 +356,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
+  const records = discussion(db, commit, origin);
+  const deliveries = deliveryQueue(db, origin, records, commit, currentIdentity);
   return {
-    store, jobs, discussion: discussion(db, commit), persistImport, replayImport,
+    store, jobs, discussion: records, deliveries, persistImport, replayImport,
     readAssetRecord, readRevision, readIndex, saveDerived, revise,
   };
 }
