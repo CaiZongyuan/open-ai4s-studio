@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** iframe
 
-**Integrated commit:** -
+**Integrated commit:** 6b8a4b9d61e1419049d3f0481f92e0bb8275cff3
 
 **阶段** M5 · EMB-02 · US-57  
 **验收依据** 计划 v0.5 §9、§11.2–11.3、§15 M5，Spec D06–D08、D11 · T2  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 首个正确资源渲染后发 ready。
-- [ ] 选区和评论事件含相应对象，提交事件必须对应 Core 回执。
-- [ ] 切换后旧请求与事件被隔离。
-- [ ] 错误来源、过期、错误项目、畸形消息和任意指令均拒绝。
-- [ ] 地址中没有长期凭据。
-- [ ] 撤销后旧窗口不能继续操作。
-- [ ] 记录授权、实际会话和回执，明确宿主能力、真实通过项和未覆盖项。
+- [x] 首个正确资源渲染后发 ready。
+- [x] 选区和评论事件含相应对象，提交事件必须对应 Core 回执。
+- [x] 切换后旧请求与事件被隔离。
+- [x] 错误来源、过期、错误项目、畸形消息和任意指令均拒绝。
+- [x] 地址中没有长期凭据。
+- [x] 撤销后旧窗口不能继续操作。
+- [x] 记录授权、实际会话和回执，明确宿主能力、真实通过项和未覆盖项。
 - [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
@@ -50,3 +50,5 @@
 2026-12-15 PM claimed c14c52751a41b528ebbdf385d8d6d8ee471fa7b6 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 044a86f061fe124aec4ecfea2f2f19438cdc8f08 Iframe grant lifecycle and cross-origin browser review.
+
+2026-12-15 PM integrated 044a86f061fe124aec4ecfea2f2f19438cdc8f08 Reviewer fixtures. CI 49665248512. Replayed iframe at 6b8a4b9, three receipts, switch, expiry and revocation. Windows Chrome.
