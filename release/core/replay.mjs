@@ -23,6 +23,10 @@ for (const unit of units) {
   assert.equal(unit.sha256, digest(file(unit.file)));
 }
 const catalog = read(file('catalog.json'));
+const sbom = read(file('sbom.json'));
+const identity = sbom.components.find(component => component.name === '@open-ai4s/identity');
+const core = sbom.dependencies.find(entry => entry.ref === '@open-ai4s/core@' + version);
+assert.ok(identity && core?.dependsOn.includes(identity['bom-ref']), 'Missing bundled Core identity parser');
 assert.deepEqual(catalog.operations.map(({ id, version }) => ({ id, version })), manifest.operations);
 assert.equal(catalog.samples.length, catalog.operations.length);
 console.log('Core', version, revision, process.version, process.platform, process.arch, 'SQLite', process.versions.sqlite);

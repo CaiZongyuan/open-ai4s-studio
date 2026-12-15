@@ -20,7 +20,7 @@ try {
   execFileSync(process.execPath, [process.env.npm_execpath, '--filter', '@open-ai4s/server...', 'build'], { cwd: repo, stdio: 'inherit' });
   const units = pack(stage, paths);
   assert.ok(units.every(unit => unit.version === version));
-  writeSbom(stage, paths, ['packages/identity']);
+  writeSbom(stage, paths, { '@open-ai4s/core': ['@open-ai4s/identity'] });
   json(file('package.json'), { private: true, name: 'open-ai4s-core-candidate', version,
     packageManager: read(join(repo, 'package.json')).packageManager,
     scripts: { replay: 'node replay.mjs', migrate: 'node replay.mjs --migrate' } });

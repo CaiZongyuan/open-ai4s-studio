@@ -28,11 +28,12 @@ function installed(cwd, dependency) {
   }
 }
 
-// Include private source bundles explicitly. Resolve runtime dependencies in the
-// installed pnpm tree so separate versions remain separate SBOM components.
-export function writeSbom(directory, paths, bundled = []) {
+// Map a bundle's consumer package name to the dependency names it embeds.
+// Resolve each edge from that consumer to preserve pnpm's installed versions.
+export function writeSbom(directory, paths, bundled = {}) {
   const components = new Map();
   const notices = [];
+  const unused = new Set(Object.keys(bundled));
   function visit(cwd) {
     const manifest = read(join(cwd, 'package.json'));
     const { name, version, dependencies = {} } = manifest;
@@ -49,12 +50,16 @@ export function writeSbom(directory, paths, bundled = []) {
       if (!notice) throw Error('Missing license file: ' + id);
       notices.push([id, license, readFileSync(join(cwd, notice), 'utf8')].join('\n'));
     }
-    for (const dependency of Object.keys(dependencies).sort()) {
+    unused.delete(name);
+    const embedded = Object.hasOwn(bundled, name) ? bundled[name] : [];
+    const direct = new Set([...Object.keys(dependencies), ...embedded]);
+    for (const dependency of [...direct].sort()) {
       component.requires.push(visit(installed(cwd, dependency)));
     }
     return id;
   }
-  for (const path of [...paths, ...bundled]) visit(realpathSync(resolve(repo, path)));
+  for (const path of paths) visit(realpathSync(resolve(repo, path)));
+  if (unused.size) throw Error('Unknown bundle consumers: ' + [...unused].join(', '));
   const all = [...components.values()];
   const sbom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1,
     components: all.map(({ requires, ...entry }) => entry),
