@@ -1,5 +1,5 @@
 export {
-  artifact, artifactRef, assetRef, scopedRef, molecularAnchor, receipt, operationError,
+  artifact, artifactRef, assetRef, scopedRef, molecularAnchor, receipt, operationError, displayFile,
   type Artifact, type ArtifactRef, type AssetRef, type ScopedRef, type MolecularAnchor,
   type Project, type Receipt, type OperationError,
 } from './schemas.js';

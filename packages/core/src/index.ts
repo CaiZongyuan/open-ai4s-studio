@@ -60,6 +60,18 @@ export async function createCore({ workspace, currentIdentity }: {
       acknowledge: (input: OperationInput<'delivery.acknowledge'>, options: { idempotencyKey: string }) =>
         operations.call('delivery.acknowledge', input, options),
     },
+    sequences: {
+      import: (input: OperationInput<'sequence.import'>, options: { idempotencyKey: string }) =>
+        operations.call('sequence.import', input, options),
+    },
+    chemicals: {
+      import: (input: OperationInput<'chemical.import'>, options: { idempotencyKey: string }) =>
+        operations.call('chemical.import', input, options),
+    },
+    mappings: {
+      inspect: (input: OperationInput<'mapping.inspect'>): OperationOutput<'mapping.inspect'> =>
+        operations.call('mapping.inspect', input),
+    },
     comments: {
       reply: (input: OperationInput<'comment.reply'>, options: { idempotencyKey: string }) =>
         operations.call('comment.reply', input, options),

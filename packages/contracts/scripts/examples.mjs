@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 // Contract inputs only. Project IDs and upload handles are illustrative.
 const scope = { projectId: 'demo' };
 const named = { ...scope, name: 'A' };
@@ -17,7 +19,16 @@ const anchor = {
   objectIds: [namespace + '.2240'],
 };
 const first = { id: 'scene', revision: 1 };
+function displayExample(kind) {
+  const file = JSON.stringify({ kind, accession: 'display', source: 'archive', version: '1', numbering: 'source',
+    rows: [{ rowId: 'row-1', number: '1', label: 'A' }] });
+  return { ...named, file, sha256: createHash('sha256').update(file).digest('hex'), structure: ref,
+    method: 'declared', pairs: [] };
+}
 export const examples = {
+  'sequence.import': displayExample('sequence'),
+  'chemical.import': displayExample('chemical'),
+  'mapping.inspect': { ...scope, ref: { id: 'map', revision: 1 } },
   'operation.list': scope,
   'operation.describe': { ...scope, id: 'artifact.get', version: '1.0.0' },
   'workspace.inspect': {},
