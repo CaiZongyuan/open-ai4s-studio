@@ -1,0 +1,54 @@
+[
+  {
+    "host": "Claude Code",
+    "source": "29af05843bdd24db5b40f00389ecaf3305f93fa5",
+    "deliveryId": "1a000d0d7b2892f26c137aa419ef0ecd9e5e0dd1d541335c9f1954335d015d78",
+    "mode": "automation",
+    "participants": 0,
+    "freezeMs": 13203,
+    "ackMs": 23876,
+    "submitMs": 36599,
+    "decisionMs": 47023,
+    "ackToSubmitMs": 12723,
+    "endToEndMs": 33820
+  },
+  {
+    "host": "Claude Code",
+    "source": "29af05843bdd24db5b40f00389ecaf3305f93fa5",
+    "deliveryId": "de59cc855eeedd62a3e49d0d41c51369627c064f66a5d29aa58574a4b81f10d2",
+    "mode": "automation",
+    "participants": 0,
+    "freezeMs": 50161,
+    "ackMs": 60877,
+    "submitMs": 71917,
+    "decisionMs": 82082,
+    "ackToSubmitMs": 11040,
+    "endToEndMs": 31921
+  },
+  {
+    "host": "Codex runtime",
+    "source": "1e29bbf19cf9818d090bd18f174deb48b1e6f5e0",
+    "deliveryId": "c4ce71ddc52e3e8c92a26b8ae5998c5e1c001a5172baad3b2faf88b5e11c7b7b",
+    "mode": "automation",
+    "participants": 0,
+    "freezeMs": 43824,
+    "ackMs": 49112,
+    "submitMs": 62111,
+    "decisionMs": 66594,
+    "ackToSubmitMs": 12999,
+    "endToEndMs": 22770
+  },
+  {
+    "host": "Codex runtime",
+    "source": "1e29bbf19cf9818d090bd18f174deb48b1e6f5e0",
+    "deliveryId": "10133afebfd00c308e720d8e2b535452ff700c8d8b96424a3498ecf3dbf33ac1",
+    "mode": "automation",
+    "participants": 0,
+    "freezeMs": 69703,
+    "ackMs": 74903,
+    "submitMs": 84105,
+    "decisionMs": 88595,
+    "ackToSubmitMs": 9202,
+    "endToEndMs": 18892
+  }
+]
