@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** studio-history
 
-**Integrated commit:** -
+**Integrated commit:** 41198678b529b4bf35890e6b8d0c1e2858905172
 
 **阶段** M2 · UI-01 · US-31  
 **验收依据** 计划 v0.5 §6–7、§11、§15 M2，Spec D06 · T2、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 恢复创建新修订并显示恢复来源。
-- [ ] 刷新后原版与新版本均能回读。
-- [ ] 键盘打开搜索、清空、关闭后焦点返回触发控件。
-- [ ] 发生并发编辑时禁止覆盖，保留输入并可重新加载差异。
-- [ ] 旧对象不可定位时提供原因与原版本入口。
-- [ ] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
+- [x] 恢复创建新修订并显示恢复来源。
+- [x] 刷新后原版与新版本均能回读。
+- [x] 键盘打开搜索、清空、关闭后焦点返回触发控件。
+- [x] 发生并发编辑时禁止覆盖，保留输入并可重新加载差异。
+- [x] 旧对象不可定位时提供原因与原版本入口。
+- [x] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 8b0da6d448a25db1e60869e0984198ef9c92bc70 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 2729669db852c58f4e51a5f604f4140d6fdd01e9 Browser history and stale references.
+
+2026-12-15 PM integrated 2729669db852c58f4e51a5f604f4140d6fdd01e9 PM reviewed search, scope and restore on clean candidate and integrated build. CI 49631067652. Two editors, restored v1 as v4, old content preserved.
