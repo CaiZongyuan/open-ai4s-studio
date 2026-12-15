@@ -307,6 +307,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       .get(projectId, ref.id, ref.revision);
     if (!row) fail('NOT_FOUND', 'Unknown artifact revision in this project.', ['ref']);
     const document: StoredRevision | Artifact = JSON.parse(String(row.content));
+    if ('kind' in document && document.kind === 'scene' && document.payload.comparison) {
+      for (const source of document.sources) checkRead(identity, projectId, source);
+    }
     if ('kind' in document && (document.kind === 'comparison' || document.kind === 'mapping')) {
       checkRead(identity, projectId, document.payload.from);
       checkRead(identity, projectId, document.payload.to);

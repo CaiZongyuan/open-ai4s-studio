@@ -9,6 +9,7 @@ import { request, invoke, read, write, asset, list, importFile, labels, refOf } 
 import { hydrate, anchorFor, pickOf } from './structure';
 import { Tree, Inspector, Tracks } from './panels';
 import { HistoryPanel } from './history';
+import { Comparison } from './comparison';
 import './studio.css';
 
 function App() {
@@ -81,6 +82,8 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
   const [display, setDisplay] = useState('cartoon');
   const [visible, setVisible] = useState(true);
   const [compare, setCompare] = useState(false);
+  const [pair, setPair] = useState();
+  const pairView = useRef();
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [dirty, setDirty] = useState(false);
@@ -154,7 +157,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     viewer.current?.cancel();
     editor.current?.select();
     setModel(undefined); setSelection(undefined); setScene(undefined);
-    setReady(false); setLoading(false); setCompare(false);
+    setReady(false); setLoading(false); setCompare(false); setPair(undefined);
   }
   async function open(item, items = docs, fixedAnchor) {
     if (draft) return fail(Error('请先提交或取消检查器中的草稿'));
@@ -188,6 +191,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       if (anchor) await locate(anchor, false, false, source);
       else if (!saved && source.ligands.length) await locate(anchorFor(source.current, source.ligands[0].ids, 'residue'), false, false, source);
       if (token !== loadId.current) return;
+      if (state?.comparison) setPair({ ...state.display.comparison, ref: state.comparison });
       setDirty(false); setReady(true);
       localStorage.setItem(projectId, item.id);
     } catch (error) { if (token === loadId.current) fail(error); }
@@ -267,6 +271,11 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       annotations: linked.filter(item => item.kind === 'annotation').map(refOf),
       measurements: linked.filter(item => item.kind === 'measurement').map(refOf),
       display: { camera, visible, anchor, representation: display, color, renderer: 'Mol* 5.14.0' } };
+    if (pair) {
+      if (!pairView.current) return fail(Error('请等待对照视图就绪'));
+      payload.comparison = pair.ref;
+      payload.display.comparison = pairView.current.snapshot();
+    }
     if (operatorId) payload.mvs = JSON.parse(encodeMVS({ label: name, operator: operatorId, camera,
       representation: display, color: typeof color === 'number' ? '#' + color.toString(16).padStart(6, '0') : '#00b8ae' }));
     const result = scene && !copy
@@ -298,6 +307,12 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     viewer.current.setVisible(!visible); setVisible(!visible); mark();
   }
   const selected = selection?.anchor;
+  const comparisons = docs.filter(item => item.kind === 'comparison' && item.payload.from.id === model?.structure.id);
+  function changePair(next) {
+    setCompare(false);
+    setPair(next);
+    mark();
+  }
   const side = { docs, model, scene, selection, writable, open, jump, closePanel, visible, toggle, tab, setTab, fail,
     projectId, workspaceId: session.workspaceId, ready };
   return <div className={'studio ' + (focusMode ? 'focus ' : '') + (panel ? 'show-' + panel : '')}>
@@ -310,8 +325,16 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       <Tree {...side} create={() => save(true).catch(fail)}/>
       <main>
         <nav><button className="mobile" aria-label="打开项目资源" onClick={e => openPanel('left', e.currentTarget)}><PanelLeft/></button>
-          <button className={!compare ? 'active' : ''} onClick={() => setCompare(false)}><Box/>三维结构</button>
-          <button className={compare ? 'active' : ''} disabled={!ready} onClick={() => setCompare(!compare)}><Columns2/>视角对比</button>
+          <button className={!compare && !pair ? 'active' : ''} onClick={() => { setCompare(false); if (pair) changePair(); }}><Box/>三维结构</button>
+          <button className={compare ? 'active' : ''} disabled={!ready} onClick={() => { if (pair) changePair(); setCompare(!compare); }}><Columns2/>视角对比</button>
+          {comparisons.length > 0 && <select aria-label="跨资源对照" disabled={!ready} value={pair?.ref.id ?? ''}
+            onChange={e => {
+              const record = comparisons.find(item => item.id === e.target.value);
+              changePair(record && { ref: refOf(record), layout: 'side-by-side', enabled: true });
+            }}>
+            <option value="">跨资源对照</option>
+            {comparisons.map(item => <option key={item.id} value={item.id}>{item.name} · v{item.revision}</option>)}
+          </select>}
           <div className="spacer"/><Layers/><select aria-label="表示" value={display} disabled={!ready} onChange={e => changeStyle(e.target.value)}>
             <option value="cartoon">丝带</option><option value="spacefill">空间填充</option></select>
           <button aria-label="专注模式" onClick={() => setFocusMode(!focusMode)}>{focusMode ? <Minimize/> : <Maximize/>}</button>
@@ -319,6 +342,8 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
         </nav>
         <div className="stage" data-ready={ready} onWheel={mark} onPointerUp={mark} onKeyDown={mark}>
           <div className="view" ref={viewport}/>{compare && <div className="view other" ref={second}/>}
+          {pair && ready && <Comparison key={pair.ref.id} {...side} pair={pair} primary={viewer.current}
+            view={pairView} onChange={changePair}/>}
           {loading && <div className="empty">正在核对结构与来源…<button onClick={cancel}>取消</button></div>}
           {!loading && !ready && empty}
           {ready && <><span className="caption">{model.structure.name}　v{model.structure.revision}　{compare && '同一来源 · 独立视角'}</span>

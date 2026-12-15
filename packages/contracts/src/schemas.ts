@@ -35,7 +35,7 @@ export const measurement = z.strictObject({
 export const scene = z.strictObject({
   structure: artifactRef, selection: artifactRef.optional(), annotations: z.array(artifactRef),
   measurements: z.array(artifactRef), display: z.record(text, z.json()),
-  mvs: mvs.optional(),
+  mvs: mvs.optional(), comparison: artifactRef.optional(),
 });
 const envelope = z.strictObject({
   schemaVersion: z.literal(1), ...artifactRef.shape, name: text,

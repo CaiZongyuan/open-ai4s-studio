@@ -1,0 +1,11 @@
+.stage .peer { border-left: 1px solid var(--line); }
+.stage .peer.overlay { position: absolute; inset: 0; pointer-events: none; opacity: .54; border: 0; }
+.comparison { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: 96%; width: max-content; z-index: 3; border-radius: 10px; box-shadow: 0 4px 15px #2d48611a; border: 1px solid var(--line); padding: 6px 10px; background: #fffffff5; }
+.comparison > div { display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.comparison b { font-weight: 600; }
+.comparison span { color: #516789; font-size: 12px; }
+.comparison button { padding: 4px 8px; }
+.comparison button[aria-pressed=true] { color: white; background: var(--primary); }
+.comparison [role=status] { margin-top: 4px; }
+.stage:has(.peer) .caption { display: none; }
+select[aria-label="跨资源对照"] { max-width: 145px; }

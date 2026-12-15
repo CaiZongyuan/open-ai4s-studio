@@ -11,6 +11,8 @@ export type StructureSource = Readonly<{
   format: 'mmCIF' | 'PDB';
   assemblyId?: '1';
   copies?: Readonly<Record<string, { id: string; revision: number }>>;
+  // Row-major display mapping from the primary frame to this source's frame.
+  primaryToSource?: readonly number[];
 }>;
 
 export interface ViewerSelection {

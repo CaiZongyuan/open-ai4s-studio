@@ -22,6 +22,13 @@ export function sceneSources(get: Read, projectId: string, scene: OperationInput
     if (!Number.isFinite(length) || length < 1e-6) fail('INVALID_INPUT', 'Invalid camera.', ['scene.mvs.camera']);
   }
   sources.push(scene.structure);
+  if (scene.comparison) {
+    const record = get({ projectId, ref: scene.comparison });
+    if (record.kind !== 'comparison' || !isDeepStrictEqual(record.payload.from, scene.structure)) {
+      fail('INVALID_INPUT', 'Choose a comparison using the scene source.', ['scene.comparison']);
+    }
+    sources.push(scene.comparison, record.payload.to);
+  }
 
   function include(ref: ArtifactRef, kind: 'selection' | 'annotation' | 'measurement', field: string) {
     const item = get({ projectId, ref });

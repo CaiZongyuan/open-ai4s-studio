@@ -6,6 +6,7 @@
     "build": "node build.mjs",
     "start": "node server.mjs",
     "test": "node test.mjs",
+    "test:comparison": "node comparison-test.mjs",
     "test:sequence": "node sequence-test.mjs"
   },
   "dependencies": {
