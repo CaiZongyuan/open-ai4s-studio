@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** decision
 
@@ -48,3 +48,5 @@
 ## Comments
 
 2026-12-15 PM claimed 12f7d4b22f83692ead703007dfd413bea3eb9b74 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 0e99f0f39c3577269f0fda9120edee96d2ded8be Decision races, stale baselines, rollback and grant checks.
