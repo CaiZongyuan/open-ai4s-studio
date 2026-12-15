@@ -33,7 +33,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.deepEqual(operations.call('workspace.inspect', {}), workspaceInfo);
   const admin = operations.list().operations;
   console.log('Admin', admin.map(item => item.id));
-  assert.equal(admin.length, 7);
+  assert.equal(admin.length, 12);
   for (const item of admin) {
     assert.deepEqual(item, catalog.operations.find(entry => entry.id === item.id));
     assert.deepEqual(operations.describe({ id: item.id, version }), item);
@@ -68,7 +68,7 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
   assert.throws(() => operations.describe({ id: 'project.create', version, projectId }), absent);
   assert.throws(() => operations.list({ projectId: hidden.projectId }), denied);
   assert.throws(() => operations.call('events.subscribe', { projectId: hidden.projectId, after: 0 }), denied);
-  assert.throws(() => operations.call('structure.import', {}), absent);
+  assert.throws(() => operations.call('job.get', {}), absent);
   identity = { actorId: 'local', can: () => false };
   const stale = admin.find(item => item.id === 'project.create');
   assert.throws(() => operations.call(stale.id, input, options), denied);
@@ -92,11 +92,11 @@ test('dispatch matches authorized discovery, revocation and persisted receipts',
 
 test('a newly bound test operation is discovered and validated without a separate list', () => {
   const registry = createRegistry({ store: { listProjects: () => [] } }, currentIdentity);
-  const id = 'artifact.list';
+  const id = 'job.get';
   let calls = 0;
   registry.bind(id, () => {
     calls++;
-    return { output: { refs: [] } };
+    return { output: { jobId: 'demo', status: 'running' } };
   });
   assert.throws(() => registry.bind(id, () => {}), /Duplicate operation/);
   const { operations } = registry;
@@ -104,7 +104,7 @@ test('a newly bound test operation is discovered and validated without a separat
   assert.throws(() => operations.call(id, {}, { version: '2' }), absent);
   assert.throws(() => operations.call(id, {}), invalid);
   assert.equal(calls, 0);
-  assert.deepEqual(operations.call(id, { projectId: 'demo' }), { refs: [] });
+  assert.equal(operations.call(id, { projectId: 'demo', jobId: 'demo' }).status, 'running');
   assert.equal(calls, 1);
   console.log('Test binding discovered and invoked once', id);
 });

@@ -17,11 +17,11 @@ export async function createCore({ workspace, currentIdentity }: {
   // A separate SQLite file keeps writer ownership independent of data commits.
   const writer = new DatabaseSync(join(workspace, '.writer.sqlite'));
   let storage;
-  let operations: ReturnType<typeof createRegistry>['operations'];
+  let registry: ReturnType<typeof createRegistry>;
   try {
     writer.exec('BEGIN IMMEDIATE');
     storage = openStore(workspace, currentIdentity);
-    operations = createRegistry(storage, () => writer.isOpen ? currentIdentity?.() : undefined).operations;
+    registry = createRegistry(storage, () => writer.isOpen ? currentIdentity?.() : undefined);
   } catch (cause) {
     const acquiringWriter = !writer.isTransaction;
     storage?.close();
@@ -34,8 +34,20 @@ export async function createCore({ workspace, currentIdentity }: {
     throw cause;
   }
 
+  const { operations } = registry;
   return {
     store: storage.store,
+    uploads: { stage: registry.stage },
+    structures: {
+      import: (input: OperationInput<'structure.import'>, options: { idempotencyKey: string }) =>
+        operations.call('structure.import', input, options),
+      inspect: (input: OperationInput<'structure.inspect'>) => operations.call('structure.inspect', input),
+    },
+    artifacts: {
+      list: (input: OperationInput<'artifact.list'>) => operations.call('artifact.list', input),
+      get: (input: OperationInput<'artifact.get'>): OperationOutput<'artifact.get'> => operations.call('artifact.get', input),
+    },
+    assets: { read: (input: OperationInput<'asset.read'>) => operations.call('asset.read', input) },
     operations: {
       ...operations,
       list: (input: OperationInput<'operation.list'> = {}): OperationOutput<'operation.list'> =>
@@ -53,6 +65,7 @@ export async function createCore({ workspace, currentIdentity }: {
     events: { read: (input: OperationInput<'events.subscribe'>) => operations.call('events.subscribe', input) },
     async close() {
       if (!writer.isOpen) return;
+      registry.clear();
       storage.close();
       writer.close();
     },
