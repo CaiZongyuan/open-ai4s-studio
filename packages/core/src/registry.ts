@@ -6,13 +6,17 @@ import {
 import { requireIdentity, type CurrentIdentity, type Identity } from './access.js';
 import { digest, fail } from './assets.js';
 import type { openStore } from './store.js';
+import { ingestion } from './ingest.js';
 
 type Options = { version?: string; idempotencyKey?: string };
 type Result<Output> = { output: Output; receipt: Receipt };
+type Completion<Id, T> = Id extends 'structure.import' ? Promise<T> : T;
+type MaybeAsync<T> = T | Promise<T>;
+type Handled<T> = { output: T; receipt?: Receipt };
 type Binding = {
   description: OperationDescription;
   parse(input: unknown): unknown;
-  execute(input: unknown, identity: Identity, options: Options): Result<unknown>;
+  execute(input: unknown, identity: Identity, options: Options): MaybeAsync<Result<unknown>>;
 };
 
 // Bindings are private to the Core instance. The public API exposes only dispatch.
@@ -23,7 +27,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
 
   function bind<Id extends OperationId>(id: Id, handler: (
     input: OperationInput<Id>, identity: Identity, options: Options,
-  ) => { output: OperationOutput<Id>; receipt?: Receipt }) {
+  ) => Completion<Id, Handled<OperationOutput<Id>>>) {
     const key = id + '@' + version;
     if (bindings.has(key)) throw new Error('Duplicate operation ' + key);
     const { input, output, ...metadata } = getOperation(id, version);
@@ -34,17 +38,26 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
       description,
       parse(value) {
         const parsed = input.safeParse(value);
-        if (!parsed.success) fail('INVALID_INPUT', 'Check input against the operation schema.');
+        if (!parsed.success) {
+          const missing = parsed.error.issues.map(issue => issue.path.join('.')).filter(Boolean);
+          if (id === 'structure.import' && missing.includes('format')) {
+            fail('UNSUPPORTED_FORMAT', 'Choose mmCIF or PDB.', ['format']);
+          }
+          fail('INVALID_INPUT', 'Check input against the operation schema.', missing);
+        }
         return parsed.data;
       },
       execute(value, identity, options) {
         const result = handler(value as OperationInput<Id>, identity, options);
-        const checked = output.parse(result.output);
-        const receipt = result.receipt ?? {
-          receiptId: randomUUID(), operationId: id, operationVersion: version,
-          requestDigest: digest(JSON.stringify(value)), resultRefs: [], warnings: [],
-        };
-        return { output: checked, receipt };
+        function finish(response: Handled<unknown>) {
+          const checked = output.parse(response.output);
+          const receipt = response.receipt ?? {
+            receiptId: randomUUID(), operationId: id, operationVersion: version,
+            requestDigest: digest(JSON.stringify(value)), resultRefs: [], warnings: [],
+          };
+          return { output: checked, receipt };
+        }
+        return result instanceof Promise ? result.then(finish) : finish(result);
       },
     });
   }
@@ -57,7 +70,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     return id === 'project.list' && store.listProjects().length > 0;
   }
 
-  function invoke<Id extends OperationId>(id: Id, input: OperationInput<Id>, options: Options = {}): Result<OperationOutput<Id>> {
+  function invoke<Id extends OperationId>(id: Id, input: OperationInput<Id>, options: Options = {}): Completion<Id, Result<OperationOutput<Id>>> {
     const identity = requireIdentity(currentIdentity);
     if (options.version !== undefined && options.version !== version) fail('NOT_FOUND', 'Unknown operation version.');
     const binding = bindings.get(id + '@' + version);
@@ -66,11 +79,12 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     if (!allowed(identity, binding.description, parsed.projectId)) {
       fail('PERMISSION_DENIED', 'Operation unavailable for the current identity.');
     }
-    return binding.execute(parsed, identity, options) as Result<OperationOutput<Id>>;
+    return binding.execute(parsed, identity, options) as Completion<Id, Result<OperationOutput<Id>>>;
   }
 
-  function call<Id extends OperationId>(id: Id, input: OperationInput<Id>, options?: Options): OperationOutput<Id> {
-    return invoke(id, input, options).output;
+  function call<Id extends OperationId>(id: Id, input: OperationInput<Id>, options?: Options): Completion<Id, OperationOutput<Id>> {
+    const result = invoke(id, input, options);
+    return (result instanceof Promise ? result.then(item => item.output) : result.output) as Completion<Id, OperationOutput<Id>>;
   }
 
   function discover(identity: Identity, projectId?: string) {
@@ -96,5 +110,15 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   });
   bind('events.subscribe', input => ({ output: store.readEvents(input) }));
 
-  return { bind, operations: { invoke, call } };
+  const ingest = ingestion(storage, currentIdentity);
+  bind('artifact.list', ({ projectId, kind }) => {
+    const refs = store.listArtifacts(projectId, true);
+    return { output: { refs: kind && kind !== 'structure' ? [] : refs } };
+  });
+  bind('artifact.get', input => ({ output: ingest.get(input) }));
+  bind('asset.read', input => ({ output: ingest.read(input) }));
+  bind('structure.import', ingest.importStructure);
+  bind('structure.inspect', input => ({ output: ingest.get(input).payload }));
+
+  return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };
 }

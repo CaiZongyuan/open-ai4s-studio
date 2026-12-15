@@ -98,6 +98,7 @@ try {
   const library = install('core', 'packages/core');
   const server = install('server', 'apps/server');
   copyFileSync('tests/packages/library.mjs', join(library, 'library.mjs'));
+  copyFileSync('fixtures/data/1HHO.cif', join(library, '1HHO.cif'));
   checkLibrary(library, 'free');
   await checkService(server, library);
   checkLibrary(library, 'free');

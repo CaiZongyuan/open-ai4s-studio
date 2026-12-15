@@ -63,4 +63,23 @@ console.log(core.operations.call('project.inspect', { projectId }), core.project
 
 call 返回契约输出，invoke 同时提供回执。项目创建以工作区 ID、调用者和幂等键确定项目 ID。使用相同身份和参数重试会读回原项目和回执。操作目录仅包含当前已绑定且授权的定义。项目读者需要 operation:read 和 project:read 发现项目操作，事件读取另需 events:read。撤权后旧描述失效。
 
-在独立安装测试之后执行 `node --test packages/core/test/registry.mjs`。#24 可录制管理员与读者的目录差异、撤权后的重试拒绝、测试处理器绑定和 v1 工作区迁移。测试通过内部注册入口为 artifact.list 临时绑定处理器，正式产物读取由 #13 负责。
+在独立安装测试之后执行 `node --test packages/core/test/registry.mjs`。#24 可录制管理员与读者的目录差异、撤权后的重试拒绝、测试处理器绑定和 v1 工作区迁移。测试通过内部注册入口为 job.get 临时绑定处理器，正式任务管理由 #18 负责。
+
+## #13 静态档案导入
+
+仓库外的 [Library 消费端](../../tests/packages/library.mjs) 使用 1HHO 原始字节。宿主需要为当前项目授予 structure:import、artifact:read 和 asset:read。暂存引用绑定工作区、项目、调用者和内容。未提交字节保留在当前实例内存中，关闭后重新暂存。提交后的重试可用原 uploadId 和幂等键直接取回原回执。
+
+~~~js
+const { uploadId } = core.uploads.stage({ projectId, bytes });
+const { receipt } = await core.operations.invoke('structure.import', {
+  projectId, uploadId, name: '1HHO', format: 'mmCIF',
+}, { idempotencyKey: 'archive' });
+const ref = receipt.resultRefs[0];
+const artifact = core.artifacts.get({ projectId, ref });
+const original = core.assets.read({ projectId, assetId: artifact.assets[0].assetId });
+const index = core.assets.read({ projectId, assetId: artifact.assets[1].assetId });
+~~~
+
+支持范围按 [archive-v1](../../packages/identity/README.md) 固定。Core 构建用 esbuild 编入私有解析器。当前小档案导入在返回时完成，jobId 取提交回执的 ID。#10 低层测试数据通过 store.readArtifact 回读。带完整来源的结构经 artifact.list 和 artifact.get 发布。
+
+在独立安装测试后执行 `node --test packages/core/test/ingest.mjs`。复核端可将 AI4S_REFERENCE_FILE 指向 [Gemmi 导出的独立 JSONL](../../fixtures/README.md)。Windows x64 上 1HHO 两种格式各 2,396 条、1AKE 3,816 条均逐项匹配。#24 可拍摄固定引用、来源、两种操作实例和损坏文件被拒绝后的项目状态。

@@ -1,4 +1,5 @@
 import { Server } from 'node:net';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 Server.prototype.listen = () => assert.fail('Library opened a port');
@@ -18,8 +19,19 @@ if (process.argv[2] === 'busy') {
   console.log('Installed operations', catalog.operations.map(item => item.id));
   const receipt = core.store.createProject({ projectId, actorId: admin.actorId, idempotencyKey: 'demo' }, 'Demo');
   assert.equal(core.projects.inspect({ projectId }).name, 'Demo');
+  const bytes = readFileSync('1HHO.cif');
+  const { uploadId } = core.uploads.stage({ projectId, bytes });
+  const imported = await core.operations.invoke('structure.import', {
+    projectId, uploadId, name: '1HHO', format: 'mmCIF',
+  }, { idempotencyKey: 'archive' });
+  const ref = imported.receipt.resultRefs[0];
+  const artifact = core.artifacts.get({ projectId, ref });
+  assert.equal(artifact.payload.atomCount, 2396);
+  const asset = core.assets.read({ projectId, assetId: artifact.assets[0].assetId });
+  assert.deepEqual(Buffer.from(asset.base64, 'base64'), bytes);
+  console.log('Installed structure', ref, asset.asset.sha256);
   const { cursor } = core.events.read({ projectId, after: 0 });
-  assert.equal(cursor, receipt.eventSequence);
+  assert.equal(cursor, receipt.eventSequence + 1);
   console.log(admin.actorId, projectId, 'cursor', cursor);
   identity = { actorId: 'guest', can: () => false };
   assert.deepEqual(core.store.listProjects(), []);

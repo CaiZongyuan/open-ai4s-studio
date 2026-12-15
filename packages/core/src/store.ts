@@ -1,17 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { ArtifactRef, Receipt } from '@open-ai4s/contracts';
+import type { ArtifactRef, OperationOutput, Receipt } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
-type Import = { id: string; name: string; parserVersion: string; source: ImportAsset; index: ImportAsset };
+type Import = {
+  id: string; name: string; parserVersion: string; source: ImportAsset; index: ImportAsset;
+};
+type VerifiedImport = { payload: OperationOutput<'structure.inspect'>; requestDigest: string };
 type StoredRevision = ArtifactRef & {
   name: string;
   parserVersion: string;
   source: ReturnType<typeof describe>;
   index: ReturnType<typeof describe>;
+  details?: VerifiedImport & { actorId: string; createdAt: string };
 };
 
 const schema = `
@@ -62,7 +66,7 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
     const files = assetFiles(workspace);
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
-    return { workspaceId, store: methods(db, files, currentIdentity), close: () => db.close() };
+    return { workspaceId, ...methods(db, files, currentIdentity), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
@@ -79,10 +83,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     authorize(identity, permission, projectId);
   }
 
-  function commit(context: Context, operationId: string, input: object, publish: () => ArtifactRef[]): Receipt {
+  function previousReceipt(context: Context, operationId: string, requestDigest: string) {
     const { projectId, actorId, idempotencyKey } = context;
     requireText(projectId, actorId, idempotencyKey);
-    const requestDigest = digest(JSON.stringify(input));
     const previous = db.prepare(`SELECT content FROM receipt
       WHERE project_id=? AND actor_id=? AND operation_id=? AND request_key=?`)
       .get(projectId, actorId, operationId, idempotencyKey);
@@ -91,6 +94,12 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       if (receipt.requestDigest !== requestDigest) fail('INVALID_INPUT', 'Idempotency key already used for different input.');
       return receipt;
     }
+  }
+
+  function commit(context: Context, operationId: string, requestDigest: string, publish: () => ArtifactRef[]): Receipt {
+    const { projectId, actorId, idempotencyKey } = context;
+    const previous = previousReceipt(context, operationId, requestDigest);
+    if (previous) return previous;
     db.exec('BEGIN IMMEDIATE');
     try {
       const resultRefs = publish();
@@ -118,14 +127,24 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     if (context.actorId !== identity.actorId) fail('PERMISSION_DENIED', 'Actor does not match.');
     requireText(name);
     const { projectId } = context;
-    return commit(context, 'project.create', { projectId, name }, () => {
+    return commit(context, 'project.create', digest(JSON.stringify({ projectId, name })), () => {
       const created = db.prepare('INSERT INTO project VALUES (?, ?) ON CONFLICT DO NOTHING').run(projectId, name);
       if (!created.changes) fail('REVISION_CONFLICT', 'Project already exists.');
       return [];
     });
   }
 
+  function replayImport(context: Context, requestDigest: string) {
+    check('structure:import', context.projectId, context.actorId);
+    return previousReceipt(context, 'structure.import', requestDigest);
+  }
+
   function commitImport(context: Context, input: Import) {
+    if ('details' in input) fail('INVALID_INPUT', 'Structure metadata must come from the archive parser.');
+    return persistImport(context, input);
+  }
+
+  function persistImport(context: Context, input: Import, details?: VerifiedImport) {
     context = { ...context };
     check('structure:import', context.projectId, context.actorId);
     const { projectId } = context;
@@ -135,7 +154,11 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     const revision: StoredRevision = {
       id, revision: 1, name, parserVersion, source: describe(source), index: describe(index),
     };
-    return commit(context, 'structure.import', revision, () => {
+    const requestDigest = details?.requestDigest ?? digest(JSON.stringify(revision));
+    return commit(context, 'structure.import', requestDigest, () => {
+      if (details) {
+        revision.details = { ...details, actorId: context.actorId, createdAt: new Date().toISOString() };
+      }
       if (db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=?').get(projectId, id)) {
         fail('REVISION_CONFLICT', 'Artifact already exists.');
       }
@@ -157,11 +180,18 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     return JSON.parse(String(row.content));
   }
 
-  function readAsset(projectId: string, assetId: string) {
+  function readAssetRecord(projectId: string, assetId: string) {
     check('asset:read', projectId);
-    const row = db.prepare('SELECT sha256 FROM asset_ref WHERE project_id=? AND sha256=?').get(projectId, assetId);
+    const row = db.prepare(`SELECT content FROM asset_ref JOIN revision USING (project_id, id, revision)
+      WHERE project_id=? AND sha256=?`).get(projectId, assetId);
     if (!row) fail('NOT_FOUND', 'Unknown project asset.');
-    return files.read(String(row.sha256));
+    const revision: StoredRevision = JSON.parse(String(row.content));
+    const asset = revision.source.assetId === assetId ? revision.source : revision.index;
+    return { asset, bytes: files.read(asset.sha256) };
+  }
+
+  function readAsset(projectId: string, assetId: string) {
+    return readAssetRecord(projectId, assetId).bytes;
   }
 
   function listProjects() {
@@ -171,9 +201,11 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
       .filter(project => identity.can('project:read', project.projectId) === true);
   }
 
-  function listArtifacts(projectId: string): ArtifactRef[] {
+  function listArtifacts(projectId: string, publishedOnly = false): ArtifactRef[] {
     check('artifact:read', projectId);
-    return db.prepare('SELECT id, revision FROM revision WHERE project_id=? ORDER BY id, revision').all(projectId)
+    return db.prepare(`SELECT id, revision FROM revision WHERE project_id=?
+      AND (?=0 OR json_type(content, '$.details')='object') ORDER BY id, revision`)
+      .all(projectId, Number(publishedOnly))
       .map(row => ({ id: String(row.id), revision: Number(row.revision) }));
   }
 
@@ -201,8 +233,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     return { events, cursor: events.at(-1)?.sequence ?? after };
   }
 
-  return {
+  const store = {
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
+  return { store, persistImport, replayImport, readAssetRecord };
 }

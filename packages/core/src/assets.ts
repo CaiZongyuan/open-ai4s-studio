@@ -11,8 +11,8 @@ export type ImportAsset = {
   mediaType: string;
 };
 
-export function fail(code: string, message: string): never {
-  throw Object.assign(new Error(message), { code, missing: [] });
+export function fail(code: string, message: string, missing: string[] = []): never {
+  throw Object.assign(new Error(message), { code, missing });
 }
 
 export function digest(bytes: Uint8Array | string) {
