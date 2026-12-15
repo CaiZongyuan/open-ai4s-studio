@@ -1,6 +1,6 @@
-# M1 操作契约
+# M1–M2 操作契约
 
-从安装包读取预览协议 1.0.0 的 24 项定义。JSON 目录包含逐项输入样例、JSON Schema、引用和五种 M1 产物。其余类型按计划分期注册。迁移策略 preserve-v1 保留首版结构和原解析器标识。新增破坏性变化须并存新版本并回读冻结样例。
+从安装包读取预览协议 1.0.0 的 24 项 M1 定义和 M2 场景导出操作 scene.exportMVS。JSON 目录包含逐项输入样例、JSON Schema、引用和五种 M1 产物。其余类型按计划分期注册。迁移策略 preserve-v1 保留首版结构和原解析器标识。新增破坏性变化须并存新版本并回读冻结样例。
 
 ~~~ts
 import { getOperation, type OperationInput } from '@open-ai4s/contracts';

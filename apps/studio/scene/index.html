@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open AI4S Studio · 场景</title>
+<link rel="stylesheet" href="../inspector/inspector.css">
+<style>
+main:has(.resources[hidden]){grid-template-columns:1fr 310px}
+#view{position:relative}.scene-label{position:absolute;z-index:1;left:20px;top:16px;background:white;padding:8px 14px;border-radius:10px}
+.scene-label:empty{display:none}
+input{max-width:100%;font:inherit}article label{display:block;margin:18px 0 6px}article input[type=text]{padding:8px;width:100%;box-sizing:border-box}
+#save{background:#4d56e7;color:white}footer{overflow-wrap:anywhere}output{margin:12px 0}
+</style>
+<header><strong>Open AI4S <span>Studio</span></strong><span>血红蛋白研究 / 场景</span>
+<button id="panel">资源面板</button><button id="cancel">卸载</button></header>
+<main>
+<aside class="resources"><h2>固定资源</h2><b>1HHO.cif</b><p id="source"></p><code id="digest"></code>
+<h3>场景历史</h3><div id="versions"></div></aside>
+<section><nav><b>三维结构</b><select id="style" aria-label="表示"><option value="spacefill">空间填充</option><option value="cartoon">丝带</option></select>
+<input type="color" id="color" aria-label="结构颜色"><label><input type="checkbox" checked id="visible">显示结构</label></nav>
+<div id="view"><div class="scene-label" id="tag"></div></div><div class="tools" id="selection"></div></section>
+<aside class="inspector"><h2>场景检查器</h2><label for="file">从本地导入 MVSJ</label><input id="file" type="file" accept=".mvsj,.json">
+<article><label for="label">B 链标签</label><input id="label" type="text"><button id="save" disabled>保存场景</button>
+<button id="export" disabled>导出当前修订的 MVSJ</button></article>
+<output aria-live="polite"></output><h3>交换范围</h3>
+<p>将导出的 MVSJ 与原始 1HHO.cif 一起保管。面板、显隐和已保存选区引用保存在 Studio 修订中。</p>
+<p>悬停、撤销历史与临时高亮无法导出。</p></aside></main>
+<footer id="info"></footer><script type="module" src="./page.js"></script></html>

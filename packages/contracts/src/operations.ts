@@ -92,6 +92,8 @@ export const operations = [
   operation('job.cancel', 'Request cancellation before commit', 'commit', ['job:read', 'job:cancel'], jobRef, job, [], ['CANCELLED']),
   operation('events.subscribe', 'Resume events after a cursor', 'read', 'events:read',
     scope.extend({ after: cursor }), object({ events: z.array(event), cursor })),
+  operation('scene.exportMVS', 'Export the pinned local MVSJ document', 'export', ['artifact:read', 'asset:read'],
+    fixed, object({ ref: artifactRef, asset: assetRef, mvsj: text, warnings: z.array(text) }), ['scene'], ['UNSUPPORTED_FORMAT']),
 ] as const;
 
 export type OperationId = typeof operations[number]['id'];

@@ -9,6 +9,18 @@ export function sceneSources(get: Read, projectId: string, scene: OperationInput
   const root = get({ projectId, ref: scene.structure });
   if (root.kind !== 'structure') fail('INVALID_INPUT', 'Choose a structure.', ['scene.structure']);
   const frameId = root.payload.instance.frameId;
+  if (scene.mvs) {
+    const [download, camera] = scene.mvs.root.children;
+    const label = download.children[0].children[0].children[1];
+    if (root.payload.format !== 'mmCIF' || root.payload.instance.assemblyId !== '1' ||
+        root.payload.instance.operatorId !== label.params.selector.instance_id) {
+      fail('INVALID_INPUT', 'Use the matching 1HHO.cif assembly copy.', ['scene.structure', 'scene.mvs']);
+    }
+    const { position, target, up } = camera.params;
+    const [x, y, z] = target.map((value, i) => value - position[i]);
+    const length = Math.hypot(y * up[2] - z * up[1], z * up[0] - x * up[2], x * up[1] - y * up[0]);
+    if (!Number.isFinite(length) || length < 1e-6) fail('INVALID_INPUT', 'Invalid camera.', ['scene.mvs.camera']);
+  }
   sources.push(scene.structure);
 
   function include(ref: ArtifactRef, kind: 'selection' | 'annotation' | 'measurement', field: string) {

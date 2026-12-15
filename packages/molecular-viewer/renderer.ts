@@ -6,6 +6,7 @@ import { StructureElement, type Structure, type Unit } from 'molstar/lib/mol-mod
 import { OrderedSet } from 'molstar/lib/mol-data/int.js';
 import { Color } from 'molstar/lib/mol-util/color/index.js';
 import { createStructureRepresentationParams } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params.js';
+import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state.js';
 import type { StructureSource } from './index';
 
 type Index = Awaited<ReturnType<typeof loadStructure>>;
@@ -117,12 +118,10 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
       },
     } : baseColor === undefined ? { type: 'spacefill', color: 'chain-id' }
       : { type: 'spacefill', color: 'uniform', colorParams: { value: Color(baseColor) } });
-    if (source) {
-      const ligand = await builder.tryCreateComponentStatic(node, 'ligand');
-      if (ligand) await builder.representation.addRepresentation(ligand, {
-        type: 'ball-and-stick', color: 'uniform', colorParams: { value: Color(0xf59b12) },
-      });
-    }
+    const ligand = source ? await builder.tryCreateComponentStatic(node, 'ligand') : undefined;
+    if (ligand) await builder.representation.addRepresentation(ligand, {
+      type: 'ball-and-stick', color: 'uniform', colorParams: { value: Color(0xf59b12) },
+    });
     signal?.throwIfAborted();
     canvas.requestCameraReset({ durationMs: 0 });
     canvas.commit(true);
@@ -146,8 +145,10 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     return {
       plugin, indexes, structure, representation,
       getFirstLocation: Loci.getFirstLocation,
-      async setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol') {
-        const params = createStructureRepresentationParams(plugin, structure, { type, color });
+      async setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol' | number) {
+        const params = createStructureRepresentationParams(plugin, structure, typeof color === 'number'
+          ? { type, color: 'uniform', colorParams: { value: Color(color) } } : { type, color });
+        if (ligand) setSubtreeVisibility(plugin.state.data, ligand.ref, typeof color === 'number');
         await plugin.state.data.build().to(representation).update(params).commit();
       },
       focus(anchor: MolecularAnchor) {

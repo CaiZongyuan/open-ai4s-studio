@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import catalog from '@open-ai4s/contracts/catalog.json' with { type: 'json' };
 import { old, operations, getOperation } from './consumer.mts';
 
-assert.equal(operations.length, 24);
-assert.equal(catalog.operations.length, 24);
-assert.equal(catalog.samples.length, 24);
+assert.equal(operations.length, 25);
+assert.equal(catalog.operations.length, operations.length);
+assert.equal(catalog.samples.length, operations.length);
 assert.deepEqual(getOperation('selection.save', '1.0.0').permissions, ['artifact:read', 'artifact:write']);
 for (const { id, version, input } of catalog.samples) {
   assert.deepEqual(getOperation(id, version).input.parse(input), input);
@@ -31,4 +31,4 @@ assert.throws(() => getOperation('missing', '1.0.0'), /missing@1.0.0/);
 const describe = getOperation('operation.describe', '1.0.0');
 for (const item of catalog.operations) describe.output.parse(item);
 getOperation('operation.list', '1.0.0').output.parse({ operations: catalog.operations });
-console.log('Passed 24 definitions and frozen revision, rejected unknown operations, kinds, fields and versions');
+console.log('Passed', operations.length, 'definitions and frozen revision, rejected unknown operations, kinds, fields and versions');

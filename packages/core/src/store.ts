@@ -189,7 +189,19 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
   function appendRevision(projectId: string, content: Artifact) {
     const document = artifact.parse(content);
     const { id, revision } = document;
+    if (document.kind === 'scene') {
+      document.assets = [];
+      if (document.payload.mvs) {
+        const bytes = Buffer.from(JSON.stringify(document.payload.mvs));
+        const file = { bytes, byteLength: bytes.length, sha256: digest(bytes), mediaType: 'application/json' };
+        files.place(file);
+        document.assets.push(describe(file));
+      }
+    }
     db.prepare('INSERT INTO revision VALUES (?, ?, ?, ?)').run(projectId, id, revision, JSON.stringify(document));
+    for (const asset of document.assets) {
+      db.prepare('INSERT INTO asset_ref VALUES (?, ?, ?, ?)').run(projectId, id, revision, asset.sha256);
+    }
     return [{ id, revision }];
   }
 
@@ -278,8 +290,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     const row = db.prepare(`SELECT content FROM asset_ref JOIN revision USING (project_id, id, revision)
       WHERE project_id=? AND sha256=?`).get(projectId, assetId);
     if (!row) fail('NOT_FOUND', 'Unknown project asset.');
-    const revision: StoredRevision = JSON.parse(String(row.content));
-    const asset = revision.source.assetId === assetId ? revision.source : revision.index;
+    const revision: StoredRevision | Artifact = JSON.parse(String(row.content));
+    const assets = 'kind' in revision ? revision.assets : [revision.source, revision.index];
+    const asset = assets.find(item => item.assetId === assetId);
+    if (!asset) fail('NOT_FOUND', 'Missing asset reference.', ['assetId']);
     return { asset, bytes: files.read(asset.sha256) };
   }
 

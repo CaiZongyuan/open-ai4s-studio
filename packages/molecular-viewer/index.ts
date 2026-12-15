@@ -1,4 +1,6 @@
 import { Vec2, Vec3 } from 'molstar/lib/mol-math/linear-algebra.js';
+import { fovAdjustedPosition, fovNormalizedCameraPosition } from 'molstar/lib/mol-util/camera.js';
+export { decodeMVS, encodeMVS } from './mvs';
 import { StructureElement } from 'molstar/lib/mol-model/structure.js';
 import { mountViewer } from './renderer';
 
@@ -163,7 +165,21 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
     load, cancel,
     setGranularity(level: 'atom' | 'residue' | 'chain') { active().setGranularity(level); },
     setVisible(visible: boolean) { frame.style.visibility = visible ? 'visible' : 'hidden'; },
-    setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol') {
+    camera() {
+      const { position, target, up, mode, fov } = active().plugin.canvas3d!.camera.getSnapshot();
+      const vector = (v: Vec3): [number, number, number] => [v[0], v[1], v[2]];
+      return { target: vector(target), position: vector(fovNormalizedCameraPosition(target, position, mode, fov)), up: vector(up) };
+    },
+    setCamera(view: { target: [number, number, number]; position: [number, number, number]; up: [number, number, number] }) {
+      const canvas = active().plugin.canvas3d!;
+      const { mode, fov } = canvas.camera.state;
+      const target = Vec3.create(...view.target);
+      const position = fovAdjustedPosition(target, Vec3.create(...view.position), mode, fov);
+      canvas.requestCameraReset({ snapshot: { target, position, up: Vec3.create(...view.up) }, durationMs: 0 });
+      canvas.commit(true);
+      canvas.requestDraw();
+    },
+    setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol' | number) {
       return active().setStyle(type, color);
     },
     clearSelection() { active().plugin.managers.interactivity.lociSelects.deselectAll(); },

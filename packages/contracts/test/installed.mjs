@@ -9,8 +9,8 @@ import catalog from '../dist/catalog.json' with { type: 'json' };
 
 const { kinds, operations } = catalog;
 const plan = readFileSync('../../docs/open-ai4s-studio-plan.md', 'utf8');
-const rows = plan.split('### 8.2 ')[1].split('\n').filter(line => line.startsWith('| M1 |'));
-const expected = rows.flatMap(line => line.split('|')[3].match(/[a-z]+\.[a-z]+/g));
+const rows = plan.split('### 8.2 ')[1].split('\n').filter(line => /^\| M[12] \|/.test(line));
+const expected = rows.flatMap(line => line.split('|')[3].match(/[a-z]+\.[a-zA-Z]+/g));
 assert.deepEqual(operations.map(item => item.id), expected);
 assert.throws(() => checkRegistry([...kinds, kinds[0]], operations), /Duplicate kind/);
 assert.throws(() => checkRegistry(kinds, [...operations, operations[0]]), /Duplicate operation/);
