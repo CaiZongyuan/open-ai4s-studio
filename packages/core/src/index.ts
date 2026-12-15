@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { openStore } from './store.js';
 import { createRegistry } from './registry.js';
 import type { OperationInput, OperationOutput } from '@open-ai4s/contracts';
-import type { CurrentIdentity } from './access.js';
+import { requireIdentity, type CurrentIdentity } from './access.js';
 export type { CurrentIdentity, Identity } from './access.js';
 
 export async function createCore({ workspace, currentIdentity }: {
@@ -35,7 +35,20 @@ export async function createCore({ workspace, currentIdentity }: {
   }
 
   const { operations } = registry;
+  let unmount: (() => Promise<void>) | undefined;
+  let closing: Promise<void> | undefined;
   return {
+    serviceHost: {
+      context() {
+        if (!writer.isOpen || closing) throw new Error('Core is closed');
+        return { workspace, workspaceId: storage.workspaceId, actorId: requireIdentity(currentIdentity).actorId };
+      },
+      attach(stop: () => Promise<void>) {
+        if (unmount || !writer.isOpen || closing) throw new Error('Service already attached or Core closed');
+        unmount = stop;
+        return () => { if (unmount === stop) unmount = undefined; };
+      },
+    },
     store: storage.store,
     uploads: { stage: registry.stage },
     scenes: {
@@ -95,11 +108,16 @@ export async function createCore({ workspace, currentIdentity }: {
       cancel: (input: OperationInput<'job.cancel'>, options?: { idempotencyKey: string }) =>
         operations.call('job.cancel', input, options),
     },
-    async close() {
-      if (!writer.isOpen) return;
-      registry.clear();
-      storage.close();
-      writer.close();
+    close() {
+      closing ??= (async () => {
+        try { if (unmount) await unmount(); }
+        finally {
+          registry.clear();
+          storage.close();
+          writer.close();
+        }
+      })();
+      return closing;
     },
   };
 }
