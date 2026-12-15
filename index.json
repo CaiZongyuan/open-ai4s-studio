@@ -1,0 +1,319 @@
+{
+  "revision": "f9111e24dd9fdf5c520948e29be1a5e7b56a9a6a",
+  "chapters": [
+    [
+      0,
+      "从公开档案到独立客户端"
+    ],
+    [
+      90800,
+      "案例一 · 二维与三维定位"
+    ],
+    [
+      172000,
+      "案例二 · 固定对照与序列"
+    ],
+    [
+      252000,
+      "案例三 · 证据过滤与原行定位"
+    ],
+    [
+      332400,
+      "恢复、联动计时与覆盖范围"
+    ]
+  ],
+  "rows": [
+    [
+      "00:00:00,000",
+      "00:00:17,400",
+      "python/page@0157e37bb0aed23753e813427c86cf53.webm",
+      0,
+      "#52",
+      "独立构建与安装"
+    ],
+    [
+      "00:00:17,400",
+      "00:00:35,600",
+      "python/page@0157e37bb0aed23753e813427c86cf53.webm",
+      3.2,
+      "#52",
+      "协议、上传与可用操作"
+    ],
+    [
+      "00:00:35,600",
+      "00:00:53,400",
+      "python/page@0157e37bb0aed23753e813427c86cf53.webm",
+      6.1,
+      "#52",
+      "重试、回读与撤权"
+    ],
+    [
+      "00:00:53,400",
+      "00:01:12,200",
+      "receipt/page@36020ad3cd738c83cac0c9539fcf4d6b.webm",
+      0,
+      "#50 #52",
+      "原始输入与第五号事件"
+    ],
+    [
+      "00:01:12,200",
+      "00:01:30,800",
+      "receipt/last.png",
+      0,
+      "#50 #51",
+      "已声明的分辨率与未知原文"
+    ],
+    [
+      "00:01:30,800",
+      "00:01:46,200",
+      "cases/A-initial/page@0afc06becfbe08fd941db4190d01ad44.webm",
+      0.3,
+      "#48 #53",
+      "装载固定档案与二维记录"
+    ],
+    [
+      "00:01:46,200",
+      "00:02:03,000",
+      "cases/A-gap.png",
+      0,
+      "#45 #48",
+      "保留没有配对的显示行"
+    ],
+    [
+      "00:02:03,000",
+      "00:02:21,600",
+      "cases/A-initial/page@0afc06becfbe08fd941db4190d01ad44.webm",
+      3.9,
+      "#48 #53",
+      "选择唯一对应的记录"
+    ],
+    [
+      "00:02:21,600",
+      "00:02:36,800",
+      "cases/A-linked.png",
+      0,
+      "#45 #48",
+      "核对二维成分与来源版本"
+    ],
+    [
+      "00:02:36,800",
+      "00:02:52,000",
+      "cases/A-saved.png",
+      0,
+      "#27 #53",
+      "把选中位置写入标注与场景"
+    ],
+    [
+      "00:02:52,000",
+      "00:03:07,000",
+      "cases/B-initial/page@178a479470b3bab4be35716c7f187b09.webm",
+      0.25,
+      "#46 #47 #49",
+      "两份归档与序列轨道"
+    ],
+    [
+      "00:03:07,000",
+      "00:03:24,800",
+      "cases/B-gap.png",
+      0,
+      "#47 #49",
+      "并列展示与序列缺口"
+    ],
+    [
+      "00:03:24,800",
+      "00:03:40,800",
+      "cases/B-initial/page@178a479470b3bab4be35716c7f187b09.webm",
+      3,
+      "#47 #49",
+      "切换两个目标并使用已有变换"
+    ],
+    [
+      "00:03:40,800",
+      "00:03:57,400",
+      "cases/B-linked.png",
+      0,
+      "#46 #49",
+      "固定显示变换与来源"
+    ],
+    [
+      "00:03:57,400",
+      "00:04:12,000",
+      "cases/B-saved.png",
+      0,
+      "#49 #53",
+      "保存对照布局与当前标注"
+    ],
+    [
+      "00:04:12,000",
+      "00:04:26,000",
+      "cases/C-initial/page@c9bc09928677ff50f1dc358627d98aba.webm",
+      0.2,
+      "#50 #51 #53",
+      "证据面板与档案结果"
+    ],
+    [
+      "00:04:26,000",
+      "00:04:44,000",
+      "cases/C-gap.png",
+      0,
+      "#50 #51",
+      "未关联行与未知字段"
+    ],
+    [
+      "00:04:44,000",
+      "00:05:01,000",
+      "cases/C-initial/page@c9bc09928677ff50f1dc358627d98aba.webm",
+      2.15,
+      "#51 #53",
+      "筛选数据库来源与交替选行"
+    ],
+    [
+      "00:05:01,000",
+      "00:05:17,400",
+      "cases/C-linked.png",
+      0,
+      "#51 #53",
+      "按行标识重排，保留原选择"
+    ],
+    [
+      "00:05:17,400",
+      "00:05:32,400",
+      "cases/C-saved.png",
+      0,
+      "#51 #53",
+      "记录证据与适用范围"
+    ],
+    [
+      "00:05:32,400",
+      "00:05:46,800",
+      "cases/A-reopen/page@37bcc92ca15fdc30ed4de217827e2ff7.webm",
+      0.2,
+      "#48 #53",
+      "冷启动复查二维记录"
+    ],
+    [
+      "00:05:46,800",
+      "00:05:59,800",
+      "cases/B-reopen/page@eb1e9b960368c6aa636336f12ebcf8e4.webm",
+      0.15,
+      "#49 #53",
+      "冷启动复查结构对照"
+    ],
+    [
+      "00:05:59,800",
+      "00:06:12,800",
+      "cases/C-reopen/page@c6de4cf1e7b8747021445376d37342f5.webm",
+      0.1,
+      "#51 #53",
+      "冷启动复查证据行"
+    ],
+    [
+      "00:06:12,800",
+      "00:06:31,000",
+      "casesummary/page@61788c51addf84c2a5d3ad52721b78bf.webm",
+      0,
+      "#53",
+      "从场景回溯固定输入、标注与映射"
+    ],
+    [
+      "00:06:31,000",
+      "00:06:48,600",
+      "latency/page@ef60ba9d13cdba279d64b36f999d1ef5.webm",
+      0,
+      "#47 #53",
+      "两组各二十次鼠标与键盘联动"
+    ],
+    [
+      "00:06:48,600",
+      "00:07:09,400",
+      "latency/last.png",
+      0,
+      "#53",
+      "联动分位与样本边界"
+    ]
+  ],
+  "durationMs": 429400,
+  "rowsSchema": [
+    "start",
+    "end",
+    "source",
+    "seekSeconds",
+    "issues",
+    "subject"
+  ],
+  "python": {
+    "receipt": {
+      "receiptId": "4c3abdd0-c276-48a5-92d6-5679db85ea4c",
+      "operationId": "result.import",
+      "operationVersion": "1.0.0",
+      "requestDigest": "928139ace3699282c98c241521f63fa33a41a16bd76d7258fa452b43815e0a48",
+      "resultRefs": [
+        {
+          "id": "f02a77a7-6dcb-4099-ac7e-ffd9f4d3e73a",
+          "revision": 1
+        }
+      ],
+      "warnings": [
+        "UNLINKED_ROWS",
+        "UNKNOWN_FIELDS"
+      ],
+      "eventSequence": 5
+    },
+    "input": "python/table.json",
+    "log": "python/session.jsonl"
+  },
+  "cases": [
+    {
+      "id": "A",
+      "path": "cases/A.json",
+      "source": {
+        "id": "98d0b55a49eca21a659aeeb483bbed7ef36185029ca04f7f0ac9cb1431a4707b",
+        "revision": 1
+      },
+      "sha256": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+      "mapping": {
+        "id": "5e7286fd-557e-4e67-b79a-92802f381261",
+        "revision": 1
+      },
+      "scene": "9b5e69d7-d381-46fd-8e6d-7da25452f251",
+      "note": "cf6abf0f-3ff8-44cc-994c-5dc75be50f33",
+      "samples": 1,
+      "p95": null
+    },
+    {
+      "id": "B",
+      "path": "cases/B.json",
+      "source": {
+        "id": "b9e4dd5de18b518a6ffd679f7a8709e414a321185bf42a414470ca26c6412e6f",
+        "revision": 1
+      },
+      "sha256": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+      "targetSha256": "f2d60a04ac027f55f20295790197fa31b290fe8ddaca6c1287ce373fcb040ed1",
+      "mapping": {
+        "id": "9bb7e0fa-5bfb-45ca-8e99-a10f6d5d8fd7",
+        "revision": 1
+      },
+      "scene": "05291734-d6d6-4ab0-81ec-a7d8e25797a2",
+      "note": "690cdcb2-c1dd-4524-8f25-4ec475f65ad1",
+      "samples": 20,
+      "p95": 27.6
+    },
+    {
+      "id": "C",
+      "path": "cases/C.json",
+      "source": {
+        "id": "c34c1925b0aa447c63d2602c804ee7edfff22171569f43aa628b162a4e15aa6c",
+        "revision": 1
+      },
+      "sha256": "4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434",
+      "mapping": {
+        "id": "909a7f0e-9892-491a-b447-04003eb4d05d",
+        "revision": 1
+      },
+      "scene": "aed494b7-21db-4f9a-af24-73c763308345",
+      "note": "34be38bd-d8fd-4b6f-b366-7c57c7d73377",
+      "samples": 20,
+      "p95": 20.8
+    }
+  ]
+}
