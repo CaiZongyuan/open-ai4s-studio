@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** decision
 
-**Integrated commit:** -
+**Integrated commit:** f2d05efc39a41811261cfa6d4d5283a271f677f2
 
 **阶段** M3 · REVIEW-01 · US-40  
 **验收依据** 计划 v0.5 §5.4、§9.4、§13.2，Spec D08 · T1、T3  
@@ -24,14 +24,14 @@
 
 ## Acceptance criteria
 
-- [ ] 首个成功事务独占终态。
-- [ ] 重试原请求返回原回执，后到独立请求返回 CANDIDATE_ALREADY_DECIDED。
-- [ ] 旧目标新建仅产生新标注，更新目标内容变更时返回 REVISION_CONFLICT。
-- [ ] 首事务回滚仍可由另一人决定。
-- [ ] 拒绝保留原因，追加讨论不使基线过期，Agent 无裁决权。
-- [ ] 恢复不重写历史决定。
-- [ ] 候选提交者和审阅者分开执行，用回执及历史核对正式内容变化。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
+- [x] 首个成功事务独占终态。
+- [x] 重试原请求返回原回执，后到独立请求返回 CANDIDATE_ALREADY_DECIDED。
+- [x] 旧目标新建仅产生新标注，更新目标内容变更时返回 REVISION_CONFLICT。
+- [x] 首事务回滚仍可由另一人决定。
+- [x] 拒绝保留原因，追加讨论不使基线过期，Agent 无裁决权。
+- [x] 恢复不重写历史决定。
+- [x] 候选提交者和审阅者分开执行，用回执及历史核对正式内容变化。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
 
 ## 复验与交接
 
@@ -50,3 +50,5 @@
 2026-12-15 PM claimed 12f7d4b22f83692ead703007dfd413bea3eb9b74 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 0e99f0f39c3577269f0fda9120edee96d2ded8be Decision races, stale baselines, rollback and grant checks.
+
+2026-12-15 PM integrated 0e99f0f39c3577269f0fda9120edee96d2ded8be Reviewer bootstrap verified concurrent choices, rollback, digest, human authorization. CI 49640465757. Combined suite passed 40 tests at f2d05ef. Historical structure v3/v4 seeded in tests.
