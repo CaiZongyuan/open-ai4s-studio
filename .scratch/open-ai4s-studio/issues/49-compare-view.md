@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** compare-view
 
-**Integrated commit:** -
+**Integrated commit:** 082dc3258da1d4a9e05e6e218ff08a976b9fd05e
 
 **阶段** M4 · COMP-01 · US-49  
 **验收依据** 计划 v0.5 §7.2、§10.2、§11，Spec D06、D09 · T2、T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 切换视角只写场景，输入及原始文件摘要保持一致。
-- [ ] 重开后两侧引用、显示变换和缺项标志与保存时对应。
-- [ ] 撤去映射或改变其中一端后退回并列展示并说明原版本，禁止伪定量。
-- [ ] 明确区分 M2 同一结构的双视角与此处跨资源比较。
-- [ ] 桌面键盘与鼠标双向往返，再核对失败或缺口状态和切换后的回收。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
+- [x] 切换视角只写场景，输入及原始文件摘要保持一致。
+- [x] 重开后两侧引用、显示变换和缺项标志与保存时对应。
+- [x] 撤去映射或改变其中一端后退回并列展示并说明原版本，禁止伪定量。
+- [x] 明确区分 M2 同一结构的双视角与此处跨资源比较。
+- [x] 桌面键盘与鼠标双向往返，再核对失败或缺口状态和切换后的回收。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M4 Ship 票 54。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed b7ccefa2ec456c1698d1316aa10c72905f1d0ff0 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review a1b3dab8a986857b0260b0bf8dd949c7e6e6db06 Paired resource comparison and layout restoration.
+
+2026-12-15 PM integrated a1b3dab8a986857b0260b0bf8dd949c7e6e6db06 PM Chromium comparison replay and restored layouts at 082dc32. CI 49647493330. Two formats and supplied identity matrix, no correspondence falls back to side-by-side.
