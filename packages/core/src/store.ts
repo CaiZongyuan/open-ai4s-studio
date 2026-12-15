@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { artifact, type Artifact, type ArtifactRef, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
+import { artifact, type Artifact, type ArtifactRef, type OperationInput, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 
@@ -10,6 +10,7 @@ type Import = {
   id: string; name: string; parserVersion: string; source: ImportAsset; index: ImportAsset;
 };
 type VerifiedImport = { payload: OperationOutput<'structure.inspect'>; requestDigest: string };
+type Derived<K extends Artifact['kind']> = Pick<Extract<Artifact, { kind: K }>, 'kind' | 'payload' | 'sources'>;
 type StoredRevision = ArtifactRef & {
   name: string;
   parserVersion: string;
@@ -172,30 +173,61 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     });
   }
 
-  function saveDerived(context: Context, name: string, record: {
-    kind: 'selection' | 'measurement';
-    payload: OperationOutput<'selection.get'> | Extract<Artifact, { kind: 'measurement' }>['payload'];
-    sources: ArtifactRef[];
-    engineVersion: string;
-  }) {
+  function appendRevision(projectId: string, content: Artifact) {
+    const document = artifact.parse(content);
+    const { id, revision } = document;
+    db.prepare('INSERT INTO revision VALUES (?, ?, ?, ?)').run(projectId, id, revision, JSON.stringify(document));
+    return [{ id, revision }];
+  }
+
+  function saveDerived(context: Context, name: string, record: { engineVersion: string } &
+    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'>)) {
     const { projectId, actorId } = context;
     check('artifact:write', projectId, actorId);
     requireText(name);
-    const { kind, payload, sources, engineVersion } = record;
-    const operationId = kind === 'selection' ? 'selection.save' : 'measurement.create';
+    const { engineVersion, ...content } = record;
+    const { kind, payload, sources } = content;
+    const operationId = kind === 'selection' ? 'selection.save' : kind + '.create';
     const request = kind === 'selection' ? { projectId, name, ...payload } : { projectId, name, sources, ...payload };
     const requestDigest = digest(JSON.stringify(request));
     return commit(context, operationId, requestDigest, () => {
       const ref = { id: randomUUID(), revision: 1 };
-      const document = artifact.parse({
-        ...ref, schemaVersion: 1, kind, name, payload, sources, assets: [],
+      return appendRevision(projectId, {
+        ...ref, schemaVersion: 1, name, ...content, assets: [],
         provenance: {
           actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
           inputs: sources, parametersHash: requestDigest, engineVersion,
         },
       });
-      db.prepare('INSERT INTO revision VALUES (?, ?, 1, ?)').run(projectId, ref.id, JSON.stringify(document));
-      return [ref];
+    });
+  }
+
+  function updateAnnotation(context: Context, input: OperationInput<'annotation.update'>, engineVersion: string) {
+    const { projectId, actorId } = context;
+    check('artifact:read', projectId, actorId);
+    check('artifact:write', projectId, actorId);
+    const { id, expectedRevision, text } = input;
+    const operationId = 'annotation.update';
+    const requestDigest = digest(JSON.stringify(input));
+    return commit(context, operationId, requestDigest, () => {
+      const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? ORDER BY revision DESC LIMIT 1')
+        .get(projectId, id);
+      if (!row) fail('NOT_FOUND', 'Unknown annotation in this project.', ['id']);
+      const current: StoredRevision | Artifact = JSON.parse(String(row.content));
+      if (!('kind' in current) || current.kind !== 'annotation') fail('INVALID_INPUT', 'Choose an annotation.', ['id']);
+      const currentRef = { id, revision: current.revision };
+      if (current.revision !== expectedRevision) {
+        throw Object.assign(new Error('Read the current revision and compare your proposed text.'), {
+          code: 'REVISION_CONFLICT', missing: [], conflict: { currentRef, expectedRevision, requestDigest },
+        });
+      }
+      return appendRevision(projectId, {
+        ...current, revision: current.revision + 1, payload: { ...current.payload, text },
+        provenance: {
+          actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
+          inputs: [currentRef, ...current.sources], parametersHash: requestDigest, engineVersion,
+        },
+      });
     });
   }
 
@@ -246,9 +278,9 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
 
   function listArtifacts(projectId: string, publishedOnly = false, kind?: Artifact['kind']): ArtifactRef[] {
     check('artifact:read', projectId);
-    return db.prepare(`SELECT id, revision FROM revision WHERE project_id=?
+    return db.prepare(`SELECT id, max(revision) AS revision FROM revision WHERE project_id=?
       AND (?=0 OR json_type(content, '$.details')='object' OR json_type(content, '$.kind')='text')
-      AND (? IS NULL OR COALESCE(json_extract(content, '$.kind'), 'structure')=?) ORDER BY id, revision`)
+      AND (? IS NULL OR COALESCE(json_extract(content, '$.kind'), 'structure')=?) GROUP BY id ORDER BY id`)
       .all(projectId, Number(publishedOnly), kind ?? null, kind ?? null)
       .map(row => ({ id: String(row.id), revision: Number(row.revision) }));
   }
@@ -281,5 +313,5 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     createProject, commitImport, readArtifact, readAsset, listProjects, listArtifacts, listReceipts,
     inspectProject, readEvents,
   };
-  return { store, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived };
+  return { store, persistImport, replayImport, readAssetRecord, readRevision, readIndex, saveDerived, updateAnnotation };
 }

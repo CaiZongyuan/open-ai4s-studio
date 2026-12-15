@@ -57,7 +57,10 @@ export const errorCode = z.enum([
   'UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING', 'FRAME_MISMATCH', 'WORKSPACE_BUSY', 'REVISION_CONFLICT',
   'CANDIDATE_ALREADY_DECIDED', 'LIMIT_EXCEEDED', 'VIEWER_UNAVAILABLE', 'CANCELLED',
 ]);
-export const operationError = z.strictObject({ code: errorCode, message: text, missing: z.array(text) });
+export const operationError = z.strictObject({
+  code: errorCode, message: text, missing: z.array(text),
+  conflict: z.strictObject({ currentRef: artifactRef, expectedRevision: revision, requestDigest: sha256 }).optional(),
+});
 
 export type ArtifactRef = z.infer<typeof artifactRef>;
 export type ScopedRef = z.infer<typeof scopedRef>;

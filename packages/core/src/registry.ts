@@ -147,5 +147,21 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     return { output: { ref: receipt.resultRefs[0], ...measurement.payload }, receipt };
   });
 
+  bind('annotation.create', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const { anchor } = resolveSelection(storage, input);
+    const receipt = storage.saveDerived({ projectId: input.projectId, actorId, idempotencyKey }, input.name, {
+      kind: 'annotation', payload: { anchor, text: input.text, label: input.label },
+      sources: [anchor.instance.structure], engineVersion: packageInfo.version,
+    });
+    return { output: { ref: receipt.resultRefs[0] }, receipt };
+  });
+  bind('annotation.update', (input, { actorId }, { idempotencyKey }) => {
+    if (!idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    const context = { projectId: input.projectId, actorId, idempotencyKey };
+    const receipt = storage.updateAnnotation(context, input, packageInfo.version);
+    return { output: { ref: receipt.resultRefs[0] }, receipt };
+  });
+
   return { bind, operations: { invoke, call }, stage: ingest.stage, clear: ingest.clear };
 }
