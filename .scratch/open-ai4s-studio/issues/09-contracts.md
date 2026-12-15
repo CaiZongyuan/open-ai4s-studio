@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** contracts
 
-**Integrated commit:** -
+**Integrated commit:** 51b08545100fbbd954a603b2f0d1737475277f84
 
 **阶段** M1 · CONTRACT-01 · US-09  
 **验收依据** 计划 v0.5 §5.1、§8.1–8.2、§12，Spec D01、D03、D05 · T1  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 逐项核对 24 个 ID、版本、输入输出、权限、读写效果、任务模式和错误。
-- [ ] 空白工程能导入并校验冻结样例，目录与发布物有可比对的摘要。
-- [ ] 重复 kind、重复 ID 与版本、引用未注册操作均应阻止构建。
-- [ ] 未知输入报告具体不支持项，旧修订样例通过回读。
-- [ ] 空白消费工程导入实际发布物，比较生成目录和操作成功、失败样例。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 逐项核对 24 个 ID、版本、输入输出、权限、读写效果、任务模式和错误。
+- [x] 空白工程能导入并校验冻结样例，目录与发布物有可比对的摘要。
+- [x] 重复 kind、重复 ID 与版本、引用未注册操作均应阻止构建。
+- [x] 未知输入报告具体不支持项，旧修订样例通过回读。
+- [x] 空白消费工程导入实际发布物，比较生成目录和操作成功、失败样例。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed 445af8fa22b44390b64190451b9812290a8fe7ed Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 567e011e3ee1116c7df77b7f98c3af42c286bf09 Packed catalog consumer and schema review.
+
+2026-12-15 PM integrated 567e011e3ee1116c7df77b7f98c3af42c286bf09 Reviewer fixtures, CI 49559937871, PM replay pnpm --filter @open-ai4s/contracts test on 51b0854. 24 samples and invalid registrations. Preview versions pending service integration.
