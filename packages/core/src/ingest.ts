@@ -33,7 +33,7 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
 
   function stage({ projectId, bytes }: { projectId: string; bytes: Uint8Array }) {
     const identity = requireIdentity(currentIdentity);
-    authorize(identity, 'structure:import', projectId);
+    if (identity.can('artifact:write', projectId) !== true) authorize(identity, 'structure:import', projectId);
     if (!(bytes instanceof Uint8Array) || !bytes.length) fail('INVALID_INPUT', 'Empty archive.', ['bytes']);
     const copy = new Uint8Array(bytes);
     const uploadId = uploadKey(projectId, identity.actorId, copy);
@@ -107,10 +107,26 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     };
   }
 
+  function importResult(input: OperationInput<'result.import'>, identity: Identity, options: { idempotencyKey?: string }) {
+    const { projectId, manifest, uploadIds } = input;
+    if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
+    if (manifest.files.length !== uploadIds.length) fail('INVALID_INPUT', 'Stage each declared file once.', ['uploadIds']);
+    const context = { projectId, actorId: identity.actorId, idempotencyKey: options.idempotencyKey };
+    const receipt = storage.saveResult(context, manifest, digest(JSON.stringify(input)), () => uploadIds.map((uploadId, i) => {
+      const bytes = uploads.get(uploadId);
+      if (!bytes || uploadKey(projectId, identity.actorId, bytes) !== uploadId) {
+        fail('NOT_FOUND', 'Stage the file for this project and actor.', ['uploadIds.' + i]);
+      }
+      return asset(bytes, manifest.files[i].mediaType);
+    }));
+    for (const uploadId of uploadIds) uploads.delete(uploadId);
+    return { output: { ref: receipt.resultRefs[0] }, receipt };
+  }
+
   function read({ projectId, assetId }: OperationInput<'asset.read'>) {
     const { asset, bytes } = storage.readAssetRecord(projectId, assetId);
     return { asset, base64: Buffer.from(bytes).toString('base64') };
   }
 
-  return { stage, importStructure, get, read, clear: () => uploads.clear() };
+  return { stage, importStructure, importResult, get, read, clear: () => uploads.clear() };
 }

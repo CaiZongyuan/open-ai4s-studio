@@ -105,6 +105,34 @@ const researchRecord = z.strictObject({
   unavailable: z.array(z.strictObject({ field: text, code: z.enum(['NOT_FOUND', 'PERMISSION_DENIED']) })),
 });
 
+export const evidenceClass = z.enum(['experimental', 'computational', 'database', 'literature', 'human-annotation', 'unknown']);
+export const resultManifest = z.strictObject({
+  schemaVersion: z.literal(1), sourceKind: evidenceClass, title: text,
+  inputs: z.array(artifactRef).min(1), files: z.array(assetRef).min(1),
+  producer: z.strictObject({ name: text, version: text.optional(), externalRunId: text.optional() }),
+  sourceUri: text.optional(), methodReference: text.optional(), mapping: artifactRef.optional(),
+  metrics: z.array(z.strictObject({
+    key: text, label: text, definition: text, unit: text.optional(),
+    direction: z.enum(['higher', 'lower', 'none']).optional(), value: z.number().optional(), uncertainty: text.optional(),
+  })),
+  limitations: z.array(text).optional(),
+});
+export type ResultManifest = z.infer<typeof resultManifest>;
+export const resultFile = z.array(z.strictObject({
+  rowId: text, targetRowId: text.optional(),
+  values: z.record(text, z.union([z.string(), z.number(), z.boolean(), z.null()])),
+})).min(1);
+export const result = z.strictObject({
+  manifest: resultManifest,
+  fields: z.array(z.strictObject({ key: text, semantics: z.enum(['declared', 'unknown']) })),
+  rows: z.array(resultFile.element.extend({
+    assetId: text, link: z.discriminatedUnion('status', [
+      z.strictObject({ status: z.literal('unique'), objectId: text }),
+      z.strictObject({ status: z.enum(['missing', 'ambiguous']), reason: text }),
+    ]),
+  })),
+});
+
 export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('structure'), payload: structure }),
   envelope.extend({ kind: z.literal('selection'), payload: selection }),
@@ -116,6 +144,7 @@ export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('mapping'), payload: mapping }),
   envelope.extend({ kind: z.literal('comparison'), payload: comparison }),
   envelope.extend({ kind: z.literal('research-record'), payload: researchRecord }),
+  envelope.extend({ kind: z.literal('result'), payload: result }),
 ]);
 export const kinds = artifact.options.map(schema => schema.shape.kind.value);
 export const errorCode = z.enum([

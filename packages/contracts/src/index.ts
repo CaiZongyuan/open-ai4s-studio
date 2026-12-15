@@ -1,4 +1,5 @@
 export {
+  resultManifest, resultFile, evidenceClass, type ResultManifest,
   artifact, artifactRef, assetRef, scopedRef, molecularAnchor, receipt, operationError, displayFile,
   type Artifact, type ArtifactRef, type AssetRef, type ScopedRef, type MolecularAnchor,
   type Project, type Receipt, type OperationError,

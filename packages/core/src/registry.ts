@@ -128,6 +128,12 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('job.cancel', (input, _identity, options) => storage.jobs.cancel(input, options.idempotencyKey));
 
   const ingest = ingestion(storage, currentIdentity);
+  bind('result.import', ingest.importResult);
+  bind('result.inspect', input => {
+    const doc = ingest.get(input);
+    if (doc.kind !== 'result') fail('INVALID_INPUT', 'Choose a result revision.', ['ref']);
+    return { output: doc.payload };
+  });
   const mappings = mappingOperations(storage);
   bind('sequence.import', mappings.importer('sequence'));
   bind('chemical.import', mappings.importer('chemical'));
