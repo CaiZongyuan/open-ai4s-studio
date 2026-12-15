@@ -41,7 +41,9 @@ try {
       await page.waitForSelector('.scene-title:text("v1")');
       await page.waitForSelector('.stage[data-ready=true]');
       await page.click('#comments-tab');
-      await page.locator('.delivery').filter({ hasText: 'Leave a review' }).waitFor();
+      const comments = page.locator('.delivery').filter({ hasText: 'Leave a review' });
+      await comments.nth(1).waitFor();
+      assert.equal(await comments.count(), 2);
       await page.screenshot({ path: join(output, name + '.png') });
       console.log(name, packageId, 'reopened scene v1 and imported discussion');
     } finally {
