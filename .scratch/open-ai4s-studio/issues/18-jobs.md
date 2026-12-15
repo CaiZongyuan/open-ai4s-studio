@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** jobs
 
-**Integrated commit:** -
+**Integrated commit:** acb8f9c80bc1b1390ed2d17d934dbebe79975ee6
 
 **阶段** M1 · REV-01 · US-18  
 **验收依据** 计划 v0.5 §5.4、§8.2–8.3、§14.1，Spec D04、D05 · T1、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 成功任务有可读取的最终回执。
-- [ ] 取消在提交前生效时无可见新产物。
-- [ ] 断线按原作用域游标补取后去重，客户端状态一致。
-- [ ] 覆盖取消与提交竞争、重复取消、任务期间重启和撤权。
-- [ ] 终态对应真实提交结果，未授权用户看不到任务及其事件。
-- [ ] 两名调用者重放成功、冲突与重启后的同一请求，比较外部可见状态。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 成功任务有可读取的最终回执。
+- [x] 取消在提交前生效时无可见新产物。
+- [x] 断线按原作用域游标补取后去重，客户端状态一致。
+- [x] 覆盖取消与提交竞争、重复取消、任务期间重启和撤权。
+- [x] 终态对应真实提交结果，未授权用户看不到任务及其事件。
+- [x] 两名调用者重放成功、冲突与重启后的同一请求，比较外部可见状态。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 70e6db51134632afabfe3cfba735303335ab69d7 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 7ae913cf7d99a31e93ab979c3309cf30c3c8ef25 Background import cancellation and event history.
+
+2026-12-15 PM integrated a798ac341273413793425032e054bb7414e03c31 Reviewer baseline. CI 49592152126. PM merged annotation storage and 20-operation registry, 26 tests. Stable replay for queue and cancellation after a798ac3.
