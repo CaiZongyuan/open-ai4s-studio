@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** export
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 5094c526348992d5b512b98e2fe5f8cd5f02d742 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 301649d374b5da775a049d849df3ac4594fe4fe1 Check full and scoped packages, cancellation, original IDs and asset closure.
