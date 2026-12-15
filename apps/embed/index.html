@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open AI4S · 嵌入验证</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122747;font:15px/1.6 Inter,'Microsoft YaHei',sans-serif}
+header,nav,footer{display:flex;gap:16px;align-items:center;border-bottom:1px solid #dee5ef;padding:0 20px}
+header{height:62px}header b{font-size:18px}header button{margin-left:auto}
+main{display:grid;grid-template-columns:235px 1fr 310px;height:calc(100dvh - 102px)}
+aside{border-left:1px solid #dee5ef;padding:20px;overflow:auto}aside:first-child{background:#fafbfe;border-right:1px solid #dee5ef}
+section{display:grid;grid-template-rows:55px 1fr;min-height:0;min-width:0}nav{justify-content:space-between;color:#4451dd}
+footer{height:40px;border-top:1px solid #dee5ef;font-size:13px;color:#536785}
+button,select,input{color:inherit;font:inherit;border:1px solid #d5deee;background:white;padding:7px 12px;border-radius:7px;cursor:pointer}
+button:hover{background:#eef1ff}input{cursor:text;width:100%}button:disabled{opacity:.45}button[type=submit]{background:#4f55e6;color:white}
+:focus-visible{outline:3px solid #6266de;outline-offset:-2px}
+aside button{display:block;text-align:left;margin:12px 0;width:100%}
+h2{font-size:16px;color:#4352d7}h3{font-size:15px;border-top:1px solid #dfe7f4;padding-top:20px;margin-top:20px}
+#view{background:#f3f6fa;overflow:hidden}code,output{display:block;font-size:13px;overflow-wrap:anywhere;color:#52657f;margin:18px 0}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}aside{max-height:180px;padding:8px}h2,h3{display:none}aside button{display:inline-block;width:auto;margin:4px}header{gap:6px;padding:6px}header b{display:none}footer{font-size:11px}nav{gap:4px}}
+</style>
+<header><b>Open AI4S</b><span id="host"></span><select aria-label="项目"><option>项目 A</option><option>项目 B</option></select><button id="unmount">卸载</button></header>
+<div id="root"></div>
+<template>
+  <main>
+    <aside><h2>项目资源</h2><strong>1HHO.cif · v1</strong><button id="heme">血红素 · HEM 143</button><h3>已保存标注</h3><div id="notes"></div><button id="refresh">重新读取</button></aside>
+    <section><nav>三维结构 · 丝带<button id="reset">复位</button></nav><div id="view"></div></section>
+    <aside><h2>检查器</h2><p id="selection">点击画布或选择血红素</p><code></code><output></output></aside>
+  </main>
+  <footer>方向键旋转　Shift + 方向键平移　加减键缩放　Home 复位</footer>
+</template>
+<script src="bundle.js"></script>
+</html>
