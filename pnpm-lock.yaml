@@ -29,6 +29,8 @@ importers:
 
   packages/core: {}
 
+  packages/identity: {}
+
 packages:
 
   '@hono/node-server@2.1.12':
