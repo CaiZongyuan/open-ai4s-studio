@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** edit
 
-**Integrated commit:** -
+**Integrated commit:** d45e4bab6066a13e64d69538a03ef99934ba1315
 
 **阶段** M2 · INT-01 · US-27  
 **验收依据** 计划 v0.5 §6–7、§11、§15 M2，Spec D06 · T2、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 显示输入、单位、状态和回执。
-- [ ] Core 确认后更新资源树、标注与测量列表，回点条目定位原对象，读回与程序端相符。
-- [ ] 使用端口契约夹具演示只读、过期、缺坐标与取消。
-- [ ] 失败时保留可修改输入，预览不得显示为已提交。
-- [ ] 真实服务联调由 29 完成。
-- [ ] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
+- [x] 显示输入、单位、状态和回执。
+- [x] Core 确认后更新资源树、标注与测量列表，回点条目定位原对象，读回与程序端相符。
+- [x] 使用端口契约夹具演示只读、过期、缺坐标与取消。
+- [x] 失败时保留可修改输入，预览不得显示为已提交。
+- [x] 真实服务联调由 29 完成。
+- [x] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed e9f56ccbc2972f69ad4790d52dadbfb9d53ae6d1 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review f0c32c84b29ce57a4275bd9600b5597667a68aa1 Core-backed editor tests.
+
+2026-12-15 PM integrated f0c32c84b29ce57a4275bd9600b5597667a68aa1 PM independent edit test, CI 49599695199. Integration 3 receipts, events 4 to 7, 3.21736 angstrom. Fixture refusals. #29 handles real service.
