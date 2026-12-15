@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** release-studio
 
@@ -45,3 +45,5 @@
 ## Comments
 
 2026-12-15 PM claimed 77394a23cf6d7617dc876faef06f54d01a24e1e1 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 038d50a3031a2850c5d4bcf60176dddb199ecf3e Review standalone Studio asset, iframe and offline replay.
