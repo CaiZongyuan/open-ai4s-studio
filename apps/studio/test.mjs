@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { startStudio } from './server.mjs';
 import { discoverService } from '@open-ai4s/server';
 import { connect } from '@open-ai4s/sdk';
+import { verifyHistory } from './history-test.mjs';
 
 const evidence = process.argv[2];
 if (evidence) await mkdir(evidence, { recursive: true });
@@ -13,7 +14,8 @@ const root = await mkdtemp(join(tmpdir(), 'studio-a-'));
 const location = { workspace: join(root, 'data'), discoveryDir: join(root, 'discovery') };
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 const viewport = { width: 1440, height: 900 };
-const page = await browser.newPage({ viewport, recordVideo: evidence ? { dir: evidence, size: viewport } : undefined });
+const page = await browser.newPage({ viewport, permissions: ['clipboard-read', 'clipboard-write'],
+  recordVideo: evidence ? { dir: evidence, size: viewport } : undefined });
 page.setDefaultTimeout(12000);
 const errors = [];
 page.on('pageerror', error => { console.log(error.message); errors.push(error.message); });
@@ -61,6 +63,7 @@ try {
   const scene = await sdk.artifacts.get({ projectId: project.projectId, ref: refs[0] });
   assert.equal(scene.payload.annotations.length, 1);
   assert.ok(scene.payload.selection && scene.payload.mvs);
+  await verifyHistory(page, sdk, project.projectId, evidence, shot);
   await sdk.close();
   console.log('Saved scene', refs[0]);
   if (evidence) await writeFile(join(evidence, 'scene.json'), JSON.stringify(scene));
