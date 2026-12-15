@@ -139,6 +139,15 @@ async function exercise(connection, form) {
   assert.deepEqual(await firstEvent(page.events[0].sequence), page.events[1]);
   assert.equal(invoked.size, 24);
   for (const id of invoked) assert.ok(catalog.operations.some(item => item.id === id));
+  const local = await run('comment.create', { projectId, target: ref, anchor, message: 'A' }, 'comment');
+  const send = { projectId, commentId: local.comment.commentId, intent: 'ask', targetHostId: 'offline', targetSessionId: 'test' };
+  const sent = await call('comment.send', send, 'ask');
+  assert.deepEqual(await call('comment.send', send, 'ask'), sent);
+  const { delivery } = sent.output;
+  const discussion = await run('comment.list', { projectId, deliveryId: delivery.deliveryId });
+  assert.deepEqual(discussion.deliveries, [delivery]);
+  assert.deepEqual(delivery.selectionSnapshot.anchor, anchor);
+  console.log(form, 'pending snapshot', delivery.selectionSnapshot.snapshotId, sent.receipt.receiptId);
   console.log(form, '24 operations, binary upload/read, auth/limit/scope/protocol, conflict, retry, SSE cursor', page.cursor);
   return project;
 }

@@ -9,6 +9,7 @@ import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
 import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
+import { comments } from './comments.js';
 import { observations, snapshot } from './observation.js';
 import { diff, sceneSources } from './history.js';
 import packageInfo from '../package.json' with { type: 'json' };
@@ -194,6 +195,11 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
     const receipt = storage.revise(context, { operationId: 'history.restore', input, source }, packageInfo.version);
     return { output: { ref: receipt.resultRefs[0], restoredFrom: input.ref }, receipt };
   });
+
+  const discussion = comments(storage);
+  bind('comment.create', (input, identity, options) => discussion.create(input, identity, options.idempotencyKey ?? ''));
+  bind('comment.send', (input, identity, options) => discussion.send(input, identity, options.idempotencyKey ?? ''));
+  bind('comment.list', (input, identity) => ({ output: discussion.list(input, identity) }));
 
   bind('scene.exportMVS', ({ projectId, ref }) => {
     const scene = ingest.get({ projectId, ref });

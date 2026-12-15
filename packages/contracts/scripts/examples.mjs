@@ -45,4 +45,7 @@ export const examples = {
   'events.subscribe': { ...scope, after: 0 },
   'observation.bundle': { ...scope, refs: [ref], pageSize: 10, maxBytes: 65536, visual: true },
   'viewer.snapshot': { ...scope, viewerId: 'session', maxPixels: 2073600 },
+  'comment.create': { ...scope, target: ref, anchor, message: 'Review the selected site.' },
+  'comment.send': { ...scope, commentId: 'comment', intent: 'ask', targetHostId: 'host', targetSessionId: 'session' },
+  'comment.list': { ...scope, commentId: 'comment' },
 };
