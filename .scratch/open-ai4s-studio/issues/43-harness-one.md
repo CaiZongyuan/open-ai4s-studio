@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** harness-one
 
-**Integrated commit:** -
+**Integrated commit:** 38ef45986bb0255f3a5f959effba6671e20ea3a0
 
 **阶段** M3 · AGENT-01 · US-43  
 **验收依据** 计划 v0.5 §9、§11.3、§15 M3，Spec D06–D08 · T2、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 真实会话读取 A、回复并提交候选。
-- [ ] 用户在原位采纳及拒绝两次独立请求。
-- [ ] 能按回执验证接收、确认、回复、决定各自的时间与身份。
-- [ ] 实测撤权、独立视角和重连等关键路径。
-- [ ] 模拟客户端补充异常覆盖但不可替代真实成功记录。账号缺失需列未通过。
-- [ ] 在 A 版原位展示锚点、差异与状态。核对宿主收到内容和实际回执。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
+- [x] 真实会话读取 A、回复并提交候选。
+- [x] 用户在原位采纳及拒绝两次独立请求。
+- [x] 能按回执验证接收、确认、回复、决定各自的时间与身份。
+- [x] 实测撤权、独立视角和重连等关键路径。
+- [x] 模拟客户端补充异常覆盖但不可替代真实成功记录。账号缺失需列未通过。
+- [x] 在 A 版原位展示锚点、差异与状态。核对宿主收到内容和实际回执。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed f935e0b0ecf3e7930c9283e75e044d284eadecf4 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 29af05843bdd24db5b40f00389ecaf3305f93fa5 Real Claude session and two browser-driven user decisions.
+
+2026-12-15 PM integrated 29af05843bdd24db5b40f00389ecaf3305f93fa5 PM integrated live replay at 38ef459. Claude Code 2.1.346, 2 original-session submissions and separate Studio user-role accept/reject/archives via browser automation; zero human participants. Manual mode available. CI 49657053767.
