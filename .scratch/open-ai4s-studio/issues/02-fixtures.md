@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** fixtures
 
 **Integrated commit:** -
 
@@ -42,3 +42,7 @@
 ## PM 复核
 
 领取时由 PM 分配独立分支、工作树和资源编号。复核人从集成候选复跑可见行为，对照上列每个条件登记证据。未合入集成基线的上游结果只供准备。
+
+## Comments
+
+2026-12-15 PM claimed from main 852c0a6b9c42372f5b5d2b6186e3da7535025ed0. dev/02-fixtures in .worktrees/02-fixtures. Evidence M0/02/ under the external evidence root.
