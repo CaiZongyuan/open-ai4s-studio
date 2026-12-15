@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** embed
 
-**Integrated commit:** -
+**Integrated commit:** ea3748122a2c236d73367a1dc411e323357dfd94
 
 **阶段** M2 · EMB-01 · US-29  
 **验收依据** 计划 v0.5 §6–7、§11、§15 M2，Spec D06 · T2、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 只读实例仅展示获准动作。
-- [ ] 编辑实例提交与持久化回执相符。
-- [ ] 无仓库提升依赖、无 Studio 私有导入，两种宿主可各自卸载。
-- [ ] 同时打开两个宿主，切换项目后旧事件隔离。
-- [ ] 撤权后编辑失败且已提交历史仍可在原权限范围检查。
-- [ ] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
+- [x] 只读实例仅展示获准动作。
+- [x] 编辑实例提交与持久化回执相符。
+- [x] 无仓库提升依赖、无 Studio 私有导入，两种宿主可各自卸载。
+- [x] 同时打开两个宿主，切换项目后旧事件隔离。
+- [x] 撤权后编辑失败且已提交历史仍可在原权限范围检查。
+- [x] 真实浏览器下按 A 版执行主要路径、失败恢复、键盘访问与卸载检查。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M2 Ship 票 34。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed a8e8039bc7dec6568be801ec30a1191f1ccdc631 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 158a22e024425a2d146782eedb254098e6412c73 Standalone DOM and React browser tests.
+
+2026-12-15 PM integrated 158a22e024425a2d146782eedb254098e6412c73 PM independent and integrated test. CI 49615884622. Two clean DOM/React hosts, SDK and CLI on 43 positions, revocation retained draft, late response isolated.
