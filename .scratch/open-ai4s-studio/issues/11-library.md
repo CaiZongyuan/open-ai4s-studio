@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** library
 
-**Integrated commit:** -
+**Integrated commit:** 4652bd6386cb98415a3b4dd4eea20c1a1a99ee8a
 
 **阶段** M1 · LIB-01 · US-11  
 **验收依据** 计划 v0.5 §4.3–4.4、§5.4，Spec D02、D04 · T1、T3  
@@ -24,13 +24,13 @@
 
 ## Acceptance criteria
 
-- [ ] 单一持锁实例管理写入。
-- [ ] 关闭后另一实例可继续读取既有修订，事件序号单调。
-- [ ] 进程内调用无需启动监听器。
-- [ ] 同一目录不同路径、重复打开、另一进程争用和异常退出均最多一个写入者。
-- [ ] 未授权身份无法读取项目或其事件。
-- [ ] 独立进程加故障中断，再从公开入口重开同一工作区对账。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
+- [x] 单一持锁实例管理写入。
+- [x] 关闭后另一实例可继续读取既有修订，事件序号单调。
+- [x] 进程内调用无需启动监听器。
+- [x] 同一目录不同路径、重复打开、另一进程争用和异常退出均最多一个写入者。
+- [x] 未授权身份无法读取项目或其事件。
+- [x] 独立进程加故障中断，再从公开入口重开同一工作区对账。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M1 Ship 票 24。
 
 ## 复验与交接
 
@@ -49,3 +49,5 @@
 2026-12-15 PM claimed 2fa6471289284db2d74aab8e0450f31543868c65 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review d62d3d9ab1edfd30d8eb22944fefa1dc44a84e9a Lifecycle and access checks.
+
+2026-12-15 PM integrated d62d3d9ab1edfd30d8eb22944fefa1dc44a84e9a PM independent Standards and Spec review, CI 49563360404. 10/10 replay, alias contention, process death, cursor 2 to 3 and revoked permissions verified. Data access requires currentIdentity.
