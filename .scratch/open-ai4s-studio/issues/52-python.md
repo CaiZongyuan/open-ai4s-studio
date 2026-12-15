@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** python
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed d22ab558806df5ac00d5e610028dc03cc866efc4 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review e5f7e568517d2a6dd21c034e4a0f9a4d9daf7ef6 CPython wheel in isolated environment and cross-check with CLI.
