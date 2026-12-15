@@ -9,7 +9,7 @@ function describe(anchor) {
     (objectIds.length > 1 ? ' 等 ' + objectIds.length + ' 个位置' : '');
 }
 
-export function createEditor({ projectId, read, invoke, locate, setLevel }) {
+export function createEditor({ projectId, read, invoke, locate, setLevel, onSaved, onDraft }) {
   const form = $('#draft');
   const feedback = $('#feedback');
   const title = $('#title');
@@ -52,6 +52,7 @@ export function createEditor({ projectId, read, invoke, locate, setLevel }) {
   }
 
   function start(kind) {
+    onDraft?.(true);
     const measure = kind === 'measurement';
     draft = { kind, anchor: selected, previousLevel: $('#level').value };
     form.reset();
@@ -74,6 +75,7 @@ export function createEditor({ projectId, read, invoke, locate, setLevel }) {
   }
 
   function finish(message) {
+    onDraft?.(false);
     if (draft?.points) setLevel(draft.previousLevel);
     form.hidden = true;
     draft = undefined;
@@ -144,7 +146,7 @@ export function createEditor({ projectId, read, invoke, locate, setLevel }) {
       }
       const value = points ? ' · ' + output.value.toFixed(4) + ' Å' : '';
       finish('已保存' + labels[kind] + ' · v' + output.ref.revision + value + ' · 回执 ' + receipt.receiptId);
-      await refresh().catch(() => {
+      await (onSaved ? onSaved(result) : refresh()).catch(() => {
         if (!disposed && !draft) feedback.textContent += ' · 刷新失败，请重新加载';
       });
     } catch (error) {

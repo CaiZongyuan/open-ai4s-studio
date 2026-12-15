@@ -1,0 +1,21 @@
+{
+  "name": "@open-ai4s/studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@open-ai4s/server": "workspace:*",
+    "@open-ai4s/sdk": "workspace:*",
+    "@open-ai4s/molecular-viewer": "workspace:*",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/react": "0.1.0-beta.25",
+    "lucide-react": "0.544.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": { "esbuild": "0.27.4", "playwright": "1.66.0" }
+}
