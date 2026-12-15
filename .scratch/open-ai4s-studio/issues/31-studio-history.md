@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** studio-history
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-15 PM claimed 8b0da6d448a25db1e60869e0984198ef9c92bc70 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review 2729669db852c58f4e51a5f604f4140d6fdd01e9 Browser history and stale references.
