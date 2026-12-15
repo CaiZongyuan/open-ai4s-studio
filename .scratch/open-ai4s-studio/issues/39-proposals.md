@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** proposals
 
-**Integrated commit:** -
+**Integrated commit:** 78aba70681e5a573e3476ff92e83515db1983567
 
 **阶段** M3 · REVIEW-01 · US-39  
 **验收依据** 计划 v0.5 §5.4、§9.4、§13.2，Spec D08 · T1、T3  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 提交后内容固定，继续编辑产生独立草稿。
-- [ ] 新建使用原目标引用与锚点，更新使用被改产物自身修订，差异显示来源与作用范围。
-- [ ] 越界目标、无编辑意图、无权操作和篡改提议均拒绝。
-- [ ] 提交候选不改变正式内容，重试只产生一份固定提议。
-- [ ] 候选提交者和审阅者分开执行，用回执及历史核对正式内容变化。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
+- [x] 提交后内容固定，继续编辑产生独立草稿。
+- [x] 新建使用原目标引用与锚点，更新使用被改产物自身修订，差异显示来源与作用范围。
+- [x] 越界目标、无编辑意图、无权操作和篡改提议均拒绝。
+- [x] 提交候选不改变正式内容，重试只产生一份固定提议。
+- [x] 候选提交者和审阅者分开执行，用回执及历史核对正式内容变化。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M3 Ship 票 44。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-15 PM claimed c8001e6103d004c2f6eb3535784fe3f503b95f5a Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review d4ddaeeaac5998bc81c46c6f65d2fc309ffd619d Draft and proposal integrity review.
+
+2026-12-15 PM integrated d4ddaeeaac5998bc81c46c6f65d2fc309ffd619d Reviewer bootstrap checked fixed proposals, stale grants and digest. CI 49636517450. Combined mapping and proposal checks passed on 78aba70.
