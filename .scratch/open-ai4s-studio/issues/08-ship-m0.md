@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ship-m0
 
-**Integrated commit:** -
+**Integrated commit:** faa523062a88c3b5070171941fabe014766fb180
 
 **阶段** M0 · SHIP-M0 · US-08  
 **验收依据** 计划 v0.5 §15 M0 及对应阶段各票，Spec D11 · T1–T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 按 M0 分镜实录对象往返、场景恢复与性能结果，字幕标明独立对照和样本数量。
-- [ ] 展示一次无法定位或输入不可用的真实拒绝。
-- [ ] 缺测或阻塞项保留原状态，明确影响范围。
-- [ ] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
-- [ ] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
-- [ ] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
+- [x] 按 M0 分镜实录对象往返、场景恢复与性能结果，字幕标明独立对照和样本数量。
+- [x] 展示一次无法定位或输入不可用的真实拒绝。
+- [x] 缺测或阻塞项保留原状态，明确影响范围。
+- [x] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
+- [x] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
+- [x] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
 
 ## 录制顺序与旁白样例
 
@@ -52,3 +52,5 @@ M0 章节视频、配音、逐句字幕、来源索引及可重放的实验摘�
 2026-12-15 PM claimed 33a4a68e3fb12748e35738cdbecc2f9a43f04341 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 7718e9da696a9f85c349169eaa3546a633b58296 Media 90fb691 recorded from faa5230, reviewer baseline.
+
+2026-12-15 PM integrated 7718e9da696a9f85c349169eaa3546a633b58296 Recording faa5230. Independent review verified 5 chapters, 18 shots and 50 cues. GitHub MP4 SHA-256 505f8ae600184f095022540f911d8dc530f4cd8a5795e862bee607875c936700. https://github.com/CaiZongyuan/open-ai4s-studio/issues/8#issuecomment-7740142301
