@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { exportInput, exportOutput } from './project.js';
+import { exportInput, exportOutput, importInput, importOutput, projectInfo } from './project.js';
 import { createDraft, applyDraft, submitDraft, draft, candidate } from './proposals.js';
 import { comment, delivery, createComment, sendComment, listComments, deliveryRef, reply } from './comments.js';
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
@@ -56,6 +56,8 @@ const event = object({
 });
 
 export const operations = [
+  operation('project.import', 'Restore a verified offline project copy', 'import', ['project:import', 'project:create'],
+    importInput, importOutput, kinds, ['LIMIT_EXCEEDED', 'UNSUPPORTED_FORMAT', 'CANCELLED']),
   operation('project.export', 'Export a fixed project or selected revisions', 'export',
     ['project:read', 'project:export', 'artifact:read'], exportInput, exportOutput, kinds, ['CANCELLED']),
   operation('sequence.import', 'Import supplied sequence display records', 'import', ['artifact:read', 'artifact:write'],
@@ -88,7 +90,8 @@ export const operations = [
     object({}), object({ projects: z.array(project) })),
   operation('project.create', 'Create a project', 'workspace-admin', 'project:create',
     object({ name: text }), project),
-  operation('project.inspect', 'Inspect project metadata', 'read', 'project:read', scope, project),
+  operation('project.inspect', 'Inspect project metadata', 'read', 'project:read',
+    scope.extend({ includeHistory: z.boolean().optional() }), projectInfo),
   operation('artifact.list', 'List current artifact references', 'read', 'artifact:read',
     scope.extend({ kind: z.enum(kinds).optional() }), object({ refs: z.array(artifactRef) }), kinds),
   operation('artifact.get', 'Read one fixed revision', 'read', 'artifact:read', fixed, artifact, kinds),

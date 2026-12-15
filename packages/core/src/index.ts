@@ -171,10 +171,12 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     workspace: { inspect: () => operations.call('workspace.inspect', {}) },
     projects: {
+      import: (input: OperationInput<'project.import'>, options?: { idempotencyKey?: string; signal?: AbortSignal }) =>
+        operations.call('project.import', input, options),
       export: (input: OperationInput<'project.export'>, options?: { signal?: AbortSignal }) =>
         operations.call('project.export', input, options),
       list: () => operations.call('project.list', {}),
-      inspect: (input: OperationInput<'project.inspect'>) => operations.call('project.inspect', input),
+      inspect: (input: OperationInput<'project.inspect'>): OperationOutput<'project.inspect'> => operations.call('project.inspect', input),
       create: (input: OperationInput<'project.create'>, options: { idempotencyKey: string }) =>
         operations.call('project.create', input, options),
     },

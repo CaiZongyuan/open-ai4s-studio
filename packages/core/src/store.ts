@@ -11,6 +11,9 @@ import { deliveryQueue, deliverySchema } from './delivery.js';
 import { proposalSchema, proposalStore } from './proposals.js';
 import { decisionStore } from './decision.js';
 import { archiveStore, scopeArchive } from './archive.js';
+import { references } from './export.js';
+import type { loadPackage } from './import.js';
+import type { ProjectHistory } from '@open-ai4s/contracts';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -73,12 +76,17 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
       db.exec('CREATE TABLE workspace (id TEXT PRIMARY KEY) STRICT');
       db.prepare('INSERT INTO workspace VALUES (?)').run(randomUUID());
       db.exec('PRAGMA user_version = 2; COMMIT');
-    } else if (![2, 3, 4, 5, 6, 7].includes(Number(version))) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
+    } else if (![2, 3, 4, 5, 6, 7, 8].includes(Number(version))) fail('UNSUPPORTED_VERSION', 'Unsupported workspace schema.');
     if (Number(version) < 3) db.exec(jobSchema);
     if (Number(version) < 4) db.exec(commentSchema);
     if (Number(version) < 5) db.exec(deliverySchema);
     if (Number(version) < 6) db.exec(proposalSchema);
     if (Number(version) < 7) db.exec('BEGIN IMMEDIATE; ALTER TABLE candidate ADD COLUMN decision TEXT; PRAGMA user_version=7; COMMIT');
+    if (Number(version) < 8) db.exec(`BEGIN IMMEDIATE;
+      CREATE TABLE IF NOT EXISTS project_copy (
+        project_id TEXT PRIMARY KEY REFERENCES project, mapping TEXT NOT NULL, history TEXT NOT NULL
+      ) STRICT;
+      PRAGMA user_version=8; COMMIT`);
     const workspaceId = db.prepare('SELECT id FROM workspace').get()?.id;
     if (typeof workspaceId !== 'string') fail('INVALID_INPUT', 'Missing workspace identifier.');
     const files = assetFiles(workspace);
@@ -155,6 +163,49 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       if (!created.changes) fail('REVISION_CONFLICT', 'Project already exists.');
       return [];
     });
+  }
+
+  function replayProject(context: Context, requestDigest: string) {
+    const identity = requireIdentity(currentIdentity);
+    if (identity.actorId !== context.actorId) fail('PERMISSION_DENIED', 'Project importer changed.');
+    authorize(identity, 'project:import');
+    authorize(identity, 'project:create');
+    const receipt = previousReceipt(context, 'project.import', requestDigest);
+    if (!receipt) return;
+    const { imported } = inspectProject({ projectId: context.projectId, includeHistory: false });
+    if (!imported) fail('NOT_FOUND', 'Missing project identity mapping.');
+    return { output: imported, receipt };
+  }
+
+  function publishProject(context: Context, requestDigest: string, output: OperationOutput<'project.import'>,
+    archive: Awaited<ReturnType<typeof loadPackage>>) {
+    const previous = replayProject(context, requestDigest);
+    if (previous) return previous;
+    const { projectId } = context;
+    const receipt = commit(context, 'project.import', requestDigest, () => {
+      db.prepare('INSERT INTO project VALUES (?, ?)').run(projectId, archive.manifest.project.name);
+      for (const asset of archive.assets) files.place(asset);
+      for (const doc of archive.docs) {
+        if (doc.kind !== 'structure') {
+          appendRevision(projectId, doc);
+          continue;
+        }
+        const { id, revision, name, payload, provenance, assets } = doc;
+        const stored: StoredRevision = {
+          id, revision, name, parserVersion: payload.parserVersion, source: assets[0], index: assets[1],
+          details: { payload, actorId: provenance.actorId, createdAt: provenance.createdAt, requestDigest: provenance.parametersHash },
+        };
+        db.prepare('INSERT INTO revision VALUES (?, ?, ?, ?)').run(projectId, id, revision, JSON.stringify(stored));
+        for (const asset of assets) db.prepare('INSERT INTO asset_ref VALUES (?, ?, ?, ?)').run(projectId, id, revision, asset.sha256);
+      }
+      for (const comment of archive.history.comments) {
+        db.prepare('INSERT INTO comment VALUES (?, ?, ?)').run(projectId, comment.commentId, JSON.stringify({ ...comment, projectId }));
+      }
+      // Imported deliveries, decisions and drafts are never inserted into active local queues.
+      db.prepare('INSERT INTO project_copy VALUES (?, ?, ?)').run(projectId, JSON.stringify(output), JSON.stringify(archive.history));
+      return [];
+    });
+    return { output, receipt };
   }
 
   function replayImport(context: Context, requestDigest: string) {
@@ -429,11 +480,32 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       .all(projectId, Number(visible)).map(row => JSON.parse(String(row.content)));
   }
 
-  function inspectProject({ projectId }: { projectId: string }) {
-    check('project:read', projectId);
+  function inspectProject({ projectId, includeHistory }: OperationInput<'project.inspect'>): OperationOutput<'project.inspect'> {
+    const identity = check('project:read', projectId);
     const project = db.prepare('SELECT name FROM project WHERE project_id=?').get(projectId);
     if (!project) fail('NOT_FOUND', 'Unknown project.');
-    return { projectId, name: String(project.name) };
+    const info: OperationOutput<'project.inspect'> = { projectId, name: String(project.name) };
+    const copy = db.prepare('SELECT mapping, history FROM project_copy WHERE project_id=?').get(projectId);
+    if (!copy) return info;
+    const imported: OperationOutput<'project.import'> = JSON.parse(String(copy.mapping));
+    if (identity.can('artifact:read', projectId) && imported.refs.every(ref => identity.can('artifact:read', projectId, ref))) {
+      info.imported = imported;
+    }
+    if (includeHistory) {
+      for (const permission of ['artifact:read', 'comment:read', 'delivery:read', 'draft:read', 'candidate:read', 'events:read']) {
+        authorize(identity, permission, projectId);
+      }
+      const history: ProjectHistory = JSON.parse(String(copy.history));
+      for (const ref of references(history)) checkRead(identity, projectId, ref);
+      for (const draft of history.drafts) {
+        if (!identity.can('draft:read', projectId, draft.baseline)) fail('PERMISSION_DENIED', 'Draft history unavailable.');
+      }
+      for (const candidate of history.candidates) {
+        if (!identity.can('candidate:read', projectId, candidate.baseline)) fail('PERMISSION_DENIED', 'Review history unavailable.');
+      }
+      info.history = history;
+    }
+    return info;
   }
 
   function readEvents({ projectId, after }: { projectId: string; after: number }) {
@@ -475,7 +547,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   const decide = decisionStore(db, commit, drafts.get, appendRevision);
   return {
     store, jobs, discussion: records, deliveries, drafts, decide, archives: archiveStore(db, commit, appendRevision),
-    persistImport, replayImport, exportRows,
+    persistImport, replayImport, exportRows, replayProject, publishProject,
     readAssetRecord, readRevision, readIndex, evidenceRefs, saveDerived, saveMapping, saveResult, revise,
   };
 }

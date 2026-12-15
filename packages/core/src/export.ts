@@ -50,7 +50,8 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
   permit('project:export');
   permit('project:read');
   permit('artifact:read');
-  const project = storage.store.inspectProject({ projectId });
+  const { name, history: prior } = storage.store.inspectProject({ projectId, includeHistory: full });
+  const project = { name, projectId };
   const rows = storage.exportRows(projectId, full, includeComments);
   const roots = full ? rows.refs : input.refs!;
   const docs = new Map<string, Artifact>();
@@ -101,6 +102,16 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
     const receiptIds = new Set(history.receipts.map(item => item.receiptId));
     history.events = storage.store.readEvents({ projectId, after: 0 }).events.filter(event =>
       full || (event.receiptId && receiptIds.has(event.receiptId)));
+  }
+  // Keep past decisions and unsent work archival across repeated full transfers.
+  if (prior) {
+    history.drafts.unshift(...prior.drafts);
+    history.candidates.unshift(...prior.candidates);
+    history.decisions.unshift(...prior.decisions);
+    history.deliveries.unshift(...prior.deliveries);
+    history.snapshots.unshift(...prior.snapshots);
+    history.events.unshift(...prior.events);
+    history.receipts.unshift(...prior.receipts);
   }
   collect(references(history));
   const members = new Map<string, Buffer>();
