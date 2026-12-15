@@ -46,12 +46,40 @@ const envelope = z.strictObject({
   }),
 });
 
+const display = z.strictObject({
+  accession: text, source: text, version: text, numbering: text,
+  rows: z.array(z.strictObject({
+    rowId: text, number: text, label: text, chain: text.optional(), conformer: text.optional(), stereo: text.optional(),
+    position: z.tuple([z.number(), z.number()]).optional(),
+  })).min(1),
+});
+const sequence = display.extend({ kind: z.literal('sequence'), features: z.array(z.strictObject({
+  rowId: text, label: text,
+})).optional() });
+const chemical = display.extend({ kind: z.literal('chemical'), edges: z.array(z.strictObject({
+  from: text, to: text, label: text,
+})).optional() });
+export const displayFile = z.discriminatedUnion('kind', [sequence, chemical]);
+export const pair = z.strictObject({ rowId: text, objectId: text });
+export const mapping = z.strictObject({
+  from: artifactRef, to: artifactRef, direction: z.literal('resource-to-structure'), source: text, method: text,
+  pairs: z.array(pair), coverage: z.strictObject({ matched: z.int().nonnegative(), total: z.int().positive() }),
+  rows: z.array(z.discriminatedUnion('status', [
+    pair.extend({ status: z.literal('unique') }),
+    z.strictObject({ rowId: text, status: z.literal('missing'), reason: z.enum(['no-pair', 'unknown-object']) }),
+    z.strictObject({ rowId: text, status: z.literal('ambiguous'), reason: z.enum(['duplicate-row', 'multiple-pairs', 'reverse-collision']) }),
+  ])),
+});
+
 export const artifact = z.discriminatedUnion('kind', [
   envelope.extend({ kind: z.literal('structure'), payload: structure }),
   envelope.extend({ kind: z.literal('selection'), payload: selection }),
   envelope.extend({ kind: z.literal('annotation'), payload: annotation }),
   envelope.extend({ kind: z.literal('measurement'), payload: measurement }),
   envelope.extend({ kind: z.literal('scene'), payload: scene }),
+  envelope.extend({ kind: z.literal('sequence'), payload: sequence }),
+  envelope.extend({ kind: z.literal('chemical'), payload: chemical }),
+  envelope.extend({ kind: z.literal('mapping'), payload: mapping }),
 ]);
 export const kinds = artifact.options.map(schema => schema.shape.kind.value);
 export const errorCode = z.enum([

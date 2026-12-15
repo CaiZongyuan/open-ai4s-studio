@@ -3,7 +3,7 @@ import { comment, delivery, createComment, sendComment, listComments } from './c
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
-  project, receipt, revision, scene, selection, structure, text,
+  project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256,
   type Artifact, type OperationError,
 } from './schemas.js';
 
@@ -23,7 +23,7 @@ function operation<const Id extends string, Input, Output>(
   input: z.ZodType<Input>, output: z.ZodType<Output>, kinds: Kind[] = [], errors: Code[] = [],
 ) {
   const errorCodes: Code[] = ['INVALID_INPUT', 'NOT_FOUND', 'PERMISSION_DENIED', ...errors];
-  const mode: OperationDescription['mode'] = effect === 'import' ? 'job' : 'sync';
+  const mode: OperationDescription['mode'] = id === 'structure.import' ? 'job' : 'sync';
   const permissions = typeof required === 'string' ? [required] : required;
   return { id, version: '1.0.0' as const, description, effect, permissions, mode, errorCodes, kinds, input, output };
 }
@@ -34,6 +34,8 @@ const discovery = scope.partial();
 const fixed = scope.extend({ ref: artifactRef });
 const update = scope.extend({ id: text, expectedRevision: revision });
 const named = scope.extend({ name: text });
+const displayImport = named.extend({ structure: artifactRef, file: text, sha256, method: text, pairs: z.array(pair) });
+const imported = object({ ref: artifactRef, mapping: artifactRef });
 const committed = object({ ref: artifactRef });
 const unresolved: Code[] = ['UNRESOLVED_SELECTION', 'AMBIGUOUS_MAPPING'];
 const jobRef = scope.extend({ jobId: text });
@@ -49,6 +51,12 @@ const event = object({
 });
 
 export const operations = [
+  operation('sequence.import', 'Import supplied sequence display records', 'import', ['artifact:read', 'artifact:write'],
+    displayImport, imported, ['sequence', 'mapping'], ['LIMIT_EXCEEDED']),
+  operation('chemical.import', 'Import supplied component display records', 'import', ['artifact:read', 'artifact:write'],
+    displayImport, imported, ['chemical', 'mapping'], ['LIMIT_EXCEEDED']),
+  operation('mapping.inspect', 'Read explicit links for pinned endpoints', 'read', 'artifact:read',
+    fixed.extend({ from: artifactRef.optional(), to: artifactRef.optional() }), mapping, ['mapping'], ['REVISION_CONFLICT']),
   operation('operation.list', 'List authorized operations', 'read', 'operation:read',
     discovery, object({ operations: z.array(description) })),
   operation('operation.describe', 'Read a versioned operation schema', 'read', 'operation:read',

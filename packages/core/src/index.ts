@@ -52,6 +52,18 @@ export async function createCore({ workspace, currentIdentity }: {
     },
     store: storage.store,
     uploads: { stage: registry.stage },
+    sequences: {
+      import: (input: OperationInput<'sequence.import'>, options: { idempotencyKey: string }) =>
+        operations.call('sequence.import', input, options),
+    },
+    chemicals: {
+      import: (input: OperationInput<'chemical.import'>, options: { idempotencyKey: string }) =>
+        operations.call('chemical.import', input, options),
+    },
+    mappings: {
+      inspect: (input: OperationInput<'mapping.inspect'>): OperationOutput<'mapping.inspect'> =>
+        operations.call('mapping.inspect', input),
+    },
     comments: {
       create: (input: OperationInput<'comment.create'>, options: { idempotencyKey: string }): OperationOutput<'comment.create'> =>
         operations.call('comment.create', input, options),

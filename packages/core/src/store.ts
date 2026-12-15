@@ -207,6 +207,35 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
     return [{ id, revision }];
   }
 
+  function saveMapping(context: Context, name: string, requestDigest: string, original: ImportAsset,
+    payload: Extract<Artifact, { kind: 'sequence' | 'chemical' }>['payload'], links: Omit<OperationOutput<'mapping.inspect'>, 'from'>) {
+    const { projectId, actorId } = context;
+    check('artifact:read', projectId, actorId);
+    check('artifact:write', projectId, actorId);
+    requireText(name);
+    const operationId = payload.kind + '.import';
+    return commit(context, operationId, requestDigest, () => {
+      const from = { id: randomUUID(), revision: 1 };
+      const mapping = { id: randomUUID(), revision: 1 };
+      const provenance = { actorId, createdAt: new Date().toISOString(), operationId,
+        operationVersion: '1.0.0', parametersHash: requestDigest };
+      files.place(original);
+      const resource = payload.kind === 'sequence'
+        ? { kind: 'sequence' as const, payload }
+        : { kind: 'chemical' as const, payload };
+      appendRevision(projectId, {
+        ...from, schemaVersion: 1, name, ...resource, sources: [], assets: [describe(original)],
+        provenance: { ...provenance, inputs: [] },
+      });
+      const sources = [from, links.to];
+      appendRevision(projectId, {
+        ...mapping, schemaVersion: 1, name: name + ' mapping', kind: 'mapping', sources, assets: [],
+        payload: { from, ...links }, provenance: { ...provenance, inputs: sources },
+      });
+      return [from, mapping];
+    });
+  }
+
   function saveDerived(context: Context, name: string, record: { engineVersion: string } &
     (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'>)) {
     const { projectId, actorId } = context;
@@ -355,7 +384,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, current
   };
   return {
     store, jobs, discussion: discussion(db, commit), persistImport, replayImport,
-    readAssetRecord, readRevision, readIndex, saveDerived, revise,
+    readAssetRecord, readRevision, readIndex, saveDerived, saveMapping, revise,
   };
 }
 

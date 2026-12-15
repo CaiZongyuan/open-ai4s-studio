@@ -9,6 +9,7 @@ import type { openStore } from './store.js';
 import { ingestion } from './ingest.js';
 import { resolveSelection } from './selection.js';
 import { measure } from './measurement.js';
+import { mappingOperations } from './mapping.js';
 import { comments } from './comments.js';
 import { observations } from './observation.js';
 import { viewerBridge } from './viewer.js';
@@ -122,6 +123,10 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   bind('job.cancel', (input, _identity, options) => storage.jobs.cancel(input, options.idempotencyKey));
 
   const ingest = ingestion(storage, currentIdentity);
+  const mappings = mappingOperations(storage);
+  bind('sequence.import', mappings.importer('sequence'));
+  bind('chemical.import', mappings.importer('chemical'));
+  bind('mapping.inspect', (input, identity) => ({ output: mappings.inspect(input, identity) }));
   bind('artifact.list', ({ projectId, kind }) => ({ output: { refs: store.listArtifacts(projectId, true, kind) } }));
   bind('artifact.get', input => ({ output: ingest.get(input) }));
   bind('asset.read', input => ({ output: ingest.read(input) }));
