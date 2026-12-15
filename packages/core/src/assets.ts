@@ -12,7 +12,7 @@ export type ImportAsset = {
 };
 
 export function fail(code: string, message: string): never {
-  throw Object.assign(new Error(message), { code });
+  throw Object.assign(new Error(message), { code, missing: [] });
 }
 
 export function digest(bytes: Uint8Array | string) {

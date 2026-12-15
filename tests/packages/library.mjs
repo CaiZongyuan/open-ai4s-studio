@@ -12,6 +12,10 @@ if (process.argv[2] === 'busy') {
   console.log('Library refused a second writer with WORKSPACE_BUSY');
 } else {
   const core = await opening;
+  const catalog = core.operations.list();
+  assert.ok(catalog.operations.some(operation => operation.id === 'project.create'));
+  assert.deepEqual(core.operations.call('workspace.inspect', {}), core.workspace.inspect());
+  console.log('Installed operations', catalog.operations.map(item => item.id));
   const receipt = core.store.createProject({ projectId, actorId: admin.actorId, idempotencyKey: 'demo' }, 'Demo');
   assert.equal(core.projects.inspect({ projectId }).name, 'Demo');
   const { cursor } = core.events.read({ projectId, after: 0 });

@@ -23,10 +23,12 @@ function install(unit, source) {
   const manifest = { private: true, dependencies: { [name]: 'file:../' + unit + '.tgz' } };
   writeFileSync(join(cwd, 'package.json'), JSON.stringify(manifest));
   // Resolve the unpublished transitive dependency without installing Core at the top level.
-  const settings = ['hoist: false', 'autoInstallPeers: false', 'packageImportMethod: copy'];
+  const settings = ['hoist: false', 'autoInstallPeers: false', 'packageImportMethod: copy', 'overrides:'];
+  const contracts = JSON.parse(readFileSync('packages/contracts/package.json'));
+  settings.push('  "@open-ai4s/contracts@' + contracts.version + '": file:../contracts.tgz');
   if (unit === 'server') {
     const { version } = JSON.parse(readFileSync('packages/core/package.json'));
-    settings.push('overrides:', '  "@open-ai4s/core@' + version + '": file:../core.tgz');
+    settings.push('  "@open-ai4s/core@' + version + '": file:../core.tgz');
   }
   writeFileSync(join(cwd, 'pnpm-workspace.yaml'), settings.join('\n'));
   execFileSync(process.execPath, [pnpm, 'install', '--prod', '--ignore-scripts', '--no-frozen-lockfile'], {
@@ -90,6 +92,9 @@ async function checkService(cwd, library) {
 
 try {
   console.log(process.platform, process.arch, process.version, 'SQLite', process.versions.sqlite);
+  execFileSync(process.execPath, [pnpm, 'pack', '--out', join(root, 'contracts.tgz')], {
+    cwd: 'packages/contracts', stdio: 'inherit',
+  });
   const library = install('core', 'packages/core');
   const server = install('server', 'apps/server');
   copyFileSync('tests/packages/library.mjs', join(library, 'library.mjs'));

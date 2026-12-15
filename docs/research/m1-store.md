@@ -36,7 +36,7 @@ try {
 
 ## #10 导入与中断
 
-原始文件和已解析索引各自携带长度、媒体类型和 SHA-256。写入时先核对摘要和字节长度，再在同一文件系统中从 staging 原子移入 assets。两个项目可指向同一份字节，修订和资产引用各自受项目约束。core.sqlite 的 user_version 为 1。一次事务发布修订、资产引用、事件和回执。重开时在持锁状态回收超过 24 小时的临时文件及无引用资产。
+原始文件和已解析索引各自携带长度、媒体类型和 SHA-256。写入时先核对摘要和字节长度，再在同一文件系统中从 staging 原子移入 assets。两个项目可指向同一份字节，修订和资产引用各自受项目约束。一次事务发布修订、资产引用、事件和回执。重开时在持锁状态回收超过 24 小时的临时文件及无引用资产。
 
 | 子进程停止位置 | 重开后的预期与 Windows x64 实测 |
 | --- | --- |
@@ -45,3 +45,22 @@ try {
 | SQLite 提交后、调用返回前 | 新旧导入都可读，重试返回相同回执和事件序号 |
 
 测试使用 1HHO 和 1AKE 的真实档案与 archive-v1 索引。子进程在指定位置强制终止，父进程清空缓存后用 Core 重新打开并逐字节核对，再将文件时间回拨以复验保留期。此处覆盖进程中断，整机断电和网络文件系统待测。
+
+## #12 发现和调用
+
+Core 首次打开 v1 工作区时，在持锁事务中为工作区分配随机 ID 并升级到 v2。授权由宿主的 currentIdentity 回调提供。管理员可通过以下调用创建项目并检查持久化回执。操作版本默认 1.0.0。
+
+~~~js
+const options = { version: '1.0.0', idempotencyKey: 'demo-create-1' };
+const input = { name: 'Demo' };
+const { output, receipt } = core.operations.invoke('project.create', input, options);
+const { projectId } = output;
+console.log(receipt, core.projects.create(input, options));
+console.log(core.operations.list({ projectId }));
+console.log(core.operations.describe({ projectId, id: 'project.inspect', version: options.version }));
+console.log(core.operations.call('project.inspect', { projectId }), core.projects.inspect({ projectId }));
+~~~
+
+call 返回契约输出，invoke 同时提供回执。项目创建以工作区 ID、调用者和幂等键确定项目 ID。使用相同身份和参数重试会读回原项目和回执。操作目录仅包含当前已绑定且授权的定义。项目读者需要 operation:read 和 project:read 发现项目操作，事件读取另需 events:read。撤权后旧描述失效。
+
+在独立安装测试之后执行 `node --test packages/core/test/registry.mjs`。#24 可录制管理员与读者的目录差异、撤权后的重试拒绝、测试处理器绑定和 v1 工作区迁移。测试通过内部注册入口为 artifact.list 临时绑定处理器，正式产物读取由 #13 负责。
