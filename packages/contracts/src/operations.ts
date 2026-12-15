@@ -4,7 +4,7 @@ import { comment, delivery, createComment, sendComment, listComments, deliveryRe
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
-  project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256,
+  project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256, decision,
   type Artifact, type OperationError,
 } from './schemas.js';
 
@@ -32,6 +32,7 @@ function operation<const Id extends string, Input, Output>(
 const object = z.strictObject;
 const drafting: [string, ...string[]] = ['artifact:read', 'comment:read', 'delivery:read', 'draft:write'];
 const scope = object({ projectId: text });
+const review = scope.extend({ candidateId: text, digest: sha256 });
 const discovery = scope.partial();
 const fixed = scope.extend({ ref: artifactRef });
 const update = scope.extend({ id: text, expectedRevision: revision });
@@ -131,6 +132,12 @@ export const operations = [
     applyDraft, object({ draft }), ['annotation', 'scene'], ['REVISION_CONFLICT']),
   operation('draft.submit', 'Submit a verified immutable proposal', 'draft-write', [...drafting, 'draft:submit'],
     submitDraft, object({ candidate }), ['annotation', 'scene'], ['REVISION_CONFLICT']),
+  operation('candidate.accept', 'Accept a reviewed proposal', 'commit',
+    ['candidate:review', 'candidate:read', 'artifact:read', 'artifact:write'], review, object({ decision }),
+    ['annotation', 'scene'], ['REVISION_CONFLICT', 'CANDIDATE_ALREADY_DECIDED', 'UNRESOLVED_SELECTION']),
+  operation('candidate.reject', 'Retain the proposal and reason for rejection', 'commit',
+    ['candidate:review', 'candidate:read', 'artifact:read'], review.extend({ reason: z.string().trim().min(1) }),
+    object({ decision }), ['annotation', 'scene'], ['CANDIDATE_ALREADY_DECIDED']),
 ] as const;
 
 export type OperationId = typeof operations[number]['id'];

@@ -12,6 +12,7 @@ import { measure } from './measurement.js';
 import { mappingOperations } from './mapping.js';
 import { comments } from './comments.js';
 import { proposals } from './proposals.js';
+import { reviewer } from './decision.js';
 import { observations } from './observation.js';
 import { viewerBridge } from './viewer.js';
 import { diff, sceneSources } from './history.js';
@@ -75,6 +76,7 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
 
   function allowed(identity: Identity, description: OperationDescription, projectId?: string) {
     const { id, permissions } = description;
+    if (id.startsWith('candidate.') && !reviewer(identity)) return false;
     const scope = ['workspace.inspect', 'project.list', 'project.create'].includes(id) ? undefined : projectId;
     if (permissions.every(permission => identity.can(permission, scope) === true)) return true;
     // An actor may be allowed to list only individual projects.
@@ -213,6 +215,17 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
   });
   bind('comment.list', (input, identity) => ({ output: discussion.list(input, identity) }));
   const drafts = proposals(storage);
+  function validate(candidate: OperationOutput<'draft.submit'>['candidate']) {
+    const { projectId, baseline, anchor } = candidate;
+    resolveSelection(storage, { projectId, anchor });
+    for (const ref of candidate.references) ingest.get({ projectId, ref });
+    const target = ingest.get({ projectId, ref: baseline });
+    if (target.kind === 'scene') sceneSources(ingest.get, projectId, target.payload);
+  }
+  bind('candidate.accept', (input, identity, options) =>
+    storage.decide(input, identity, options.idempotencyKey ?? '', packageInfo.version, validate));
+  bind('candidate.reject', (input, identity, options) =>
+    storage.decide(input, identity, options.idempotencyKey ?? '', packageInfo.version, validate));
   bind('draft.create', (input, identity, options) => drafts.write(input, identity, options.idempotencyKey ?? ''));
   bind('draft.apply', (input, identity, options) => drafts.write(input, identity, options.idempotencyKey ?? ''));
   bind('draft.submit', (input, identity, options) => drafts.submit(input, identity, options.idempotencyKey ?? ''));

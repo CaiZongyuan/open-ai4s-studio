@@ -70,4 +70,6 @@ export const examples = {
     action: 'update', kind: 'scene', target: first, display: { color: 'blue' },
   } },
   'draft.submit': { ...scope, draftId: 'draft', expectedRevision: 2, digest: 'a'.repeat(64) },
+  'candidate.accept': { ...scope, candidateId: 'candidate', digest: 'a'.repeat(64) },
+  'candidate.reject': { ...scope, candidateId: 'candidate', digest: 'a'.repeat(64), reason: 'Needs context' },
 };

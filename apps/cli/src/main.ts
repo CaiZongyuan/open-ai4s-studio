@@ -152,7 +152,7 @@ main().catch(error => {
   const invalidArgs = String(error.code).startsWith('ERR_PARSE_ARGS');
   const code = invalidArgs ? 'INVALID_INPUT' : error.code ?? 'SERVICE_UNAVAILABLE';
   const message = code === 'WORKSPACE_BUSY' ? 'Ask the host to mount its service or release the workspace, then retry.' : error.message;
-  const detail = { code, message, missing: error.missing ?? [], conflict: error.conflict };
+  const detail = { code, message, missing: error.missing ?? [], conflict: error.conflict, decision: error.decision };
   console.error(process.argv.includes('--json') ? JSON.stringify({ error: detail }) : code + ' ' + message);
   const exits: Record<string, number> = { INVALID_INPUT: 2, WORKSPACE_BUSY: 3, PERMISSION_DENIED: 4 };
   process.exitCode = exits[code] ?? 1;

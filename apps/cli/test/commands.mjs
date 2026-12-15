@@ -62,7 +62,7 @@ try {
   assert.deepEqual((await command(['project', 'list'])).output.projects, [saved.output]);
   const catalog = await command(['operation', 'list', '--project', projectId]);
   const ids = catalog.output.operations.map(op => op.id);
-  assert.deepEqual(ids.sort(), operations.map(op => op.id).sort());
+  assert.deepEqual(ids.sort(), operations.filter(op => !op.id.startsWith('candidate.')).map(op => op.id).sort());
   const entry = await command(['operation', 'describe', 'selection.get', '--project', projectId]);
   assert.deepEqual(entry.output, catalog.output.operations.find(op => op.id === 'selection.get'));
   const imported = await command(['structure', 'import', '1HHO.cif', '--project', projectId]);

@@ -9,7 +9,7 @@ const statusByCode = {
   INVALID_INPUT: 400, NOT_FOUND: 404, PERMISSION_DENIED: 403, REVISION_CONFLICT: 409,
   WORKSPACE_BUSY: 409, CANCELLED: 409, LIMIT_EXCEEDED: 413, FRAME_MISMATCH: 422,
   UNSUPPORTED_FORMAT: 422, UNSUPPORTED_ASSEMBLY: 422, UNRESOLVED_SELECTION: 422, AMBIGUOUS_MAPPING: 422,
-  VIEWER_UNAVAILABLE: 503,
+  VIEWER_UNAVAILABLE: 503, CANDIDATE_ALREADY_DECIDED: 409,
 };
 
 function reject(code: keyof typeof statusByCode, message: string): never {
@@ -49,7 +49,8 @@ export function routes(core: Core, connection: Connection, actorId: string, limi
       const code = cause.code as keyof typeof statusByCode;
       const missing = 'missing' in cause ? cause.missing : [];
       const conflict = 'conflict' in cause ? cause.conflict : undefined;
-      return Response.json({ error: { code, message: cause.message, missing, conflict } }, { status: statusByCode[code] });
+      const decision = 'decision' in cause ? cause.decision : undefined;
+      return Response.json({ error: { code, message: cause.message, missing, conflict, decision } }, { status: statusByCode[code] });
     }
     return c.json({ error: { code: 'INVALID_INPUT', message: 'Could not process this request.', missing: [] } }, 400);
   });

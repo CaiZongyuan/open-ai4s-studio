@@ -89,7 +89,8 @@ export function proposalStore(db: DatabaseSync, commit: Commit) {
       const candidate: Candidate = {
         ...draft, candidateId: randomUUID(), submittedAt: new Date().toISOString(), status: 'submitted',
       };
-      db.prepare('INSERT INTO candidate VALUES (?, ?, ?, ?, ?, ?, ?)')
+      db.prepare(`INSERT INTO candidate(project_id, candidate_id, delivery_id, status, draft_id, revision, content)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`)
         .run(projectId, candidate.candidateId, draft.deliveryId, candidate.status, draftId, expectedRevision, JSON.stringify(candidate));
       return [];
     });
@@ -99,10 +100,22 @@ export function proposalStore(db: DatabaseSync, commit: Commit) {
   }
 
   function list(projectId: string, deliveryId: string) {
-    return db.prepare('SELECT content, status FROM candidate WHERE project_id=? AND delivery_id=? ORDER BY rowid')
-      .all(projectId, deliveryId).map(row => ({ ...decode(String(row.content)), status: row.status as Candidate['status'] }));
+    return db.prepare('SELECT candidate_id FROM candidate WHERE project_id=? AND delivery_id=? ORDER BY rowid')
+      .all(projectId, deliveryId).map(row => get(projectId, String(row.candidate_id)));
   }
-  return { read, save, submit, list };
+  function get(projectId: string, candidateId: string): Candidate {
+    const row = db.prepare('SELECT content, status, decision FROM candidate WHERE project_id=? AND candidate_id=?')
+      .get(projectId, candidateId);
+    if (!row) fail('NOT_FOUND', 'Unknown candidate in this project.', ['candidateId']);
+    const candidate = decode(String(row.content));
+    if (candidate.projectId !== projectId || candidate.candidateId !== candidateId) {
+      fail('INVALID_INPUT', 'Candidate reference changed.', ['candidateId']);
+    }
+    candidate.status = row.status as Candidate['status'];
+    if (row.decision) candidate.decision = JSON.parse(String(row.decision));
+    return candidate;
+  }
+  return { read, save, submit, list, get };
 }
 
 export function proposals(storage: ReturnType<typeof openStore>) {

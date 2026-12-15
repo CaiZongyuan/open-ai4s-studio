@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { artifactRef, molecularAnchor, revision, sha256, text } from './schemas.js';
+import { artifactRef, decision, molecularAnchor, revision, sha256, text } from './schemas.js';
 
 const message = z.string().trim().min(1);
 const change = z.union([
@@ -20,4 +20,5 @@ export const draft = createDraft.extend({
 });
 export const candidate = draft.extend({
   candidateId: text, submittedAt: z.iso.datetime(), status: z.enum(['submitted', 'accepted', 'rejected']),
+  decision: decision.optional(),
 });
