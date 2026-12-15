@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** release-agent
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-15 PM claimed 60653fc3602f954f44d66d895d50c9d921970ca8 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-15 PM in-review e69b6f4198562c084f7b6a29d4835f0a690b32f9 Packaged skill transport and archived real-host evidence.
