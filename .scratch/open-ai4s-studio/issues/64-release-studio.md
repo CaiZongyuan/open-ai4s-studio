@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** release-studio
 
-**Integrated commit:** -
+**Integrated commit:** ebac042a94088508aba05e6094c00312e5cd5352
 
 **阶段** M5 · REL-04 · US-64  
 **验收依据** 计划 v0.5 §15 M5、附录 A.2，Spec D11 · T1–T4  
@@ -24,11 +24,11 @@
 
 ## Acceptance criteria
 
-- [ ] 重做 A 版关键交互、联动、评论回看、两种包恢复、独立宿主编辑和提交回执，保存桌面及窄屏截图。
-- [ ] 清空缓存和外网后打开案例，检查无 CDN 依赖。
-- [ ] 撤权、错误来源、迟到事件及缺失映射均有恢复路径，原型控件和模拟会话不可冒充实际功能。
-- [ ] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 重做 A 版关键交互、联动、评论回看、两种包恢复、独立宿主编辑和提交回执，保存桌面及窄屏截图。
+- [x] 清空缓存和外网后打开案例，检查无 CDN 依赖。
+- [x] 撤权、错误来源、迟到事件及缺失映射均有恢复路径，原型控件和模拟会话不可冒充实际功能。
+- [x] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -47,3 +47,5 @@
 2026-12-15 PM claimed 77394a23cf6d7617dc876faef06f54d01a24e1e1 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-15 PM in-review 038d50a3031a2850c5d4bcf60176dddb199ecf3e Review standalone Studio asset, iframe and offline replay.
+
+2026-12-16 PM integrated 038d50a3031a2850c5d4bcf60176dddb199ecf3e Reviewer fixtures and CI 49679100032. Studio candidate built at ebac042. Isolated reload, three cases, two scopes, iframe and 0 external HTTP requests.
