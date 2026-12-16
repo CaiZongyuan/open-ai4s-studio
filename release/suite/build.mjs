@@ -13,7 +13,7 @@ const pins = {
   61: '34fa3dff4839d278ab4e631fa09be441c2e177fe11c16ff0e280a9a15f639d26',
   62: '64804ccf0372e6409eb6a48d93f575d55ccc30109bdf7bbc6aeb68dcd1be4139',
   63: '4b5df63e96dd4ab671b25b51851952c5e3b24aab45cd1a9c7f0f195ad8880093',
-  64: '572472d039dbc0d7b944c777885c6a491abf98a65d2350f56d265a2792787bc3',
+  64: 'bdaf3637360df85a91ee84d2ff0956ef7bee5287605fae69d6f6f1bdfb52c389',
   65: '7fde4e4f8c4b8bc7f17bb2bb3e5f1884916c63533e566963e38140f051838a8a',
 };
 const routes = {
@@ -36,7 +36,7 @@ function include(path, original) {
 try {
   const candidates = {};
   for (const [id, hash] of Object.entries(pins)) {
-    const dir = join(source, id, 'pm-integrated');
+    const dir = join(source, id, id === '64' ? '26711fa' : 'pm-integrated');
     const path = id + '/manifest.json';
     include(path, join(dir, 'manifest.json'));
     assert.equal(files[path], hash, '#' + id + ' changed. Revalidate consumers before updating pins.');

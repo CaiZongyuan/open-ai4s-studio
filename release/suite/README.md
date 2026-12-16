@@ -1,6 +1,8 @@
 # Open AI4S Studio 1.0.0-rc.1 联合验收
 
-在仓库执行 node release/suite/build.mjs M5_DIR NEW_DIR，输入目录包含 61 至 65 的 pm-integrated、60/pm-review/metrics.csv 与 prior-videos.json。将整个输出目录复制到另一环境。先向交付方核对 manifest.json 的 SHA-256，然后进入候选目录运行 node verify.mjs 核对发行物、协议、SBOM、能力、归档解析器与六种受控失败。每个目录的 README.md 给出独立安装方式。第一方 UNLICENSED，公开分发许可和正式 v1.0 验收待定。
+在仓库执行 node release/suite/build.mjs M5_DIR NEW_DIR，输入目录包含 61、62、63、65 的 pm-integrated、64/26711fa、60/pm-review/metrics.csv 与 prior-videos.json。将整个输出目录复制到另一环境。先向交付方核对 manifest.json 的 SHA-256，然后进入候选目录运行 node verify.mjs 核对发行物、协议、SBOM、能力、归档解析器与六种受控失败。每个目录的 README.md 给出独立安装方式。第一方 UNLICENSED，公开分发许可和正式 v1.0 验收待定。
+
+首次联合重放中，慢加载的 iframe 在 400 毫秒授权到期后停留在等待界面。原版本保存在 64/pm-integrated，清单内 #64 的 CI 49679100032 对应该版本。修复版 26711fa 增加延迟加载与正常到期测试，在 64/evidence/report.txt 中核对授权到期前后的两条路径。
 
 使用 Node 24.18、pnpm 11.22、uv、Python 3.13、Chrome、tar。首次需要第三方依赖源或缓存，预先用 pnpm 在空目录安装 playwright@1.66.0 和配套录像工具（pnpm exec playwright install ffmpeg）。在候选目录执行 pnpm run replay 新报告目录绝对路径。此过程创建独立临时环境，检查离线最小宿主、外部 SDK 导入、Studio 打开、复制完整包和恢复同一引用。transfer.json 记录两个工作区的身份、固定修订和包摘要，当前机的两个目录用于联合回归。跨机证据见 manifest.json 中 #56 对应的 GitHub Actions 49659825014，两个 Linux 运行器完成传递与离线回读。
 
