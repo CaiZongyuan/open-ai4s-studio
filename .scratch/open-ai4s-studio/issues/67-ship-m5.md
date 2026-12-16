@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** in-review
 
 **Owner:** ship-m5
 
@@ -52,3 +52,5 @@ M5 成片、字幕、配音、版本与哈希索引、六阶段播放目录及�
 ## Comments
 
 2026-12-16 PM claimed d5d79b487a85af0f6bd0fae9a75d464f5bd21870 Isolated branch and worktree per dispatch.json. Evidence outside repository.
+
+2026-12-16 PM in-review 6284a3d9600c80bf303508e1ee4eb448788611c5 PM verified 7 chapters and 105 subtitle cues, GitHub copy and six-stage index.
