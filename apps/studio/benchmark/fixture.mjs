@@ -7,7 +7,7 @@ import { startStudio } from '../server.mjs';
 import plan from './plan.json' with { type: 'json' };
 
 export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-export const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+export const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
 export const key = idempotencyKey => ({ idempotencyKey });
 export const permissions = ['operation:read', 'artifact:read', 'asset:read', 'project:read', 'comment:read', 'delivery:read',
   'delivery:receive', 'delivery:acknowledge', 'draft:write', 'draft:submit', 'viewer:snapshot'];

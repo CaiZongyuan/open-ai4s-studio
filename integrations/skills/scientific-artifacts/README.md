@@ -4,7 +4,7 @@
 
 ## 安装与复验
 
-维护者在仓库根执行 pnpm install --frozen-lockfile，再执行 pnpm --dir integrations/skills/scientific-artifacts run release:candidate D:/evidence/agent-rc，目标使用新的绝对目录。维护者可通过 node release/agent/evidence.mjs CLAUDE_DIR CODEX_DIR 重算脱敏清单，两个目录分别指向 #43 和 #58 已核验的连续录制与回执。
+维护者在仓库根执行 pnpm install --frozen-lockfile，再执行 pnpm --dir integrations/skills/scientific-artifacts run release:candidate D:/evidence/agent-rc，目标使用新的绝对目录。维护者可通过 node tools/release/agent/evidence.mjs CLAUDE_DIR CODEX_DIR 重算脱敏清单，两个目录分别指向 #43 和 #58 已核验的连续录制与回执。
 
 收到发行目录后执行 pnpm run replay。脚本检查全部文件和六个归档的摘要，在临时空目录用本地覆盖项安装 Skill 及配套包。第三方依赖需要可用的 npm 源或 pnpm 缓存。安装后的 Skill 位于 node_modules/@open-ai4s/scientific-artifacts，包含 SKILL.md、adapter.mjs 和 compatibility.json。配套 check.mjs 提供可运行的最小宿主。验证完成后清理临时目录。
 

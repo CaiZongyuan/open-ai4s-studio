@@ -15,7 +15,7 @@ const alice = human('alice');
 const bob = human('bob');
 const agent = { actorId: 'agent', actorType: 'agent', hostId: 'host', sessionId: 'session', can: () => true };
 const denied = { code: 'PERMISSION_DENIED' };
-const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
 const create = { action: 'create', kind: 'annotation', name: 'New', text: 'Suggested', label: 'Site' };
 
 async function setup(t) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadStructure } from '@open-ai4s/identity';
 
-const fixtures = new URL('../../../fixtures/', import.meta.url);
+const fixtures = new URL('../../../examples/fixtures/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', fixtures), 'utf8'));
 const reference = await readFile(process.argv[2], 'utf8');
 const rows = reference.trim().split('\n').map(line => JSON.parse(line));

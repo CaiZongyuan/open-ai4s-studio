@@ -19,7 +19,7 @@ async function exercise(browser, service, sdk) {
   const { url, workspaceId, token, expiresAt } = service;
   const connection = { url, workspaceId, token, expiresAt };
   const projects = [];
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   for (const name of ['A', 'B']) {
     const { projectId } = await sdk.projects.create({ name }, { idempotencyKey: name });
     const { uploadId } = await sdk.uploads.stage({ projectId, bytes });

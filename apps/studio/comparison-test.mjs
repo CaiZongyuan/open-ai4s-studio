@@ -26,7 +26,7 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 const button = name => page.getByRole('button', { name, exact: true });
 const { projectId } = await sdk.projects.create({ name: '1HHO 归档对照' }, key('project'));
 async function load(name, format, records) {
-  const bytes = await readFile('../../fixtures/data/' + name);
+  const bytes = await readFile('../../examples/fixtures/data/' + name);
   const upload = await sdk.uploads.stage({ projectId, bytes });
   const { receipt } = await sdk.operations.invoke('structure.import', { projectId, ...upload, format, name }, key(name));
   const [ref] = receipt.resultRefs;

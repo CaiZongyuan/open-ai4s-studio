@@ -1,4 +1,21 @@
 # Local PM worktrees have their own Git metadata and build outputs.
 /.worktrees/
+/.scratch/
+/artifacts/
+.env
+.env.*
+!.env.example
+
+# Dependencies, builds and local verification output
 node_modules/
 dist/
+.venv/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+*.tgz
+*.whl
+*.log
+coverage/
+test-results/
+playwright-report/

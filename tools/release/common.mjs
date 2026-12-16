@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
-export const repo = resolve(import.meta.dirname, '..');
+export const repo = resolve(import.meta.dirname, '../..');
 export const read = file => JSON.parse(readFileSync(file, 'utf8'));
 export const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 export const json = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');

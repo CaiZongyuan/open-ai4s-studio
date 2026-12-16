@@ -115,21 +115,21 @@ try {
   });
   const library = install('core', 'packages/core');
   const server = install('server', 'apps/server');
-  copyFileSync('tests/packages/library.mjs', join(library, 'library.mjs'));
-  copyFileSync('fixtures/data/1HHO.cif', join(library, '1HHO.cif'));
+  copyFileSync('tools/tests/packages/library.mjs', join(library, 'library.mjs'));
+  copyFileSync('examples/fixtures/data/1HHO.cif', join(library, '1HHO.cif'));
   checkLibrary(library, 'free');
   await checkService(server, library);
   checkLibrary(library, 'free');
   for (const cwd of [library, server]) {
-    copyFileSync('tests/packages/handoff.mjs', join(cwd, 'handoff.mjs'));
+    copyFileSync('tools/tests/packages/handoff.mjs', join(cwd, 'handoff.mjs'));
   }
-  copyFileSync('fixtures/data/1HHO.cif', join(server, '1HHO.cif'));
+  copyFileSync('examples/fixtures/data/1HHO.cif', join(server, '1HHO.cif'));
   handoff(library, 'core', 'initial');
   await checkService(server, library, 'reverse');
   handoff(library, 'core', 'crash');
   await checkService(server, library, 'recover');
   writeFileSync(join(library, 'host.mjs'), "export { createCore } from '@open-ai4s/core';");
-  copyFileSync('tests/packages/service.mjs', join(server, 'service.mjs'));
+  copyFileSync('tools/tests/packages/service.mjs', join(server, 'service.mjs'));
   execFileSync(process.execPath, ['--no-global-search-paths', 'service.mjs'], {
     cwd: server, env: runtime, stdio: 'inherit', timeout: 60000,
   });

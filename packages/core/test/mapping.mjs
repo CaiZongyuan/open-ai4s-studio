@@ -18,7 +18,7 @@ test('explicit display links give identical results in Library and HTTP after re
   let core = await open();
   try {
     const { projectId } = core.projects.create({ name: 'Archive' }, key('archive'));
-    const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+    const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
     const upload = core.uploads.stage({ projectId, bytes });
     const imported = await core.operations.invoke('structure.import', {
       projectId, ...upload, format: 'mmCIF', name: '1HHO',

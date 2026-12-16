@@ -23,7 +23,7 @@ async function fixture(t) {
     rmSync(root, { recursive: true, force: true });
   });
   core.store.createProject({ projectId, actorId: sender.actorId, idempotencyKey: 'create' }, 'Demo');
-  const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+  const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
   const { uploadId } = core.uploads.stage({ projectId, bytes });
   const result = await core.operations.invoke('structure.import', { projectId, uploadId, name: 'Demo', format: 'mmCIF' }, key('import'));
   const target = result.receipt.resultRefs[0];

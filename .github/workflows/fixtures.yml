@@ -1,9 +1,9 @@
 name: Offline fixtures
 on:
   push:
-    paths: ['fixtures/**', '.github/workflows/fixtures.yml']
+    paths: ['examples/fixtures/**', '.github/workflows/fixtures.yml']
   pull_request:
-    paths: ['fixtures/**', '.github/workflows/fixtures.yml']
+    paths: ['examples/fixtures/**', '.github/workflows/fixtures.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/reader"
           "$RUNNER_TEMP/reader/bin/pip" install gemmi==0.7.5
-          cp -R fixtures "$RUNNER_TEMP/sample"
+          cp -R examples/fixtures "$RUNNER_TEMP/sample"
       - name: Verify without network and reject a replaced input
         run: |
           cd "$RUNNER_TEMP/sample"

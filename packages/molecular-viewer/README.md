@@ -14,7 +14,7 @@ viewer.reset();
 viewer.dispose();
 ~~~
 
-load 默认加载原始模型，可为 1HHO.cif 指定 assemblyId 为 '1'。支持的原始字节与来源见 [样例清单](../../fixtures/manifest.json)。切换、cancel 和 dispose 均中止当前读取。宿主应监听 AbortSignal 停止自身工作。取消返回后旧结果失效。错误通过 error 事件与被拒绝的 Promise 报告。ready 事件包含固定来源、全量位置数、渲染器版本及首个拾取记录号。拖动旋转、右键拖动平移、滚轮缩放。聚焦视图后可用方向键、Shift 加方向键、加减键与 Home。
+load 默认加载原始模型，可为 1HHO.cif 指定 assemblyId 为 '1'。支持的原始字节与来源见 [样例清单](../../examples/fixtures/manifest.json)。切换、cancel 和 dispose 均中止当前读取。宿主应监听 AbortSignal 停止自身工作。取消返回后旧结果失效。错误通过 error 事件与被拒绝的 Promise 报告。ready 事件包含固定来源、全量位置数、渲染器版本及首个拾取记录号。拖动旋转、右键拖动平移、滚轮缩放。聚焦视图后可用方向键、Shift 加方向键、加减键与 Home。
 
 ## 独立安装和 #34 实录
 

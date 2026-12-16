@@ -1,10 +1,10 @@
 # PM 执行手册 · Open AI4S Studio v0.5
 
-先读[计划入口](../../docs/plan.md)、[Spec](spec.md)、[逐票分解](breakdown.md)和[Ship 手册](ship.md)。票号按两位字符串传递，计划任务 ID 用于审计。进度由 PM 统一维护，每名 Developer 在独立分支和工作树完成一张票，另一个 Reviewer 按公开入口复核。选定视觉基线为[工作台 A](../../docs/references/studio-a.png)，原型分支 `prototype/studio-ui`，提交 `30f7a98cf3efee3e02e63eabd18db47f2e5a349b`。原型只用于检查视觉和交互意图。
+先读[计划入口](../../docs/plan.md)、[Spec](spec.md)、[逐票分解](breakdown.md)和[Ship 手册](ship.md)。票号按两位字符串传递，计划任务 ID 用于审计。进度由 PM 统一维护，每名 Developer 在独立分支和工作树完成一张票，另一个 Reviewer 按公开入口复核。选定视觉基线为[工作台 A](../../docs/references/studio-a.png)，[原型 30f7a98](https://github.com/CaiZongyuan/open-ai4s-studio/tree/30f7a98cf3efee3e02e63eabd18db47f2e5a349b)。原型只用于检查视觉和交互意图。
 
 ## 1. 接管已发布的集成基线
 
-本地集成分支为 `master`。从集成根读取 [AGENTS.md](../../AGENTS.md)、[追踪器约定](../../docs/agents/issue-tracker.md)及本轮 67 张正式票据。原型分支用于回看 A 版设计。工作树使用集成分支的已核验提交。
+本地集成分支为 `main`。从集成根读取 [AGENTS.md](../../AGENTS.md)、[追踪器约定](../../docs/agents/issue-tracker.md)及本轮 67 张正式票据。原型提交用于回看 A 版设计。工作树使用集成分支的已核验提交。
 
 1. 确认主工作树正在使用目标集成分支，核对活动工作树与未提交差异。记录本次派发的完整 SHA，从该提交读取计划、词汇表、六项 ADR、A 版参考图、Spec、票面和调度清单。项目技能由主工作树或宿主提供。
 2. 根目录已忽略 `.worktrees/`。从主仓库创建各票工作树，独立证据目录另置。原型构建物、主机专用技能和本机配音授权单独管理，开发者通过票内约定的公开入口复验。

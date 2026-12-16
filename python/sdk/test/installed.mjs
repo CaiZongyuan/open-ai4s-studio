@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { startService } from '../../../apps/server/dist/index.js';
-import manifest from '../../../fixtures/manifest.json' with { type: 'json' };
+import manifest from '../../../examples/fixtures/manifest.json' with { type: 'json' };
 
 const evidence = process.argv[2];
 const root = mkdtempSync(join(tmpdir(), 'ai4s-python-'));
@@ -29,7 +29,7 @@ function install() {
   uv('pip', 'install', '--python', python, '--offline', '--no-deps', wheel);
   uv('pip', 'list', '--python', python);
   copyFileSync('python/sdk/test/consumer.py', join(root, 'consumer.py'));
-  copyFileSync('fixtures/data/1HHO.cif', join(root, '1HHO.cif'));
+  copyFileSync('examples/fixtures/data/1HHO.cif', join(root, '1HHO.cif'));
   const [resolution] = manifest.entries['1HHO'].results;
   writeFileSync(join(root, 'table.json'), JSON.stringify([{ rowId: 'entry', values: { resolution: resolution.value, raw: '002.10' } }]));
   if (evidence) {

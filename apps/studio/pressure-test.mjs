@@ -50,7 +50,7 @@ async function run() {
   const after = (await sdk.events.read({ projectId, after: 0 })).cursor;
   await sdk.close();
   let cancellation;
-  const bytes = await readFile('../../fixtures/data/1AKE.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1AKE.cif');
   await pressure.exposeFunction('cancelImport', async () => {
     const upload = core.uploads.stage({ projectId, bytes });
     const task = await core.structures.import({ projectId, ...upload, format: 'mmCIF', name: '1AKE.cif' },

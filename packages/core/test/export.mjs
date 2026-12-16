@@ -10,7 +10,7 @@ import { mountService } from '../../../apps/server/dist/index.js';
 const key = idempotencyKey => ({ idempotencyKey });
 const digest = data => createHash('sha256').update(data).digest('hex');
 const tag = ref => ref.id + '/' + ref.revision;
-const archive = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+const archive = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
 
 function inspect(workspace, output) {
   const directory = join(workspace, 'exports', output.packageId);

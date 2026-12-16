@@ -36,7 +36,7 @@ async function verify() {
   const { connect, connectWorkspace } = await moduleAt('node_modules/@open-ai4s/sdk/dist/index.js');
   const owner = await connectWorkspace(location, host);
   const connection = await host.discoverService(location);
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   const { projectId, ref, resource, generic, source, imported, replay } = await importFile(connection, bytes);
   assert.deepEqual(generic, resource);
   assert.deepEqual(replay, imported);

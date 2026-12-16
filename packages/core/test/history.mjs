@@ -7,7 +7,7 @@ import { createCore } from '@open-ai4s/core';
 
 const key = idempotencyKey => ({ idempotencyKey });
 async function prepare(core, projectId) {
-  const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+  const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
   const staged = core.uploads.stage({ projectId, bytes });
   const input = { projectId, ...staged, name: '1HHO', format: 'mmCIF' };
   const imported = await core.operations.invoke('structure.import', input, key('import'));

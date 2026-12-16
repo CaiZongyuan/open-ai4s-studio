@@ -25,7 +25,7 @@ const key = idempotencyKey => ({ idempotencyKey });
 
 async function prepare() {
   const { projectId } = await client.projects.create({ name: '1HHO 归档' }, key('archive'));
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   const staged = await client.uploads.stage({ projectId, bytes });
   const { receipt } = await client.operations.invoke('structure.import', {
     ...staged, projectId, name: '1HHO.cif', format: 'mmCIF',

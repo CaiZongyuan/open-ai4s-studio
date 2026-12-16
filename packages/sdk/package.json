@@ -7,7 +7,7 @@
   "files": ["dist"],
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "scripts": {
-    "release:candidate": "node ../../release/clients/build.mjs",
+    "release:candidate": "node ../../tools/release/clients/build.mjs",
     "build": "tsc",
     "test": "pnpm --filter @open-ai4s/sdk... --filter @open-ai4s/server... build && node test/installed.mjs"
   },

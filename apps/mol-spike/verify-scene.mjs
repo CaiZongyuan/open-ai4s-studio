@@ -8,7 +8,7 @@ import { loadStructure } from '@open-ai4s/identity';
 const evidence = process.argv[2];
 if (evidence) await mkdir(evidence, { recursive: true });
 const source = await readFile('1HHO.mvsj', 'utf8');
-const bytes = await readFile('../../fixtures/data/1HHO.cif');
+const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
 const index = await loadStructure(bytes, {
   structure: { id: '1HHO', revision: 1 }, format: 'mmCIF', assemblyId: '1', operatorId: '2',
 });

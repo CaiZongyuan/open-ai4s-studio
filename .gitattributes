@@ -1,4 +1,4 @@
 # Keep the byte-level plan digest reproducible across worktrees.
 /docs/open-ai4s-studio-plan.md text eol=lf
-/.scratch/open-ai4s-studio/** text eol=lf
+/docs/project/** text eol=lf
 /docs/references/studio-a.png binary

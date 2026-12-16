@@ -14,7 +14,7 @@ const rows = read('raw.jsonl').trim().split('\n').map(line => JSON.parse(line));
 const slots = plan.blocks.flatMap(({ target, order }, index) => order.map(route => [index + 1, route, target]));
 assert.deepEqual(rows.map(r => [r.block, r.route, r.target]), slots);
 assert.equal(new Set(rows.map(r => r.session)).size, slots.length);
-const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
 const csv = cells => cells.map(value => '"' + String(value ?? '').replaceAll('"', '""') + '"').join(',');
 const fields = ['block', 'route', 'target', 'model', 'calls', 'turns', 'tokens', 'costUsd', 'handoffMs', 'readMs',
   'submittedMs', 'elapsedMs', 'identity', 'coordinates', 'report', 'denied', 'recovered', 'submitted', 'passed', 'error'];

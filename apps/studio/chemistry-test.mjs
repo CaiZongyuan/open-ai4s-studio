@@ -27,7 +27,7 @@ const key = idempotencyKey => ({ idempotencyKey });
 
 async function prepare() {
   const { projectId } = await sdk.projects.create({ name: '显示记录' }, key('project'));
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   const upload = await sdk.uploads.stage({ projectId, bytes });
   const { receipt } = await sdk.operations.invoke('structure.import', {
     projectId, name: '1HHO.cif', ...upload, format: 'mmCIF',

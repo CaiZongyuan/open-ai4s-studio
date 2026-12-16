@@ -6,7 +6,7 @@ import { loadStructure } from '@open-ai4s/identity';
 import { serve } from './serve.mjs';
 
 const evidence = process.argv[2];
-const inputs = await readFile('../../fixtures/data/1HHO.cif');
+const inputs = await readFile('../../examples/fixtures/data/1HHO.cif');
 const checks = [];
 
 // Choose a visible polymer atom on the requested copy. Real mouse clicks follow this preflight.

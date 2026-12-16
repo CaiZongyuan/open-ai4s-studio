@@ -27,7 +27,7 @@ pnpm --filter @open-ai4s/mol-spike start
 
 ## #6 · 从磁盘恢复离线场景
 
-按上面的步骤安装依赖、构建并准备 Chromium。在 dist 目录直接打开 scene.html，选择同目录的 1HHO.mvsj 和 1HHO.cif。载入后拖动结构，点击“保存当前视角”。关闭页面，清缓存或使用新浏览器上下文，断网打开同一 HTML，选择下载的 saved.mvsj 和原始 CIF。离线分发需要保留 scene.js。原始文件的分发与作者信息见 [样例清单](../../fixtures/manifest.json)。
+按上面的步骤安装依赖、构建并准备 Chromium。在 dist 目录直接打开 scene.html，选择同目录的 1HHO.mvsj 和 1HHO.cif。载入后拖动结构，点击“保存当前视角”。关闭页面，清缓存或使用新浏览器上下文，断网打开同一 HTML，选择下载的 saved.mvsj 和原始 CIF。离线分发需要保留 scene.js。原始文件的分发与作者信息见 [样例清单](../../examples/fixtures/manifest.json)。
 
 | 处理 | 外部文件到页面 | 页面到文件 |
 | --- | --- | --- |

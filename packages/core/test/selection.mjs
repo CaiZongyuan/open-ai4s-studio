@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createCore } from '@open-ai4s/core';
 import { currentIdentity } from './sample.mjs';
 
-const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
 
 async function importCopy(core, projectId, operatorId) {
   const { uploadId } = core.uploads.stage({ projectId, bytes });

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/CaiZongyuan/open-ai4s-studio/actions/workflows/packages.yml"><img src="https://github.com/CaiZongyuan/open-ai4s-studio/actions/workflows/packages.yml/badge.svg?branch=main" alt="Core 包检查"></a>
-  <a href="release/suite/README.md"><img src="https://img.shields.io/badge/RC-1.0.0--rc.1-5558e8" alt="1.0.0-rc.1"></a>
+  <a href="tools/release/suite/README.md"><img src="https://img.shields.io/badge/RC-1.0.0--rc.1-5558e8" alt="1.0.0-rc.1"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/Node.js-24.18%2B-087f72?logo=nodedotjs&logoColor=white" alt="Node.js 24.18+"></a>
 </p>
 
@@ -58,7 +58,7 @@ node apps/cli/dist/main.js selection get --workspace ../ai4s-demo --project PROJ
 返回的 `output.anchor.objectIds` 包含最初选中的 43 个位置。想逐个核对对象 ID，可以按[跨入口交接示例](apps/studio/handoff/README.md)复验。
 
 > [!NOTE]
-> 当前 `archive-v1` 读取器按文件摘要核验三份随附原件，分别为 `1HHO.cif`、`1HHO.pdb` 和 `1AKE.cif`。详见[输入支持范围](packages/identity/README.md)和[数据来源与许可](fixtures/README.md)。
+> 当前 `archive-v1` 读取器按文件摘要核验三份随附原件，分别为 `1HHO.cif`、`1HHO.pdb` 和 `1AKE.cif`。详见[输入支持范围](packages/identity/README.md)和[数据来源与许可](examples/fixtures/README.md)。
 
 ## 工作台功能
 
@@ -81,6 +81,18 @@ Core 可以作为进程内库嵌入 Node.js 应用，也可以作为本地 HTTP 
 | 接入 Agent | [安装 Skill](integrations/skills/scientific-artifacts/README.md) · [已验证宿主](docs/research/m5-harnesses.md) |
 | 离线迁移项目 | [完整导出与成果分享](docs/research/m5-export.md) · [恢复项目副本](docs/research/m5-import.md) |
 
+## 仓库结构
+
+| 目录 | 内容 |
+| --- | --- |
+| [apps](apps) · [packages](packages) | 工作台、命令行、服务端和共享库 |
+| [python](python) · [integrations](integrations) | Python SDK 和智能体集成 |
+| [examples](examples) | Core 示例和[经过校验的样例原件](examples/fixtures/README.md) |
+| [docs](docs) | [项目票据](docs/project/breakdown.md)、架构决策和[基准测试结果](docs/benchmarks/m5/README.md) |
+| [tools](tools) | [跨包测试](tools/tests/packages)和[发行脚本](tools/release) |
+
+在仓库根目录运行 `pnpm test:packages`。临时文件放在 `.scratch/`，本地构建产物放在 `artifacts/`，Git 会忽略这两个目录。
+
 ## 六阶段实录
 
 每个 GitHub Issue 都附有实际操作录屏、中文旁白、同步字幕和章节索引。
@@ -96,4 +108,4 @@ Core 可以作为进程内库嵌入 Node.js 应用，也可以作为本地 HTTP 
 
 ## 版本状态
 
-**1.0.0-rc.1** 为本地发行候选，六条自动化技术路径均已通过。研究人员走查签核与公开分发许可仍待确认，第一方包目前标记为 `UNLICENSED`。[联合复验](release/suite/README.md) · [性能实测](benchmarks/m5/README.md) · [项目路线图](docs/plan.md)
+**1.0.0-rc.1** 为本地发行候选，六条自动化技术路径均已通过。研究人员走查签核与公开分发许可仍待确认，第一方包目前标记为 `UNLICENSED`。[联合复验](tools/release/suite/README.md) · [性能实测](docs/benchmarks/m5/README.md) · [项目路线图](docs/plan.md)

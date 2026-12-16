@@ -1,6 +1,6 @@
 # Open AI4S Studio 1.0.0-rc.1 联合验收
 
-在仓库执行 node release/suite/build.mjs M5_DIR NEW_DIR，输入目录包含 61、62、63、65 的 pm-integrated、64/26711fa、60/pm-review/metrics.csv 与 prior-videos.json。将整个输出目录复制到另一环境。先向交付方核对 manifest.json 的 SHA-256，然后进入候选目录运行 node verify.mjs 核对发行物、协议、SBOM、能力、归档解析器与六种受控失败。每个目录的 README.md 给出独立安装方式。第一方 UNLICENSED，公开分发许可和正式 v1.0 验收待定。
+在仓库执行 node tools/release/suite/build.mjs M5_DIR NEW_DIR，输入目录包含 61、62、63、65 的 pm-integrated、64/26711fa、60/pm-review/metrics.csv 与 prior-videos.json。将整个输出目录复制到另一环境。先向交付方核对 manifest.json 的 SHA-256，然后进入候选目录运行 node verify.mjs 核对发行物、协议、SBOM、能力、归档解析器与六种受控失败。每个目录的 README.md 给出独立安装方式。第一方 UNLICENSED，公开分发许可和正式 v1.0 验收待定。
 
 首次联合重放中，慢加载的 iframe 在 400 毫秒授权到期后停留在等待界面。原版本保存在 64/pm-integrated，清单内 #64 的 CI 49679100032 对应该版本。修复版 26711fa 增加延迟加载与正常到期测试，在 64/evidence/report.txt 中核对授权到期前后的两条路径。
 

@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createCore } from '@open-ai4s/core';
 import { context, currentIdentity, sample } from './sample.mjs';
-import manifest from '../../../fixtures/manifest.json' with { type: 'json' };
+import manifest from '../../../examples/fixtures/manifest.json' with { type: 'json' };
 
-const bytesOf = name => readFileSync(new URL('../../../fixtures/data/' + name, import.meta.url));
+const bytesOf = name => readFileSync(new URL('../../../examples/fixtures/data/' + name, import.meta.url));
 
 function makeWorkspace(t) {
   const workspace = mkdtempSync(join(tmpdir(), 'ai4s-ingest-'));

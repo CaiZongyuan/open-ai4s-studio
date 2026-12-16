@@ -9,7 +9,7 @@
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
   },
   "scripts": {
-    "release:candidate": "node ../../release/core/build.mjs",
+    "release:candidate": "node ../../tools/release/core/build.mjs",
     "build": "tsc && esbuild src/ingest.ts --bundle --platform=node --format=esm --external:./access.js --external:./assets.js --outfile=dist/ingest.js"
   },
   "dependencies": { "@open-ai4s/contracts": "workspace:*" },

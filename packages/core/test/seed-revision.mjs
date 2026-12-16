@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { loadStructure } from '@open-ai4s/identity';
-const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
 
 // The current importer creates revision 1. Seed historical revisions with the real archive parser.
 export async function seedRevision(workspace, projectId, original, revision) {

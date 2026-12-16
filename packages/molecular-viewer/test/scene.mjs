@@ -12,7 +12,7 @@ const workspace = await mkdtemp(join(tmpdir(), 'ai4s-scene-'));
 const open = () => createCore({ workspace, currentIdentity: () => ({ actorId: 'reviewer', can: () => true }) });
 let core = await open();
 const { projectId } = core.projects.create({ name: 'Scene' }, { idempotencyKey: 'scene' });
-const bytes = await readFile('../../fixtures/data/1HHO.cif');
+const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
 const external = await readFile('../../apps/mol-spike/1HHO.mvsj', 'utf8');
 const refs = [];
 const failures = [];

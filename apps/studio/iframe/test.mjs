@@ -44,7 +44,7 @@ const shot = async name => {
 
 async function fixture(name) {
   const { projectId } = core.projects.create({ name }, key(name));
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   const staged = core.uploads.stage({ projectId, bytes });
   const { receipt } = await core.operations.invoke('structure.import', {
     projectId, ...staged, format: 'mmCIF', name: '1HHO.cif',

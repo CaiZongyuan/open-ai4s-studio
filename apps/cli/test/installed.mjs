@@ -31,7 +31,7 @@ try {
   const client = install('terminal', ['cli']);
   const host = install('host', ['core', 'server', 'contracts']);
   execFileSync(process.execPath, [pnpm, 'exec', 'sci-artifact', '--help'], { cwd: client, stdio: 'inherit' });
-  copyFileSync('../../fixtures/data/1HHO.cif', join(client, '1HHO.cif'));
+  copyFileSync('../../examples/fixtures/data/1HHO.cif', join(client, '1HHO.cif'));
   copyFileSync('test/commands.mjs', join(host, 'commands.mjs'));
   execFileSync(process.execPath, ['--no-global-search-paths', 'commands.mjs'], {
     cwd: host, stdio: 'inherit', timeout: 120000,

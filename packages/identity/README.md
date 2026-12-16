@@ -1,6 +1,6 @@
 # M0 结构身份索引 archive-v1
 
-Node 24 与支持 Web Crypto 的安全浏览器上下文可加载同一 ESM 入口。支持范围按[样例清单](../../fixtures/manifest.json)的原始字节摘要固定。解析版本同时固定索引规则，原文件与逻辑结构修订分别核对。
+Node 24 与支持 Web Crypto 的安全浏览器上下文可加载同一 ESM 入口。支持范围按[样例清单](../../examples/fixtures/manifest.json)的原始字节摘要固定。解析版本同时固定索引规则，原文件与逻辑结构修订分别核对。
 
 | 输入与范围 | 记录与映射 | 限制 |
 | --- | --- | --- |
@@ -28,13 +28,13 @@ const restored = index.resolve(JSON.parse(JSON.stringify(anchor)));
 
 ## #08 复验
 
-在仓库根执行。最后两行的路径指向仓库外的受限目录，使用新文件名。首次准备 Gemmi 见[样例说明](../../fixtures/README.md)。
+在仓库根执行。最后两行的路径指向仓库外的受限目录，使用新文件名。首次准备 Gemmi 见[样例说明](../../examples/fixtures/README.md)。
 
 ~~~sh
 pnpm install --frozen-lockfile
 pnpm --filter @open-ai4s/identity build
 node --test packages/identity/test/identity.mjs
-uv run --offline --no-project --with gemmi==0.7.5 python fixtures/reference.py --export ../reference.jsonl
+uv run --offline --no-project --with gemmi==0.7.5 python examples/fixtures/reference.py --export ../reference.jsonl
 node packages/identity/test/compare.mjs ../reference.jsonl
 ~~~
 

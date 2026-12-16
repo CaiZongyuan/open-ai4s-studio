@@ -24,7 +24,7 @@ const args = ['--use-angle=d3d11', '--force-high-performance-gpu', '--enable-pre
 const browser = await chromium.launch({ channel: 'chrome', args });
 const viewport = { width: 1920, height: 1080 };
 const errors = [];
-const samples = ['1HHO', '1AKE'].map(name => readFileSync('../../fixtures/data/' + name + '.cif'));
+const samples = ['1HHO', '1AKE'].map(name => readFileSync('../../examples/fixtures/data/' + name + '.cif'));
 async function importFile(index, key, background) {
   const upload = core.uploads.stage({ projectId, bytes: samples[index] });
   return core.operations.invoke('structure.import', { projectId, name: key, format: 'mmCIF', ...upload }, {

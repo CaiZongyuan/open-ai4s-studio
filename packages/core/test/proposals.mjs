@@ -21,7 +21,7 @@ test('scoped proposals freeze original references and fork independently without
   let core = await open();
   try {
     const { projectId } = core.projects.create({ name: 'Demo' }, key('project'));
-    const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+    const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
     const upload = core.uploads.stage({ projectId, bytes });
     const imported = await core.operations.invoke('structure.import', {
       projectId, ...upload, name: '1HHO', format: 'mmCIF',

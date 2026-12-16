@@ -176,7 +176,7 @@ async function run() {
   const ready = await session.ask('Session setup only. No delivery yet. Use no tools and reply READY.');
   assert.equal(ready.tools.length, 0);
   ({ projectId } = core.projects.create({ name: '1HHO · CC0 审阅' }, key('project')));
-  const bytes = await readFile(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+  const bytes = await readFile(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), '4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434');
   const upload = core.uploads.stage({ projectId, bytes });
   const result = await core.operations.invoke('structure.import', { projectId, name: '1HHO', format: 'mmCIF', ...upload }, key('structure'));

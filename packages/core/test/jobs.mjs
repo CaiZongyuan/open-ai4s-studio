@@ -11,7 +11,7 @@ import { createCore } from '@open-ai4s/core';
 import { currentIdentity } from './sample.mjs';
 
 const projectId = 'alpha';
-const archive = readFileSync(new URL('../../../fixtures/data/1AKE.cif', import.meta.url));
+const archive = readFileSync(new URL('../../../examples/fixtures/data/1AKE.cif', import.meta.url));
 const options = { idempotencyKey: 'first', background: true };
 
 async function setup(t, identity = currentIdentity) {

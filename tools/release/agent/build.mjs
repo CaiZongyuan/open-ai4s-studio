@@ -23,9 +23,9 @@ try {
   writeSbom(stage, paths, { '@open-ai4s/core': ['@open-ai4s/identity'] });
   json(file('package.json'), { name: 'open-ai4s-agent-candidate', version, license: 'UNLICENSED', private: true,
     packageManager: read(join(repo, 'package.json')).packageManager, scripts: { replay: 'node replay.mjs' } });
-  const source = read(join(repo, 'fixtures/manifest.json'));
+  const source = read(join(repo, 'examples/fixtures/manifest.json'));
   const entry = source.files.find(item => item.name === '1HHO.cif');
-  copyFileSync(join(repo, 'fixtures/data', entry.name), file(entry.name));
+  copyFileSync(join(repo, 'examples/fixtures/data', entry.name), file(entry.name));
   assert.equal(digest(file(entry.name)), entry.sha256);
   json(file('source.json'), { license: source.license, policy: source.policy, entry: source.entries['1HHO'], file: entry });
   for (const name of ['SKILL.md', 'README.md', 'compatibility.json']) copyFileSync(join(repo, skill, name), file(name));

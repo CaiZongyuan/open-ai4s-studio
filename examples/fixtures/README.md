@@ -1,10 +1,10 @@
 # M0 离线样例与独立复核
 
-从已核验的 Git 提交复制整个 `fixtures/` 到空目录。清单与字节的信任起点是该提交。Node 24 运行以下首条命令即可在断网时核对文件集合、长度与 SHA-256。第二条在联网时逐份重取并比较，远端修订变化会报错，保留原件供复现。
+从已核验的 Git 提交复制整个 `examples/fixtures/` 到空目录。清单与字节的信任起点是该提交。Node 24 运行以下首条命令即可在断网时核对文件集合、长度与 SHA-256。第二条在联网时逐份重取并比较，远端修订变化会报错，保留原件供复现。
 
 ```sh
-node fixtures/verify.mjs
-node fixtures/verify.mjs --refetch
+node examples/fixtures/verify.mjs
+node examples/fixtures/verify.mjs --refetch
 ```
 
 在一次性副本将 `data/1AKE.cif` 复制覆盖 `data/1HHO.cif` 后重跑首条命令，预期退出码非零并显示 `1HHO.cif SHA-256 mismatch`。可按此顺序录制 #8。工作流 Offline fixtures 在隔离的 Linux 网络命名空间运行读取与对照，替换只影响临时目录。
@@ -26,8 +26,8 @@ node fixtures/verify.mjs --refetch
 独立复核端使用 Gemmi 0.7.5 读取实际文件，按作者链、残基序号含插入码、组分、原子名与替代构象核对唯一性，并比较 1HHO 两种格式的全部键和 Å 坐标。mmCIF 元数据和原表结果须与清单一致。首次联网准备依赖后可离线重跑。
 
 ```sh
-uv run --no-project --with gemmi==0.7.5 python fixtures/reference.py
-uv run --offline --no-project --with gemmi==0.7.5 python fixtures/reference.py
+uv run --no-project --with gemmi==0.7.5 python examples/fixtures/reference.py
+uv run --offline --no-project --with gemmi==0.7.5 python examples/fixtures/reference.py
 ```
 
 复核人可追加 `--export <仓库外受限目录中的新文件>` 生成独立 JSONL 对照，逐行依次为文件名、上述五个键、X、Y、Z。对照由复核人单独保管。向产品和任务执行端仅提供清单与 data 原始字节。

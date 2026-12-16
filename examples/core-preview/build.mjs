@@ -24,7 +24,7 @@ try {
     pnpm('--dir', unit, 'pack', '--out', join(stage, file));
     preview.units.push({ name, version, file });
   }
-  const source = read('fixtures/manifest.json');
+  const source = read('examples/fixtures/manifest.json');
   const file = source.files.find(item => item.name === '1HHO.cif');
   write('source.json', { license: source.license, policy: source.policy, entry: source.entries['1HHO'], file });
   const plan = readFileSync('docs/open-ai4s-studio-plan.md', 'utf8');
@@ -32,7 +32,7 @@ try {
     .flatMap(line => line.split('|')[3].match(/[a-z]+\.[a-z]+/g));
   write('package.json', { name: 'open-ai4s-preview', private: true, version: preview.version,
     packageManager: read('package.json').packageManager, scripts: { replay: 'node replay.mjs' } });
-  const copies = ['fixtures/data/1HHO.cif', 'packages/contracts/dist/catalog.json', 'tests/packages/handoff.mjs',
+  const copies = ['examples/fixtures/data/1HHO.cif', 'packages/contracts/dist/catalog.json', 'tools/tests/packages/handoff.mjs',
     ...['README.md', 'replay.mjs', 'client.mts'].map(name => join(import.meta.dirname, name))];
   for (const path of copies) copyFileSync(path, join(stage, basename(path)));
   for (const file of [...preview.units.map(item => item.file), 'source.json', 'package.json', ...copies.map(path => basename(path))]) {

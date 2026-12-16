@@ -30,7 +30,7 @@ test('3D hand calculation and missing coordinates at the index boundary', () => 
 });
 
 async function endpoints(core, projectId, operatorId) {
-  const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+  const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
   const { uploadId } = core.uploads.stage({ projectId, bytes });
   const imported = await core.operations.invoke('structure.import', {
     projectId, uploadId, format: 'mmCIF', name: '1HHO', assemblyId: '1', operatorId,

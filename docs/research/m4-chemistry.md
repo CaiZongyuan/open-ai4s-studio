@@ -12,6 +12,6 @@ pnpm --filter @open-ai4s/studio test:chemistry
 
 ## #54 复验范围
 
-[测试入口](../../apps/studio/chemistry-test.mjs) 使用 [1HHO.cif](../../fixtures/manifest.json) 的 2236 至 2240 号记录和原始档案中明确列出的四条连接。五行界面夹具自带二维显示坐标、行 ID 和映射，仅覆盖 HEM 143 的局部记录，坐标用于显示。重排版本反转输入行，保留原映射。未对应和歧义版本分别提供空映射和重复声明。
+[测试入口](../../apps/studio/chemistry-test.mjs) 使用 [1HHO.cif](../../examples/fixtures/manifest.json) 的 2236 至 2240 号记录和原始档案中明确列出的四条连接。五行界面夹具自带二维显示坐标、行 ID 和映射，仅覆盖 HEM 143 的局部记录，坐标用于显示。重排版本反转输入行，保留原映射。未对应和歧义版本分别提供空映射和重复声明。
 
 2026-12-16 在 Windows x64、Chrome、1440×900 下验证鼠标点选、键盘 Enter、原始记录重排、反向实际画布点击和整个 HEM 143 的反选。缺失或歧义时保留图层并显示原因。阻断单项资产读取后仍可切换到链 A，恢复后重新挂载，单次选择仅产生一次新的解析。断网新上下文通过 display.html、display.js、display.css 直接打开本地只读记录。完整三维联动通过本机服务和 Core 执行。

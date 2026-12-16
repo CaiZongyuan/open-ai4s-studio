@@ -1,7 +1,7 @@
 # Domain docs · 单一领域上下文
 
 1. 开始任务时先读根目录的[领域词汇表](../../GLOSSARY.md)和[技术计划](../open-ai4s-studio-plan.md)中涉及本票的章节。标题、接口说明、验收与测试沿用统一术语。
-2. 从[实施规格](../../.scratch/open-ai4s-studio/spec.md)定位对应 US、实现决策和测试要求。对照[工作台 A](../references/studio-a.png)复核交互，三类研究案例共用该布局。
+2. 从[实施规格](../project/spec.md)定位对应 US、实现决策和测试要求。对照[工作台 A](../references/studio-a.png)复核交互，三类研究案例共用该布局。
 3. 读取相关 ADR。若实施准备改变已采纳决策，明确指出 ADR 编号、原约束、原因和受影响的调用方，交由 PM 协调。
 
 | 主题 | 决策记录 |

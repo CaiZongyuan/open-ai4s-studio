@@ -85,7 +85,7 @@ const review = async candidate => {
   await row(candidate).waitFor();
 };
 async function run() {
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   const upload = core.uploads.stage({ projectId, bytes });
   const result = await core.operations.invoke('structure.import', { ...upload, projectId, name: '1HHO', format: 'mmCIF' }, key('import'));
   const ref = result.receipt.resultRefs[0];

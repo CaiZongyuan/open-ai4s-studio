@@ -24,11 +24,11 @@ try {
   json(file('package.json'), { private: true, name: 'open-ai4s-core-candidate', version,
     packageManager: read(join(repo, 'package.json')).packageManager,
     scripts: { replay: 'node replay.mjs', migrate: 'node replay.mjs --migrate' } });
-  const files = ['packages/contracts/dist/catalog.json', 'fixtures/manifest.json', 'tests/packages/handoff.mjs',
+  const files = ['packages/contracts/dist/catalog.json', 'examples/fixtures/manifest.json', 'tools/tests/packages/handoff.mjs',
     'docs/research/m1-service.md', 'docs/research/m5-export.md', 'docs/research/m5-import.md'];
-  for (const path of files) copyFileSync(join(repo, path), file(path === 'fixtures/manifest.json' ? 'samples.json' : basename(path)));
+  for (const path of files) copyFileSync(join(repo, path), file(path === 'examples/fixtures/manifest.json' ? 'samples.json' : basename(path)));
   for (const entry of read(file('samples.json')).files) {
-    copyFileSync(join(repo, 'fixtures/data', entry.name), file(entry.name));
+    copyFileSync(join(repo, 'examples/fixtures/data', entry.name), file(entry.name));
     assert.equal(digest(file(entry.name)), entry.sha256);
   }
   for (const name of ['README.md', 'replay.mjs', 'migrate.mjs', 'migration-test.mjs']) {
@@ -38,13 +38,13 @@ try {
   // historical revisions needs the private parser, bundled at build time.
   for (const name of ['delivery', 'decision', 'export', 'import']) {
     const original = readFileSync(join(repo, 'packages/core/test', name + '.mjs'), 'utf8');
-    const consumer = original.replaceAll('../../../fixtures/data/', './')
+    const consumer = original.replaceAll('../../../examples/fixtures/data/', './')
       .replaceAll('../../../apps/server/dist/index.js', '../server/host.mjs');
     writeFileSync(file(name + '.mjs'), consumer);
   }
   require('esbuild').buildSync({
     stdin: { contents: readFileSync(join(repo, 'packages/core/test/seed-revision.mjs'), 'utf8')
-      .replace('../../../fixtures/data/', './'), resolveDir: join(repo, 'packages/core') },
+      .replace('../../../examples/fixtures/data/', './'), resolveDir: join(repo, 'packages/core') },
     format: 'esm', platform: 'node', bundle: true, outfile: file('seed-revision.mjs'),
   });
   const catalog = read(file('catalog.json'));

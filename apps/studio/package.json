@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "release:candidate": "node ../../release/studio/build.mjs",
+    "release:candidate": "node ../../tools/release/studio/build.mjs",
     "test:iframe": "node iframe/test.mjs",
     "test:review": "node review-test.mjs",
     "test:cases": "node case-test.mjs",

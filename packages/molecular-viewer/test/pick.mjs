@@ -11,7 +11,7 @@ if (evidence) await mkdir(evidence, { recursive: true });
 const workspace = await mkdtemp(join(tmpdir(), 'pick-'));
 let allowed = true;
 const core = await createCore({ workspace, currentIdentity: () => ({ actorId: 'reader', can: () => allowed }) });
-const bytes = await readFile('../../fixtures/data/1HHO.cif');
+const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
 const { projectId } = core.projects.create({ name: '1HHO' }, { idempotencyKey: 'project' });
 const refs = [];
 

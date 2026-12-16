@@ -15,7 +15,7 @@ test('observation freezes references, checks UTF-8 budget and rechecks authoriza
     const key = idempotencyKey => ({ idempotencyKey });
     const { projectId } = core.projects.create({ name: 'Demo' }, key('p'));
     const other = core.projects.create({ name: 'Other' }, key('other'));
-    const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+    const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
     const { uploadId } = core.uploads.stage({ projectId, bytes });
     const imported = await core.operations.invoke('structure.import', {
       projectId, uploadId, name: '1HHO', format: 'mmCIF',

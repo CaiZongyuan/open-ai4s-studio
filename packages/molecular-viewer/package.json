@@ -7,7 +7,7 @@
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "scripts": {
     "build": "tsc && node build.mjs",
-    "release:candidate": "node ../../release/viewer/build.mjs",
+    "release:candidate": "node ../../tools/release/viewer/build.mjs",
     "test": "node test/installed.mjs",
     "test:scene": "node test/scene.mjs",
     "test:bridge": "node test/bridge.mjs",

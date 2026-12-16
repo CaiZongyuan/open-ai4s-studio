@@ -1,6 +1,6 @@
 # M1 · #19 独立服务与宿主挂载
 
-在仓库根执行 `pnpm install --frozen-lockfile` 和 `pnpm test:packages`。[仓库外客户端](../../tests/packages/service.mjs) 先连接打包的独立服务，再让已安装的 Library 接管同一工作区，显式挂载 HTTP 服务，重放同一批请求。#24 可录下两个 24 项检查结果、写入争用与服务关闭后的重新打开。
+在仓库根执行 `pnpm install --frozen-lockfile` 和 `pnpm test:packages`。[仓库外客户端](../../tools/tests/packages/service.mjs) 先连接打包的独立服务，再让已安装的 Library 接管同一工作区，显式挂载 HTTP 服务，重放同一批请求。#24 可录下两个 24 项检查结果、写入争用与服务关闭后的重新打开。
 
 ~~~js
 import { discoverService, mountService, startService } from '@open-ai4s/server';

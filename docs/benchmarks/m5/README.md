@@ -1,6 +1,6 @@
 # M5 · 渲染、联动和恢复复测
 
-2026-12-16 在预注册提交 840ab63 上复测。应用版本 612a098。环境与[登记方法](protocol.md)、[M0 原始负载](../../apps/mol-spike/benchmark/README.md)和 [M2 切换测试](../../packages/molecular-viewer/test/baseline/README.md)一致。Chrome 159.0.8154.59、Windows 11 10.0.26300、i7-12700H、31.73 GiB、RTX 3070 Ti Laptop 8 GiB、驱动 621.47、D3D11 WebGL2、Node 24.18、Mol* 5.14。渲染与切换 1920×1080，完整 Studio 1440×900，DPR 1。
+2026-12-16 在预注册提交 840ab63 上复测。应用版本 612a098。环境与[登记方法](protocol.md)、[M0 原始负载](../../../apps/mol-spike/benchmark/README.md)和 [M2 切换测试](../../../packages/molecular-viewer/test/baseline/README.md)一致。Chrome 159.0.8154.59、Windows 11 10.0.26300、i7-12700H、31.73 GiB、RTX 3070 Ti Laptop 8 GiB、驱动 621.47、D3D11 WebGL2、Node 24.18、Mol* 5.14。渲染与切换 1920×1080，完整 Studio 1440×900，DPR 1。
 
 ![三个阶段的冷、热、点击分布和回收后堆内存](chart.png)
 
@@ -38,7 +38,7 @@ node apps/mol-spike/benchmark/report.mjs RENDER.jsonl
 pnpm --filter @open-ai4s/molecular-viewer exec node test/budgets.mjs INPUTS SWITCH.jsonl
 pnpm --filter @open-ai4s/studio test:cases CASES
 pnpm --filter @open-ai4s/studio exec node pressure-test.mjs INPUTS DEMO
-uv run --no-project --with matplotlib==3.11.2 python benchmarks/m5/chart.py
+uv run --no-project --with matplotlib==3.11.2 python docs/benchmarks/m5/chart.py
 ~~~
 
 chart.py 从仓库保留的原始分布重新生成对照图。演示使用测试宿主注入的取消按钮，浏览器录像和清理失败日志保存在交付目录 M5/59。

@@ -6,7 +6,7 @@
   "scripts": {
     "preview:pack": "node examples/core-preview/build.mjs",
     "build": "pnpm -r run build",
-    "test:packages": "pnpm build && node tests/packages/verify.mjs"
+    "test:packages": "pnpm build && node tools/tests/packages/verify.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

@@ -7,7 +7,7 @@ from statistics import median
 import matplotlib.pyplot as plt
 
 here = Path(__file__).parent
-repo = here.parents[1]
+repo = here.parents[2]
 
 def load(path):
     return [json.loads(row) for row in path.read_text(encoding='utf8').splitlines()]

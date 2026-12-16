@@ -8,7 +8,7 @@ pnpm --filter @open-ai4s/studio... build
 pnpm --filter @open-ai4s/studio test:cases
 ~~~
 
-[输入脚本](../../apps/studio/case-inputs.mjs) 使用 [CC0 原始档案](../../fixtures/manifest.json) 和既有记录。显示位置与缺口来自测试夹具。输出目录中 A.json、B.json、C.json 分别保存固定引用、摘要、映射、提交回执、原始标注、场景、重开结果和联动时间。每条路线有 initial、reopen 两段实录，以及 gap、linked、saved、reopened 四个状态的截图。
+[输入脚本](../../apps/studio/case-inputs.mjs) 使用 [CC0 原始档案](../../examples/fixtures/manifest.json) 和既有记录。显示位置与缺口来自测试夹具。输出目录中 A.json、B.json、C.json 分别保存固定引用、摘要、映射、提交回执、原始标注、场景、重开结果和联动时间。每条路线有 initial、reopen 两段实录，以及 gap、linked、saved、reopened 四个状态的截图。
 
 | 路线 | 输入和动作 | 恢复与限制 |
 | --- | --- | --- |

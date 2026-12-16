@@ -2,7 +2,7 @@
 
 仓库根使用 Node 24.18 和 pnpm 11.22。首次安装执行 `pnpm install --frozen-lockfile`，复验执行 `pnpm test:packages`。保留标准输出中的环境、包摘要、安装锁文件、固定引用、事件序号与回执。临时目录随测试清理。#24 录制时可定位 `core -> server` 和 `server -> core` 两组原始回执。
 
-[安装脚本](../../tests/packages/verify.mjs)在仓库外新建两套环境，各自只声明一个顶层包，使用打包后的契约与 Core 解析本地预览依赖。关闭依赖提升、自动同伴安装和安装脚本。运行期清空 PATH 并关闭 Node 全局模块搜索。库进程禁止监听端口，服务进程独占临时发现目录和随机回环端口。[独立校验端](../../tests/packages/handoff.mjs)通过公开 HTTP 请求或进程内操作执行同一组样例。
+[安装脚本](../../tools/tests/packages/verify.mjs)在仓库外新建两套环境，各自只声明一个顶层包，使用打包后的契约与 Core 解析本地预览依赖。关闭依赖提升、自动同伴安装和安装脚本。运行期清空 PATH 并关闭 Node 全局模块搜索。库进程禁止监听端口，服务进程独占临时发现目录和随机回环端口。[独立校验端](../../tools/tests/packages/handoff.mjs)通过公开 HTTP 请求或进程内操作执行同一组样例。
 
 | 计划 §15 M1 Core | 通过条件与 Windows x64 实测 |
 | --- | --- |

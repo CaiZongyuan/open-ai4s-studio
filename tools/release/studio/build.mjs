@@ -72,13 +72,13 @@ function archive() {
   for (const item of ['server.mjs', 'frame-sessions.mjs', 'case-inputs.mjs', 'case-test.mjs', 'history-test.mjs', 'test.mjs',
     'iframe/host.js', 'iframe/host.html', 'iframe/README.md', 'iframe/test.mjs']) {
     mkdirSync(dirname(local(item)), { recursive: true });
-    const source = readFileSync(join(studio, item), 'utf8').replaceAll('../../fixtures/', './fixtures/')
+    const source = readFileSync(join(studio, item), 'utf8').replaceAll('../../examples/fixtures/', './fixtures/')
       .replace('../../../packages/core/dist/index.js', '@open-ai4s/core')
       .replace("from 'playwright'", item.startsWith('iframe/') ? "from '../offline.mjs'" : "from './offline.mjs'");
     writeFileSync(local(item), source);
   }
   mkdirSync(local('fixtures/data'), { recursive: true });
-  for (const item of ['manifest.json', 'data/1HHO.cif', 'data/1HHO.pdb']) copyFileSync(join(repo, 'fixtures', item), local('fixtures/' + item));
+  for (const item of ['manifest.json', 'data/1HHO.cif', 'data/1HHO.pdb']) copyFileSync(join(repo, 'examples/fixtures', item), local('fixtures/' + item));
   writeFileSync(local('export.mjs'), readFileSync(join(core, 'export.mjs'), 'utf8')
     .replace('../server/host.mjs', '@open-ai4s/server').replace('./1HHO.cif', './dist/1HHO.cif'));
   for (const item of ['offline.mjs', 'restore.mjs', 'README.md']) copyFileSync(join(import.meta.dirname, item), local(item));

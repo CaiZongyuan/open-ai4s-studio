@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
-import manifest from '../../../fixtures/manifest.json' with { type: 'json' };
+import manifest from '../../../examples/fixtures/manifest.json' with { type: 'json' };
 import { loadStructure } from '@open-ai4s/identity';
 import { verifyScene } from './verify-scene.mjs';
 
@@ -33,7 +33,7 @@ async function install() {
   console.log('Installed', pkg.name, pkg.version, 'ESM SHA-256', digest);
   const samples = [];
   for (const { name, sha256, format } of manifest.files) {
-    const data = await readFile('../../fixtures/data/' + name);
+    const data = await readFile('../../examples/fixtures/data/' + name);
     samples.push({ name, source: { id: name, revision: 1, sha256, format }, data: data.toString('base64') });
   }
   const mvsj = await readFile('../../apps/mol-spike/1HHO.mvsj', 'utf8');

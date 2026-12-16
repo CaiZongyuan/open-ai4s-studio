@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import archive from '../../fixtures/manifest.json' with { type: 'json' };
+import archive from '../../examples/fixtures/manifest.json' with { type: 'json' };
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 const key = idempotencyKey => ({ idempotencyKey });
@@ -8,7 +8,7 @@ const key = idempotencyKey => ({ idempotencyKey });
 export async function prepare(sdk, route) {
   const { projectId } = await sdk.projects.create({ name: '案例 ' + route + ' · 1HHO' }, key('project'));
   async function load(name, format) {
-    const bytes = await readFile('../../fixtures/data/' + name);
+    const bytes = await readFile('../../examples/fixtures/data/' + name);
     const staged = await sdk.uploads.stage({ projectId, bytes });
     const { receipt } = await sdk.operations.invoke('structure.import', { projectId, name, format, ...staged }, key(name));
     const [ref] = receipt.resultRefs;

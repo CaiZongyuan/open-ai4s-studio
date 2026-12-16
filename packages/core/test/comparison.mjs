@@ -12,7 +12,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const identityMatrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 async function load(core, projectId, name, format, records) {
-  const bytes = readFileSync(new URL('../../../fixtures/data/' + name, import.meta.url));
+  const bytes = readFileSync(new URL('../../../examples/fixtures/data/' + name, import.meta.url));
   const upload = core.uploads.stage({ projectId, bytes });
   const result = await core.operations.invoke('structure.import', { projectId, name, format, ...upload }, key(name));
   const [ref] = result.receipt.resultRefs;

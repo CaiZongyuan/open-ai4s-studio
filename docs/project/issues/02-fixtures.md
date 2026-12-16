@@ -49,4 +49,4 @@
 
 2026-12-15 PM in-review 3f9b5c81ef3b6248394c67d6b38d415cafd453c9 Independent offline and replacement checks in progress.
 
-2026-12-15 PM integrated 3f9b5c81ef3b6248394c67d6b38d415cafd453c9 Reviewer baseline, Standards and Spec passed. GitHub Actions 49554754919 isolated Ubuntu offline verification and deliberate mismatch. PM replayed node fixtures/verify.mjs and Gemmi 0.7.5 offline on 99f54a8. See fixtures/README.md for #8 and coverage limits.
+2026-12-15 PM integrated 3f9b5c81ef3b6248394c67d6b38d415cafd453c9 Reviewer baseline, Standards and Spec passed. GitHub Actions 49554754919 isolated Ubuntu offline verification and deliberate mismatch. PM replayed node examples/fixtures/verify.mjs and Gemmi 0.7.5 offline on 99f54a8. See examples/fixtures/README.md for #8 and coverage limits.

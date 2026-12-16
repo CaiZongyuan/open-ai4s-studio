@@ -9,7 +9,7 @@ import { createCore } from '@open-ai4s/core';
 import { operationError } from '@open-ai4s/contracts';
 
 async function prepare(core, projectId) {
-  const bytes = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+  const bytes = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
   const { uploadId } = core.uploads.stage({ projectId, bytes });
   const result = await core.operations.invoke('structure.import', {
     projectId, uploadId, format: 'mmCIF', name: '1HHO',

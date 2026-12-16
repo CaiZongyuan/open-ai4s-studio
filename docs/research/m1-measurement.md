@@ -20,12 +20,12 @@ console.log(doc.sources, doc.payload, doc.provenance);
 | 跨操作 1 与 2 | FRAME_MISMATCH。显示变换不会改变源坐标系 |
 | 多原子或整条链；坐标缺失 | 分别返回 AMBIGUOUS_MAPPING 和 UNRESOLVED_SELECTION，附缺项字段 |
 
-独立对照在仓库外用 Gemmi 0.7.5 读取 [1HHO 原始档案](../../fixtures/manifest.json)。两个格式的坐标均为 (40.513, 29.278, 15.451) 与 (9.879, 34.359, −0.092)。可在仓库根运行以下 Python 代码复算。
+独立对照在仓库外用 Gemmi 0.7.5 读取 [1HHO 原始档案](../../examples/fixtures/manifest.json)。两个格式的坐标均为 (40.513, 29.278, 15.451) 与 (9.879, 34.359, −0.092)。可在仓库根运行以下 Python 代码复算。
 
 ~~~python
 import gemmi
 
-for path in ['fixtures/data/1HHO.cif', 'fixtures/data/1HHO.pdb']:
+for path in ['examples/fixtures/data/1HHO.cif', 'examples/fixtures/data/1HHO.pdb']:
     model = gemmi.read_structure(path)[0]
     left, right = [atom for chain in model for residue in chain for atom in residue
                    if residue.name == 'HEM' and atom.name == 'FE']

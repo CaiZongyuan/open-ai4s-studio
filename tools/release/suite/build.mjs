@@ -48,7 +48,7 @@ try {
   }
   for (const name of ['README.md', 'verify.mjs', 'replay.mjs', 'transfer.mjs']) include(name, join(import.meta.dirname, name));
   for (const name of ['README.md', 'chart.png', 'protocol.md', 'render.jsonl', 'switch.jsonl', 'proof.json', 'hosts.json', 'A.json', 'B.json', 'C.json']) {
-    include('benchmarks/m5/' + name, join(repo, 'benchmarks/m5', name));
+    include('benchmarks/m5/' + name, join(repo, 'docs/benchmarks/m5', name));
   }
   for (const name of ['m5-handoff-benchmark.md', 'm5-harnesses.md']) include('docs/research/' + name, join(repo, 'docs/research', name));
   include('metrics.csv', join(source, '60/pm-review/metrics.csv'));

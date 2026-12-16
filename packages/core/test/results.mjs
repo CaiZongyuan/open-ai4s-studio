@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { createCore } from '@open-ai4s/core';
 import { mountService } from '../../../apps/server/dist/index.js';
-import archive from '../../../fixtures/manifest.json' with { type: 'json' };
+import archive from '../../../examples/fixtures/manifest.json' with { type: 'json' };
 
 const key = idempotencyKey => ({ idempotencyKey });
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -24,7 +24,7 @@ test('read pinned external results after restart through Library and HTTP', asyn
   try {
     const { projectId } = core.projects.create({ name: 'Records' }, key('p'));
     const stage = bytes => core.uploads.stage({ projectId, bytes }).uploadId;
-    const raw = readFileSync(new URL('../../../fixtures/data/1HHO.cif', import.meta.url));
+    const raw = readFileSync(new URL('../../../examples/fixtures/data/1HHO.cif', import.meta.url));
     const imported = await core.operations.invoke('structure.import', {
       projectId, name: 'Archive', format: 'mmCIF', uploadId: stage(raw),
     }, key('structure'));

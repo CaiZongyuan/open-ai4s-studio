@@ -21,7 +21,7 @@ page.on('pageerror', error => errors.push(error.message));
 
 async function setup() {
   const { projectId } = core.projects.create({ name: 'Demo' }, key('demo'));
-  const bytes = await readFile('../../fixtures/data/1HHO.cif');
+  const bytes = await readFile('../../examples/fixtures/data/1HHO.cif');
   const upload = core.uploads.stage({ projectId, bytes });
   const { receipt } = await core.operations.invoke('structure.import', {
     projectId, ...upload, format: 'mmCIF', name: '1HHO',

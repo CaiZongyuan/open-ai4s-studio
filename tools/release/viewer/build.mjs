@@ -19,7 +19,7 @@ try {
   const units = pack(stage, [viewer]);
   const [unit] = units;
   for (const name of ['sbom.json', 'THIRD_PARTY_NOTICES.txt']) copyFileSync(join(cwd, 'dist', name), file(name));
-  copyFileSync(join(repo, 'fixtures/manifest.json'), file('samples.json'));
+  copyFileSync(join(repo, 'examples/fixtures/manifest.json'), file('samples.json'));
   copyFileSync(join(import.meta.dirname, 'README.md'), file('README.md'));
   copyFileSync(join(import.meta.dirname, 'verify.mjs'), file('verify.mjs'));
   const example = file('example');

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/CaiZongyuan/open-ai4s-studio/actions/workflows/packages.yml"><img src="https://github.com/CaiZongyuan/open-ai4s-studio/actions/workflows/packages.yml/badge.svg?branch=main" alt="Core package checks"></a>
-  <a href="release/suite/README.md"><img src="https://img.shields.io/badge/RC-1.0.0--rc.1-5558e8" alt="1.0.0-rc.1"></a>
+  <a href="tools/release/suite/README.md"><img src="https://img.shields.io/badge/RC-1.0.0--rc.1-5558e8" alt="1.0.0-rc.1"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/Node.js-24.18%2B-087f72?logo=nodedotjs&logoColor=white" alt="Node.js 24.18+"></a>
 </p>
 
@@ -58,7 +58,7 @@ node apps/cli/dist/main.js selection get --workspace ../ai4s-demo --project PROJ
 `output.anchor.objectIds` contains the original 43 positions. To see how the test checks each ID, follow the [handoff walkthrough](apps/studio/handoff/README.md).
 
 > [!NOTE]
-> The current `archive-v1` reader verifies the exact bytes of three bundled files — `1HHO.cif`, `1HHO.pdb` and `1AKE.cif`. See the [supported inputs](packages/identity/README.md) and [data sources and licenses](fixtures/README.md).
+> The current `archive-v1` reader verifies the exact bytes of three bundled files — `1HHO.cif`, `1HHO.pdb` and `1AKE.cif`. See the [supported inputs](packages/identity/README.md) and [data sources and licenses](examples/fixtures/README.md).
 
 ## Explore the workbench
 
@@ -81,6 +81,18 @@ Core runs inside Node.js or as a local HTTP service. Both use the same operation
 | Connect an agent | [Skill setup](integrations/skills/scientific-artifacts/README.md) · [Tested hosts](docs/research/m5-harnesses.md) |
 | Move a project offline | [Full and shared exports](docs/research/m5-export.md) · [Restore a copy](docs/research/m5-import.md) |
 
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| [apps](apps) · [packages](packages) | Studio, CLI, server and shared libraries |
+| [python](python) · [integrations](integrations) | Python SDK and agent integrations |
+| [examples](examples) | Core preview and [verified sample files](examples/fixtures/README.md) |
+| [docs](docs) | [Project tickets](docs/project/breakdown.md), architecture and [benchmark results](docs/benchmarks/m5/README.md) |
+| [tools](tools) | [Package tests](tools/tests/packages) and [release scripts](tools/release) |
+
+Run `pnpm test:packages` from the repository root. Keep temporary work in `.scratch/` and local build artifacts in `artifacts/`. Git ignores both directories.
+
 ## Video library
 
 Each GitHub thread links to a screen recording, Mandarin narration, Chinese subtitles and chapter notes.
@@ -96,4 +108,4 @@ Each GitHub thread links to a screen recording, Mandarin narration, Chinese subt
 
 ## Release status
 
-**1.0.0-rc.1** is a local release candidate. All six automated verification paths passed. Researcher sign-off and public distribution rights are pending. First-party packages are marked `UNLICENSED`. [Release verification](release/suite/README.md) · [Performance measurements](benchmarks/m5/README.md) · [Roadmap](docs/plan.md)
+**1.0.0-rc.1** is a local release candidate. All six automated verification paths passed. Researcher sign-off and public distribution rights are pending. First-party packages are marked `UNLICENSED`. [Release verification](tools/release/suite/README.md) · [Performance measurements](docs/benchmarks/m5/README.md) · [Roadmap](docs/plan.md)

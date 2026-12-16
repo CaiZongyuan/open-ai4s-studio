@@ -5,7 +5,7 @@ import { currentIdentity } from './sample.mjs';
 
 const [, , workspace, projectId] = process.argv;
 const core = await createCore({ workspace, currentIdentity });
-const bytes = readFileSync(new URL('../../../fixtures/data/1AKE.cif', import.meta.url));
+const bytes = readFileSync(new URL('../../../examples/fixtures/data/1AKE.cif', import.meta.url));
 const { uploadId } = core.uploads.stage({ projectId, bytes });
 const input = { projectId, uploadId, name: '1AKE', format: 'mmCIF' };
 const options = { idempotencyKey: 'interrupted', background: true };

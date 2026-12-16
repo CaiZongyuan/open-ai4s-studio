@@ -4,7 +4,7 @@ import test from 'node:test';
 import { loadStructure } from '@open-ai4s/identity';
 
 const options = { structure: { id: 'archive', revision: 1 }, format: 'mmCIF' };
-const data = new URL('../../../fixtures/data/', import.meta.url);
+const data = new URL('../../../examples/fixtures/data/', import.meta.url);
 const hho = await readFile(new URL('1HHO.cif', data));
 const assembly = { ...options, assemblyId: '1', operatorId: '1' };
 
