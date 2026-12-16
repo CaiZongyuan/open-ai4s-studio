@@ -31,7 +31,7 @@
 - [x] 地址中没有长期凭据。
 - [x] 撤销后旧窗口不能继续操作。
 - [x] 记录授权、实际会话和回执，明确宿主能力、真实通过项和未覆盖项。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -52,3 +52,5 @@
 2026-12-15 PM in-review 044a86f061fe124aec4ecfea2f2f19438cdc8f08 Iframe grant lifecycle and cross-origin browser review.
 
 2026-12-15 PM integrated 044a86f061fe124aec4ecfea2f2f19438cdc8f08 Reviewer fixtures. CI 49665248512. Replayed iframe at 6b8a4b9, three receipts, switch, expiry and revocation. Windows Chrome.
+
+2026-12-16 PM integrated 044a86f061fe124aec4ecfea2f2f19438cdc8f08 M5 handoff verified. Packaged iframe events, cross-origin switching, and expiry on slow networks were rechecked in #66 at 8628a47. Session replay evidence in M5/66/pm-final/studio/iframe-test.
