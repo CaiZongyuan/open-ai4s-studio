@@ -9,6 +9,7 @@ export function mountEditor(container, editorUrl, grant, onEvent) {
   const { sessionId, projectId, workspaceId } = grant;
   const scope = { sessionId, projectId, workspaceId };
   let ready = false;
+  let expired;
   function receive(event) {
     const message = event.data;
     if (event.origin !== origin || event.source !== iframe.contentWindow || Date.now() >= grant.expiresAt ||
@@ -23,7 +24,15 @@ export function mountEditor(container, editorUrl, grant, onEvent) {
   addEventListener('message', receive);
   iframe.onload = () => {
     ready = false;
-    if (Date.now() < grant.expiresAt) iframe.contentWindow.postMessage({ type: 'studio.open', grant }, origin);
+    if (Date.now() >= grant.expiresAt) {
+      removeEventListener('message', receive);
+      expired = document.createElement('p');
+      expired.setAttribute('role', 'status');
+      expired.textContent = '编辑会话已结束，请重新打开编辑器。';
+      iframe.replaceWith(expired);
+      return;
+    }
+    iframe.contentWindow.postMessage({ type: 'studio.open', grant }, origin);
   };
   container.replaceChildren(iframe);
   return {
@@ -37,6 +46,7 @@ export function mountEditor(container, editorUrl, grant, onEvent) {
       iframe.onload = null;
       iframe.contentWindow?.postMessage({ type: 'studio.close', ...scope }, origin);
       iframe.remove();
+      expired?.remove();
     },
   };
 }

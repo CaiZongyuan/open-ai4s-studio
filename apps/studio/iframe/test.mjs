@@ -62,9 +62,9 @@ async function fixture(name) {
   return { projectId, scene, selection, structure, anchor };
 }
 
-async function enter(item, access) {
+async function enter(item, access, lifetime = 90000) {
   const { projectId, scene, structure } = item;
-  const grant = await studio.frames.issue({ projectId, scene, workspaceId, access, expiresAt: Date.now() + 90000 });
+  const grant = await studio.frames.issue({ projectId, scene, workspaceId, access, expiresAt: Date.now() + lifetime });
   await page.evaluate(({ grant, url }) => window.switchTo(url, grant), { grant, url: studio.url });
   await page.waitForFunction(id => window.events.some(event => event.sessionId === id && event.type === 'ready'), grant.sessionId);
   const ready = await page.evaluate(() => window.events.at(-1));
@@ -164,8 +164,24 @@ async function verify() {
   studio.frames.revoke();
   await frame.getByText('编辑会话已结束').waitFor();
   console.log('Revocation removed editor');
-  const expiring = await studio.frames.issue({ workspaceId, projectId, expiresAt: Date.now() + 400 });
-  await page.evaluate(({ grant, url }) => window.switchTo(url, grant), { grant: expiring, url: studio.url });
+  const before = await page.evaluate(() => window.events.length);
+  const sessions = [];
+  const track = request => { if (request.url() === studio.url + '/session') sessions.push(request.url()); };
+  page.on('request', track);
+  await page.route(studio.url + '/', async route => {
+    await new Promise(resolve => setTimeout(resolve, 600));
+    await route.continue();
+  }, { times: 1 });
+  const delayed = await studio.frames.issue({ workspaceId, projectId, expiresAt: Date.now() + 400 });
+  await page.evaluate(({ grant, url }) => window.switchTo(url, grant), { grant: delayed, url: studio.url });
+  await page.getByRole('status').filter({ hasText: '编辑会话已结束' }).waitFor();
+  page.off('request', track);
+  assert.equal(await page.locator('iframe').count(), 0);
+  assert.equal(await page.evaluate(() => window.events.length), before);
+  assert.deepEqual(sessions, []);
+  console.log('Grant expired before load, no session opened');
+  await shot('expired-before-load');
+  await enter(first, 'read', 6000);
   await frame.getByText('编辑会话已结束').waitFor();
   console.log('Expired grant removed editor');
   await enter(first, 'read');
