@@ -1,8 +1,11 @@
 {
   "name": "@open-ai4s/studio",
+  "version": "1.0.0-rc.1",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "scripts": {
+    "release:candidate": "node ../../release/studio/build.mjs",
     "test:iframe": "node iframe/test.mjs",
     "test:review": "node review-test.mjs",
     "test:cases": "node case-test.mjs",
