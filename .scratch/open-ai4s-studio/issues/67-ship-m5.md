@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** ship-m5
 
-**Integrated commit:** -
+**Integrated commit:** 8628a476e42e458b37d8b73b89af9e19cfb04d8b
 
 **阶段** M5 · SHIP-M5 · US-67  
 **验收依据** 计划 v0.5 §15 M5 及对应阶段各票，Spec D11 · T1–T4  
@@ -24,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] 按 M5 分镜展示完整包和分享包差异、旧引用回读、iframe 事件、两个真实宿主、压力降级及研究员走查结论。
-- [ ] 单独标出真实缺测和失败项。
-- [ ] 若前期视频仍缺，列出待补片段与责任人，六阶段目录完整后才确认全部视频交齐。
-- [ ] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
-- [ ] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
-- [ ] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
+- [x] 按 M5 分镜展示完整包和分享包差异、旧引用回读、iframe 事件、两个真实宿主、压力降级及研究员走查结论。
+- [x] 单独标出真实缺测和失败项。
+- [x] 若前期视频仍缺，列出待补片段与责任人，六阶段目录完整后才确认全部视频交齐。
+- [x] 独立复看最终编码成片与字幕，逐章回到实测记录。核对使用的提交与阶段验收提交相同。
+- [x] 交付可播放的 MP4、逐句中文字幕 SRT、中文旁白音轨与讲稿、章节时间码及原证据索引。实录保留关键输入、结果、失败与恢复，未通过项目如实标明。
+- [x] 核对音画同步和字幕可读性，抽查片首、片中、片尾，播放测试覆盖章节跳转和静音阅读。
 
 ## 录制顺序与旁白样例
 
@@ -54,3 +54,5 @@ M5 成片、字幕、配音、版本与哈希索引、六阶段播放目录及�
 2026-12-16 PM claimed d5d79b487a85af0f6bd0fae9a75d464f5bd21870 Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-16 PM in-review 6284a3d9600c80bf303508e1ee4eb448788611c5 PM verified 7 chapters and 105 subtitle cues, GitHub copy and six-stage index.
+
+2026-12-16 PM integrated 6284a3d9600c80bf303508e1ee4eb448788611c5 Recorded 8628a47 RC. Six-stage index includes 35 chapters and 146 shots. Remote SHA-256 0c769a319fb2570deb34fb9ee53d81a6f86401d5fd19c1144c24df95b93d867c. https://github.com/CaiZongyuan/open-ai4s-studio/issues/67#issuecomment-7755467337
