@@ -1,0 +1,207 @@
+[
+  {
+    "stage": "M0",
+    "issue": 8,
+    "comment": "https://github.com/CaiZongyuan/open-ai4s-studio/issues/8#issuecomment-7740142301",
+    "source": "faa523062a88c3b5070171941fabe014766fb180",
+    "media": "90fb6918d9e4149fd71b7b35eac192b01594a93d",
+    "sha256": "505f8ae600184f095022540f911d8dc530f4cd8a5795e862bee607875c936700",
+    "chapters": [
+      [
+        0,
+        "公开档案与独立安装"
+      ],
+      [
+        73600,
+        "交接基线与缺测"
+      ],
+      [
+        104200,
+        "实例身份与网页回显"
+      ],
+      [
+        169000,
+        "缺件拒绝与离线恢复"
+      ],
+      [
+        210600,
+        "渲染负载与测量结果"
+      ]
+    ],
+    "clipCount": 18
+  },
+  {
+    "stage": "M1",
+    "issue": 24,
+    "comment": "https://github.com/CaiZongyuan/open-ai4s-studio/issues/24#issuecomment-7746359840",
+    "source": "70be6539f3666344cf8d0ad74188c9178e78445e",
+    "media": "2f78dd0734843a2ad85911e2fa85a46a04e3a7a4",
+    "sha256": "dbf6bc52b29052983aa46a1fbf1d4842db37e0eec32428ea340eb1ccf2c69306",
+    "chapters": [
+      [
+        0,
+        "从空目录启动"
+      ],
+      [
+        78600,
+        "创建案例并固定引用"
+      ],
+      [
+        120200,
+        "写入权与权限变化"
+      ],
+      [
+        162000,
+        "双向接管与回读"
+      ],
+      [
+        263600,
+        "修订冲突和中断恢复"
+      ],
+      [
+        318000,
+        "预览清单与适用范围"
+      ]
+    ],
+    "clipCount": 11
+  },
+  {
+    "stage": "M2",
+    "issue": 34,
+    "comment": "https://github.com/CaiZongyuan/open-ai4s-studio/issues/34#issuecomment-7749017866",
+    "source": "f5408428fbfb6e17e47d473be6a5f43209a71f50",
+    "media": "f74d031a158d9eb6e3d5873dcf256b7dc46b5183",
+    "sha256": "d3d341578c380ad3a6f648ab2f59e61485aab80ffe620d6e6bcc5dedf7ebd3a7",
+    "chapters": [
+      [
+        0,
+        "从空项目打开 A 版工作台"
+      ],
+      [
+        78600,
+        "保存选区、标注与距离"
+      ],
+      [
+        153200,
+        "发出 A 后改选 B"
+      ],
+      [
+        213000,
+        "在命令行和外部 Agent 中核对 A"
+      ],
+      [
+        286000,
+        "冷启动、拒绝与恢复"
+      ],
+      [
+        396400,
+        "性能、释放与样本边界"
+      ]
+    ],
+    "clipCount": 31
+  },
+  {
+    "stage": "M3",
+    "issue": 44,
+    "comment": "https://github.com/CaiZongyuan/open-ai4s-studio/issues/44#issuecomment-7752280950",
+    "source": "38ef45986bb0255f3a5f959effba6671e20ea3a0",
+    "media": "0ab75cf65670298f527ea93a4af84d205d2e7286",
+    "sha256": "aad39546199d7d41775e0df844fad3438b21ed6792866c108e6bf92480dd5b1b",
+    "chapters": [
+      [
+        0,
+        "发问时固定原选区"
+      ],
+      [
+        69200,
+        "补投、取消和确认"
+      ],
+      [
+        133600,
+        "独立观察与显式跟随"
+      ],
+      [
+        206800,
+        "核对候选与决定"
+      ],
+      [
+        303000,
+        "区分旧来源和过期更新"
+      ],
+      [
+        399400,
+        "回放两次交接"
+      ]
+    ],
+    "clipCount": 28
+  },
+  {
+    "stage": "M4",
+    "issue": 54,
+    "comment": "https://github.com/CaiZongyuan/open-ai4s-studio/issues/54#issuecomment-7751296747",
+    "source": "f9111e24dd9fdf5c520948e29be1a5e7b56a9a6a",
+    "media": "96d3bacad9cecd45890af587e78982325675a235",
+    "sha256": "71a5297aa71169670686d4f32b2ee860251ce73fed8e3f8f41c440128f10b50e",
+    "chapters": [
+      [
+        0,
+        "从公开档案到独立客户端"
+      ],
+      [
+        90800,
+        "案例一 · 二维与三维定位"
+      ],
+      [
+        172000,
+        "案例二 · 固定对照与序列"
+      ],
+      [
+        252000,
+        "案例三 · 证据过滤与原行定位"
+      ],
+      [
+        332400,
+        "恢复、联动计时与覆盖范围"
+      ]
+    ],
+    "clipCount": 26
+  },
+  {
+    "stage": "M5",
+    "issue": 67,
+    "source": "8628a476e42e458b37d8b73b89af9e19cfb04d8b",
+    "video": "./M5.mp4",
+    "sha256": "0c769a319fb2570deb34fb9ee53d81a6f86401d5fd19c1144c24df95b93d867c",
+    "chapters": [
+      [
+        0,
+        "核对五个发行单元"
+      ],
+      [
+        64400,
+        "完整项目与成果分享"
+      ],
+      [
+        113800,
+        "迁移、离线回读与跨机证据"
+      ],
+      [
+        193000,
+        "嵌入、授权与事件隔离"
+      ],
+      [
+        265600,
+        "两套真实宿主的回执"
+      ],
+      [
+        335000,
+        "压力恢复与三条交接路径"
+      ],
+      [
+        476400,
+        "六阶段目录与待签核项"
+      ]
+    ],
+    "clipCount": 32
+  }
+]
