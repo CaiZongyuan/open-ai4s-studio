@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** in-review
+**Progress:** integrated
 
 **Owner:** suite
 
-**Integrated commit:** -
+**Integrated commit:** 8628a476e42e458b37d8b73b89af9e19cfb04d8b
 
 **阶段** M5 · SUITE-01 · US-66  
 **验收依据** 计划 v0.5 §15 M5、附录 A.2，Spec D11 · T1–T4  
@@ -25,10 +25,10 @@
 ## Acceptance criteria
 
 - [ ] 每条路线绑定集成提交、发布物、测试与走查人，逐项签核计划 §15 M5 和附录 A.2。
-- [ ] Core 独立验收和整体验收分别给结论。
-- [ ] 版本冲突、许可缺口、身份错误、未验证的实际集成均逐项回退到责任票。候选改变后重跑受影响的消费方。
-- [ ] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
-- [ ] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
+- [x] Core 独立验收和整体验收分别给结论。
+- [x] 版本冲突、许可缺口、身份错误、未验证的实际集成均逐项回退到责任票。候选改变后重跑受影响的消费方。
+- [x] 从已封装候选复验兼容矩阵和失败路径，针对实测范围给出独立结论。
+- [x] 在代表性入口留下预期、实测、失败或限制及复核记录。将可复现材料交给 M5 Ship 票 67。
 
 ## 复验与交接
 
@@ -47,3 +47,5 @@
 2026-12-16 PM claimed d5415f64765bd00d5f0e09032c87b384c24a565e Isolated branch and worktree per dispatch.json. Evidence outside repository.
 
 2026-12-16 PM in-review 8506af038c76647fb5ee5d06ad59f7d0835fa94c RC bundle and compatibility tests under verification. Researcher walkthrough pending.
+
+2026-12-16 PM integrated 8628a476e42e458b37d8b73b89af9e19cfb04d8b Engineering RC integrated. Reviewer fixtures, CI 49683347887. PM final six routes and 67 evidence hashes passed, including Studio early expiration fix 26711fa. Ten researcher checks pending. No formal release. First-party UNLICENSED.
