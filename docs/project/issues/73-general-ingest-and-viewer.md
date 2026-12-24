@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** dev-73-ingest-viewer
 
 **Integrated commit:** pending
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
+
+2026-12-24 PM claimed `30b649323e0666bd930bf3676f0e7a2e82abf0f8` `dev/73-general-ingest-and-viewer`, isolated worktree `.worktrees/73-general-ingest-and-viewer`, evidence `.scratch/stage2-m6/73`. Upstreams `#71` (`30b649323e0666bd930bf3676f0e7a2e82abf0f8`) and `#72` (`25f4736990eab6a35204131f6f30e71218040a6d`) integrated on `main`.
