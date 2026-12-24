@@ -225,6 +225,9 @@ function readOperList(block: CifBlock): Map<string, OperEntry> {
   for (let i = 0; i < operList.rowCount; i++) {
     const id = presentStr(idField, i);
     if (!id) continue;
+    if (map.has(id)) {
+      throw new IdentityError('INVALID_INPUT', `Duplicate _pdbx_struct_oper_list.id: ${id}.`);
+    }
     let matrix: number[] | null = new Array<number>(16);
     for (let k = 0; k < 12; k++) {
       const raw = presentStr(matrixFields[k], i);
@@ -670,9 +673,13 @@ async function parsePdbV2(
       if (!UNSIGNED_INT_RE.test(rawModel)) {
         throw new IdentityError('INVALID_INPUT', `Invalid PDB MODEL number at line ${i + 1}: ${rawModel || '<empty>'}`);
       }
-      const modelNum = String(Number(rawModel));
-      if (modelNum === '0' || seenModels.has(modelNum)) {
-        throw new IdentityError('INVALID_INPUT', `Invalid or duplicate PDB MODEL ${modelNum} at line ${i + 1}.`);
+      const modelValue = Number(rawModel);
+      if (!Number.isSafeInteger(modelValue) || modelValue < 1) {
+        throw new IdentityError('INVALID_INPUT', `Out-of-range PDB MODEL number at line ${i + 1}: ${rawModel}`);
+      }
+      const modelNum = String(modelValue);
+      if (seenModels.has(modelNum)) {
+        throw new IdentityError('INVALID_INPUT', `Duplicate PDB MODEL ${modelNum} at line ${i + 1}.`);
       }
       seenModels.add(modelNum);
       availableModels.push(modelNum);
@@ -738,7 +745,8 @@ async function parsePdbV2(
       throw new IdentityError('UNSUPPORTED_FORMAT', 'PDB model exceeds 99,999 atoms; convert to mmCIF.');
     }
 
-    recordUniqueAtomId(seenAtomIdsByModel, modelNumber, rawSerial, 'PDB atom serial');
+    const canonicalSerial = String(serialNumber);
+    recordUniqueAtomId(seenAtomIdsByModel, modelNumber, canonicalSerial, 'PDB atom serial');
 
     const authAtomId = line.slice(12, 16).trim();
     const authCompId = line.slice(17, 20).trim();
@@ -757,6 +765,11 @@ async function parsePdbV2(
       throw new IdentityError('INVALID_INPUT', `Invalid PDB residue sequence ${authSeqId} at line ${i + 1}.`);
     }
 
+    const rawInsCode = line[26];
+    if (rawInsCode >= '0' && rawInsCode <= '9') {
+      throw new IdentityError('UNSUPPORTED_FORMAT', `PDB residue sequence overflow into insertion code column 27 at line ${i + 1}; convert to mmCIF.`);
+    }
+
     const x = parseStrictFloat(line.slice(30, 38).trim(), 'PDB x');
     const y = parseStrictFloat(line.slice(38, 46).trim(), 'PDB y');
     const z = parseStrictFloat(line.slice(46, 54).trim(), 'PDB z');
@@ -764,14 +777,14 @@ async function parsePdbV2(
     if (modelNumber === options.modelId) {
       modelAtoms.push({
         group: line.startsWith('ATOM  ') ? 'ATOM' : 'HETATM',
-        atomRecordId: rawSerial,
+        atomRecordId: canonicalSerial,
         modelNumber,
         authAtomId,
         altLoc: line[16].trim() || undefined,
         authCompId,
         authAsymId: line[21].trim(),
         authSeqId,
-        insertionCode: line[26].trim() || undefined,
+        insertionCode: rawInsCode.trim() || undefined,
         xyz: [x, y, z],
       });
     }

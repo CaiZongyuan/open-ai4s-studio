@@ -4,13 +4,13 @@
   "license": "UNLICENSED",
   "type": "module",
   "engines": { "node": "^24.18.0" },
-  "files": ["dist"],
+  "files": ["dist", "!dist/*.meta.json"],
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
   },
   "scripts": {
     "release:candidate": "node ../../tools/release/core/build.mjs",
-    "build": "tsc && esbuild src/ingest.ts --bundle --platform=node --format=esm --external:./access.js --external:./assets.js --outfile=dist/ingest.js"
+    "build": "tsc && esbuild src/ingest.ts --bundle --platform=node --format=esm --external:./access.js --external:./assets.js --outfile=dist/ingest.js --metafile=dist/ingest.meta.json"
   },
   "dependencies": { "@open-ai4s/contracts": "workspace:*" },
   "devDependencies": { "@open-ai4s/identity": "workspace:*", "esbuild": "0.27.4" }

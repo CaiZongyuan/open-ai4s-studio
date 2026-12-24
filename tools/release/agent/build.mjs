@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { digest, json, pack, read, repo, writeSbom } from '../common.mjs';
+import { coreBundled, digest, json, pack, read, repo, writeSbom } from '../common.mjs';
 
 if (!process.argv[2]) throw Error('Provide a new candidate directory.');
 const destination = resolve(process.env.INIT_CWD ?? process.cwd(), process.argv[2]);
@@ -20,7 +20,7 @@ try {
   });
   const units = pack(stage, paths);
   assert.ok(units.every(unit => unit.version === version && unit.license === 'UNLICENSED'));
-  writeSbom(stage, paths, { '@open-ai4s/core': ['@open-ai4s/identity'] });
+  writeSbom(stage, paths, coreBundled);
   json(file('package.json'), { name: 'open-ai4s-agent-candidate', version, license: 'UNLICENSED', private: true,
     packageManager: read(join(repo, 'package.json')).packageManager, scripts: { replay: 'node replay.mjs' } });
   const source = read(join(repo, 'examples/fixtures/manifest.json'));

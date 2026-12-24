@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
-import { digest, json, pack, read, repo, writeSbom } from '../common.mjs';
+import { coreBundled, digest, json, pack, read, repo, writeSbom } from '../common.mjs';
 
 if (!process.argv[2]) throw Error('Provide a new candidate directory.');
 const destination = resolve(process.env.INIT_CWD ?? process.cwd(), process.argv[2]);
@@ -20,7 +20,7 @@ try {
   execFileSync(process.execPath, [process.env.npm_execpath, '--filter', '@open-ai4s/server...', 'build'], { cwd: repo, stdio: 'inherit' });
   const units = pack(stage, paths);
   assert.ok(units.every(unit => unit.version === version));
-  writeSbom(stage, paths, { '@open-ai4s/core': ['@open-ai4s/identity'] });
+  writeSbom(stage, paths, coreBundled);
   json(file('package.json'), { private: true, name: 'open-ai4s-core-candidate', version,
     packageManager: read(join(repo, 'package.json')).packageManager,
     scripts: { replay: 'node replay.mjs', migrate: 'node replay.mjs --migrate' } });

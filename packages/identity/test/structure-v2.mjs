@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   ARCHIVE_V1,
   IdentityError,
@@ -10,6 +15,7 @@ import {
   mapAnchorVersion,
   mapStructureIdentity,
 } from '@open-ai4s/identity';
+import { coreBundled, writeSbom } from '../../../tools/release/common.mjs';
 
 const stage1Data = new URL('../../../examples/fixtures/data/', import.meta.url);
 const stage2Root = new URL('../../../examples/fixtures/stage2/', import.meta.url);
@@ -259,6 +265,69 @@ _pdbx_struct_oper_list.vector[3]
     structure: ref, format: 'mmCIF', parserVersion: STRUCTURE_V2, assemblyId: '1', operatorId: '2',
   });
   assert.deepEqual(op2.atoms.map(a => a.labelAsymId), ['B']);
+
+  // Non-commuting Cartesian product: rotZ90 (op 1) vs transX10 (op 2)
+  // (1)(2) = M(rotZ90) * M(transX10) -> translation [0, 10, 0]
+  // (2)(1) = M(transX10) * M(rotZ90) -> translation [10, 0, 0]
+  const nonCommutingCif = `data_NON_COMMUTING
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.label_atom_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_seq_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.auth_seq_id
+_atom_site.auth_comp_id
+_atom_site.auth_asym_id
+_atom_site.auth_atom_id
+_atom_site.pdbx_PDB_model_num
+ATOM 1 CA ALA A 1 1.0 0.0 0.0 1 ALA A CA 1
+loop_
+_pdbx_struct_assembly_gen.assembly_id
+_pdbx_struct_assembly_gen.oper_expression
+_pdbx_struct_assembly_gen.asym_id_list
+1 (1)(2) A
+2 (2)(1) A
+loop_
+_pdbx_struct_oper_list.id
+_pdbx_struct_oper_list.matrix[1][1]
+_pdbx_struct_oper_list.matrix[1][2]
+_pdbx_struct_oper_list.matrix[1][3]
+_pdbx_struct_oper_list.vector[1]
+_pdbx_struct_oper_list.matrix[2][1]
+_pdbx_struct_oper_list.matrix[2][2]
+_pdbx_struct_oper_list.matrix[2][3]
+_pdbx_struct_oper_list.vector[2]
+_pdbx_struct_oper_list.matrix[3][1]
+_pdbx_struct_oper_list.matrix[3][2]
+_pdbx_struct_oper_list.matrix[3][3]
+_pdbx_struct_oper_list.vector[3]
+1 0 -1 0 0 1 0 0 0 0 0 1 0
+2 1  0 0 10 0 1 0 0 0 0 1 0
+`;
+  const ncBytes = enc.encode(nonCommutingCif);
+  const rotThenTrans = await loadStructure(ncBytes, {
+    structure: ref, format: 'mmCIF', parserVersion: STRUCTURE_V2, assemblyId: '1', operatorId: '1-2',
+  });
+  const transThenRot = await loadStructure(ncBytes, {
+    structure: ref, format: 'mmCIF', parserVersion: STRUCTURE_V2, assemblyId: '2', operatorId: '2-1',
+  });
+  assert.deepEqual(rotThenTrans.metadata.selectedOperator?.matrix, [
+    0, -1, 0, 0,
+    1, 0, 0, 10,
+    0, 0, 1, 0,
+    0, 0, 0, 1,
+  ]);
+  assert.deepEqual(transThenRot.metadata.selectedOperator?.matrix, [
+    0, -1, 0, 10,
+    1, 0, 0, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1,
+  ]);
 });
 
 test('1E0L.cif and 1E0L.pdb multi-model parity across all 10 models', async () => {
@@ -452,6 +521,80 @@ ATOM 1 CA ALA A 1 2.0 3.0 4.0 1 ALA A CA 1
     loadStructure(new Uint8Array([0xff, 0xfe, 0x00, 0x80]), { structure: ref, format: 'mmCIF', parserVersion: STRUCTURE_V2 }),
     { name: 'IdentityError', code: 'INVALID_INPUT' },
   );
+
+  // PDB huge MODEL number overflowing safe integer -> INVALID_INPUT
+  const hugeModelPdb =
+    'MODEL 9999999999999999999999\n' +
+    'ATOM      1  N   ALA A   1      11.104  13.207   2.100  1.00 20.00           N  \n' +
+    'ENDMDL\nEND\n';
+  await assert.rejects(
+    loadStructure(enc.encode(hugeModelPdb), { structure: ref, format: 'PDB', parserVersion: STRUCTURE_V2 }),
+    { name: 'IdentityError', code: 'INVALID_INPUT' },
+  );
+
+  // PDB canonical duplicate serials ('00001' vs '1') within same model -> INVALID_INPUT
+  const zeroPaddedDupPdb =
+    'ATOM  00001  N   ALA A   1      11.104  13.207   2.100  1.00 20.00           N  \n' +
+    'ATOM      1  CA  ALA A   1      12.560  13.207   2.100  1.00 20.00           C  \n' +
+    'END\n';
+  await assert.rejects(
+    loadStructure(enc.encode(zeroPaddedDupPdb), { structure: ref, format: 'PDB', parserVersion: STRUCTURE_V2 }),
+    { name: 'IdentityError', code: 'INVALID_INPUT' },
+  );
+
+  // PDB 5-digit resSeq spilling ASCII digit '0' into insertion code col 27 -> UNSUPPORTED_FORMAT
+  const resSeqOverflowPdb =
+    'ATOM      1  N   ALA A10000     11.104  13.207   2.100  1.00 20.00           N  \n' +
+    'END\n';
+  await assert.rejects(
+    loadStructure(enc.encode(resSeqOverflowPdb), { structure: ref, format: 'PDB', parserVersion: STRUCTURE_V2 }),
+    { name: 'IdentityError', code: 'UNSUPPORTED_FORMAT' },
+  );
+
+  // Duplicate _pdbx_struct_oper_list.id -> INVALID_INPUT
+  const dupOperCif = `data_DUP_OPER
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.label_atom_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_seq_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.auth_seq_id
+_atom_site.auth_comp_id
+_atom_site.auth_asym_id
+_atom_site.auth_atom_id
+_atom_site.pdbx_PDB_model_num
+ATOM 1 CA ALA A 1 1.0 2.0 3.0 1 ALA A CA 1
+loop_
+_pdbx_struct_assembly_gen.assembly_id
+_pdbx_struct_assembly_gen.oper_expression
+_pdbx_struct_assembly_gen.asym_id_list
+1 1 A
+loop_
+_pdbx_struct_oper_list.id
+_pdbx_struct_oper_list.matrix[1][1]
+_pdbx_struct_oper_list.matrix[1][2]
+_pdbx_struct_oper_list.matrix[1][3]
+_pdbx_struct_oper_list.vector[1]
+_pdbx_struct_oper_list.matrix[2][1]
+_pdbx_struct_oper_list.matrix[2][2]
+_pdbx_struct_oper_list.matrix[2][3]
+_pdbx_struct_oper_list.vector[2]
+_pdbx_struct_oper_list.matrix[3][1]
+_pdbx_struct_oper_list.matrix[3][2]
+_pdbx_struct_oper_list.matrix[3][3]
+_pdbx_struct_oper_list.vector[3]
+1 1 0 0 0 0 1 0 0 0 0 1 0
+1 1 0 0 5 0 1 0 0 0 0 1 0
+`;
+  await assert.rejects(
+    loadStructure(enc.encode(dupOperCif), { structure: ref, format: 'mmCIF', parserVersion: STRUCTURE_V2 }),
+    { name: 'IdentityError', code: 'INVALID_INPUT' },
+  );
 });
 
 test('explicit opt-in cross-version mapping (positive, mismatch, missing, and ambiguous cases)', async () => {
@@ -553,4 +696,64 @@ test('explicit opt-in cross-version mapping (positive, mismatch, missing, and am
   assert.equal(mismatchResult.ok, false);
   assert.equal(mismatchResult.status, 'incompatible');
   assert.deepEqual(mismatchResult.reasons, ['atom-record-mismatch']);
+});
+
+test('release SBOM includes bundled @open-ai4s/identity and molstar@5.14.0 without unbundled transitive deps', async () => {
+  const coreDir = fileURLToPath(new URL('../../core', import.meta.url));
+  const diskMetafile = join(coreDir, coreBundled['@open-ai4s/core'].metafile);
+  let bundledConfig = coreBundled;
+  if (!existsSync(diskMetafile)) {
+    const coreRequire = createRequire(join(coreDir, 'package.json'));
+    const esbuild = coreRequire('esbuild');
+    const result = await esbuild.build({
+      absWorkingDir: coreDir,
+      entryPoints: ['src/ingest.ts'],
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      external: ['./access.js', './assets.js'],
+      outfile: 'dist/ingest.js',
+      write: false,
+      metafile: true,
+    });
+    bundledConfig = { '@open-ai4s/core': { metafile: result.metafile, output: 'dist/ingest.js' } };
+  }
+
+  const releaseTargets = [
+    { name: 'core', paths: ['packages/contracts', 'packages/core', 'apps/server'] },
+    { name: 'clients', paths: ['packages/sdk', 'apps/cli'] },
+    { name: 'agent', paths: ['integrations/skills/scientific-artifacts', 'packages/contracts', 'packages/core', 'apps/server', 'packages/sdk', 'apps/cli'] },
+  ];
+  const forbiddenTransitives = ['express', 'react-markdown', 'micromark-factory-destination', 'swagger-ui-dist'];
+
+  const scratchRoot = await mkdtemp(join(tmpdir(), 'ai4s-sbom-check-'));
+  try {
+    for (const target of releaseTargets) {
+      const outDir = await mkdtemp(join(scratchRoot, target.name + '-'));
+      const sbom = writeSbom(outDir, target.paths, bundledConfig);
+      const notices = await readFile(join(outDir, 'THIRD_PARTY_NOTICES.txt'), 'utf8');
+
+      const identity = sbom.components.find(c => c.name === '@open-ai4s/identity');
+      const molstar = sbom.components.find(c => c.name === 'molstar' && c.version === '5.14.0');
+      const coreEntry = sbom.dependencies.find(d => d.ref.startsWith('@open-ai4s/core@'));
+
+      assert.ok(identity, `${target.name}: missing @open-ai4s/identity component`);
+      assert.ok(molstar, `${target.name}: missing molstar@5.14.0 component`);
+      assert.equal(molstar.licenses[0].license.name, 'MIT', `${target.name}: molstar license must be MIT`);
+      assert.ok(coreEntry?.dependsOn.includes(identity['bom-ref']), `${target.name}: core missing identity dep`);
+      assert.ok(coreEntry?.dependsOn.includes(molstar['bom-ref']), `${target.name}: core missing molstar dep`);
+      assert.match(notices, /molstar@5\.14\.0\nMIT\n/, `${target.name}: missing molstar MIT notice`);
+
+      for (const forbidden of forbiddenTransitives) {
+        assert.equal(
+          sbom.components.some(c => c.name === forbidden),
+          false,
+          `${target.name}: unexpected unbundled molstar dependency ${forbidden} in SBOM`,
+        );
+        assert.equal(notices.includes(forbidden), false, `${target.name}: unexpected ${forbidden} in notices`);
+      }
+    }
+  } finally {
+    await rm(scratchRoot, { recursive: true, force: true });
+  }
 });
