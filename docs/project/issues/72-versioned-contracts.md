@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** integrated
 
 **Owner:** dev-72-contracts
 
-**Integrated commit:** pending
+**Integrated commit:** 25f4736990eab6a35204131f6f30e71218040a6d
 
 **阶段** M6 · CONTRACT-02 · US-72  
 **验收依据** [Stage 2 规划](../../stage2-plan.md) §2–3，[Stage 2 规格](../stage2-spec.md) S2-D03，[ADR-0006](../../adr/0006-operation-contract-and-built-in-kinds.md)  
@@ -25,11 +25,11 @@
 
 ## Acceptance criteria
 
-- [ ] 契约包与注册表支持同一操作 ID 注册并调用多个显式版本；重复 `id@version` 或悬空类型引用仍阻止构建；未声明版本明确返回 `NOT_FOUND`。
-- [ ] `envelope` 与 `store.ts` 支持按 `(kind, schemaVersion)` 演进并保留 `schemaVersion: 1` 既有修订 100% 兼容回读；打开未改动的 Stage 1 `1.0.0-rc.1` 历史 SQLite 工作区零报错、零静默改写旧修订。
-- [ ] 提供精简操作发现入口（Library、HTTP、TS SDK、Python SDK、CLI 一致），实测对比「全量 JSON Schema 目录」与「精简授权可用列表 + 单条 describe」的响应字节数，确认首轮发现体积大幅下降且可用操作 ID 列表逐项同序一致。
-- [ ] Stage 1 全部 51 项 `1.0.0` 操作的既有契约测试、权限过滤测试与跨包测试（`pnpm test:packages`）全部通过。
-- [ ] 留下多版本共存、不兼容版本拒绝、历史工作区打开与发现字节对照的自动化测试与报告。
+- [x] 契约包与注册表支持同一操作 ID 注册并调用多个显式版本；重复 `id@version` 或悬空类型引用仍阻止构建；未声明版本明确返回 `NOT_FOUND`。
+- [x] `envelope` 与 `store.ts` 支持按 `(kind, schemaVersion)` 演进并保留 `schemaVersion: 1` 既有修订 100% 兼容回读；打开未改动的 Stage 1 `1.0.0-rc.1` 历史 SQLite 工作区零报错、零静默改写旧修订。
+- [x] 提供精简操作发现入口（Library、HTTP、TS SDK、Python SDK、CLI 一致），实测对比「全量 JSON Schema 目录」与「精简授权可用列表 + 单条 describe」的响应字节数，确认首轮发现体积大幅下降且可用操作 ID 列表逐项同序一致。
+- [x] Stage 1 全部 51 项 `1.0.0` 操作的既有契约测试、权限过滤测试与跨包测试（`pnpm test:packages`）全部通过。
+- [x] 留下多版本共存、不兼容版本拒绝、历史工作区打开与发现字节对照的自动化测试与报告。
 
 ## 复验与交接
 
@@ -48,3 +48,7 @@
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
 
 2026-12-24 PM claimed `44bec85a4900e5e69833181405e70b438528d7c` `dev/72-versioned-contracts`, isolated worktree `.worktrees/72-versioned-contracts`, evidence `.scratch/stage2-m6/72`.
+
+2026-12-24 PM in-review `7a6e18a3b262cd7b31c3d1b6ec817e9cf5021811` Two independent reviewers (`reviewer-72-standards`, `reviewer-72-spec`) flagged 6 surgical defects (readIndex schemaRegistry bypass, loadPackage schemaRegistry forwarding, Studio iframe grant filter on workspace.inspect, background job version idempotency, safeParse header classification, viewer.snapshot unified structure); batched back to `dev-72-contracts`.
+
+2026-12-24 PM integrated `25f4736990eab6a35204131f6f30e71218040a6d` (repaired candidate `a468838c2efc093d0ba7bf486f79c1ff22750701`). Both independent reviewers refreshed and passed Standards + Spec. PM replayed `pnpm build`, `contracts test`, `pnpm test:packages`, `core` versioning/registry/store/jobs/ingest, `cli test`, and `python/sdk` isolated wheel install on integrated `main` (all passed; compact discovery 8,901 B vs full 306,389 B, -97.09%). Ready for `#73` once `#71` integrates.
