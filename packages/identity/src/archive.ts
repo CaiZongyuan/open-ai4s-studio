@@ -1,3 +1,6 @@
+import type { AssemblyInfo, AssemblyOperatorInfo, Atom, AtomSource, StructureFormat, StructureMetadata } from './types.js';
+export type { Atom } from './types.js';
+
 // These exact archives have single-line atom_site rows in the same column order.
 // Widening this list requires independent comparison and a review of the grammar.
 export const archives = [
@@ -6,27 +9,54 @@ export const archives = [
   { name: '1AKE.cif', format: 'mmCIF', sha256: '01f41b1b42318a1a5df7f650dbab881677aa0e8d825f7c42dd26ae16a94c0948' },
 ] as const;
 
-export type Atom = Readonly<{
-  objectId: string;
-  atomRecordId: string;
-  modelNumber: string;
-  group: 'ATOM' | 'HETATM';
-  authAsymId: string;
-  authSeqId: string;
-  authCompId: string;
-  authAtomId: string;
-  labelAsymId?: string;
-  labelSeqId?: number;
-  labelCompId?: string;
-  labelAtomId?: string;
-  insertionCode?: string;
-  altLoc?: string;
-  xyz: readonly number[];
-}>;
+const IDENTITY_MATRIX = Object.freeze([
+  1, 0, 0, 0,
+  0, 1, 0, 0,
+  0, 0, 1, 0,
+  0, 0, 0, 1,
+]);
 
-type Source = Omit<Atom, 'objectId'>;
+// 1HHO.cif _pdbx_struct_oper_list operator 2: (y, x, -z)
+const HHO_OP2_MATRIX = Object.freeze([
+  0, 1, 0, 0,
+  1, 0, 0, 0,
+  0, 0, -1, 0,
+  0, 0, 0, 1,
+]);
 
-function cifRow(line: string): Source {
+const HHO_ASYM_IDS = Object.freeze(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']);
+
+const HHO_OPERATORS: readonly AssemblyOperatorInfo[] = Object.freeze([
+  Object.freeze({
+    id: '1',
+    operList: Object.freeze(['1']),
+    mvsInstanceId: 'ASM-1',
+    asymIds: HHO_ASYM_IDS,
+    matrix: IDENTITY_MATRIX,
+    isIdentity: true,
+    symmetryOperation: 'x,y,z',
+    type: 'identity operation',
+  }),
+  Object.freeze({
+    id: '2',
+    operList: Object.freeze(['2']),
+    mvsInstanceId: 'ASM-2',
+    asymIds: HHO_ASYM_IDS,
+    matrix: HHO_OP2_MATRIX,
+    isIdentity: false,
+    symmetryOperation: 'y,x,-z',
+    type: 'crystal symmetry operation',
+  }),
+]);
+
+const HHO_ASSEMBLIES: readonly AssemblyInfo[] = Object.freeze([
+  Object.freeze({
+    assemblyId: '1',
+    operators: HHO_OPERATORS,
+  }),
+]);
+
+function cifRow(line: string): AtomSource {
   const fields = line.trim().split(/\s+/);
   return {
     group: fields[0] === 'ATOM' ? 'ATOM' : 'HETATM',
@@ -46,7 +76,7 @@ function cifRow(line: string): Source {
   };
 }
 
-function pdbRow(line: string): Source {
+function pdbRow(line: string): AtomSource {
   return {
     group: line.startsWith('ATOM') ? 'ATOM' : 'HETATM',
     atomRecordId: line.slice(6, 11).trim(),
@@ -61,7 +91,7 @@ function pdbRow(line: string): Source {
   };
 }
 
-export function readAtoms(text: string, format: 'mmCIF' | 'PDB', namespace: string) {
+export function readAtoms(text: string, format: StructureFormat, namespace: string) {
   const parse = format === 'mmCIF' ? cifRow : pdbRow;
   const atoms: Atom[] = [];
   for (const line of text.split('\n')) {
@@ -71,4 +101,25 @@ export function readAtoms(text: string, format: 'mmCIF' | 'PDB', namespace: stri
     atoms.push(Object.freeze({ ...site, objectId: namespace + '.' + site.atomRecordId }));
   }
   return Object.freeze(atoms);
+}
+
+export function archiveMetadata(
+  archiveName: typeof archives[number]['name'],
+  format: StructureFormat,
+  assemblyId?: string,
+  operatorId?: string,
+): StructureMetadata {
+  const availableAssemblies = archiveName === '1HHO.cif' ? HHO_ASSEMBLIES : Object.freeze([]);
+  const selectedOperator = assemblyId === '1'
+    ? HHO_OPERATORS.find(op => op.id === operatorId)
+    : undefined;
+  return Object.freeze({
+    entryId: archiveName.slice(0, 4),
+    format,
+    availableModels: Object.freeze(['1']),
+    availableAssemblies,
+    selectedOperator,
+    hasExperimentalRefine: true,
+    dataUsage: Object.freeze([]),
+  });
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { digest, json, pack, read, repo, writeSbom } from '../common.mjs';
+import { coreBundled, digest, json, pack, read, repo, writeSbom } from '../common.mjs';
 
 const [, , coreDir, output] = process.argv;
 if (!coreDir || !output) throw Error('Provide an existing Core RC directory and a new output directory.');
@@ -28,7 +28,7 @@ try {
     assert.equal(digest(file(name)), core.files[name], 'Core hash mismatch: ' + name);
   }
   copyFileSync(join(source, 'manifest.json'), file('core-manifest.json'));
-  const sbom = writeSbom(stage, paths, { '@open-ai4s/core': ['@open-ai4s/identity'] });
+  const sbom = writeSbom(stage, paths, coreBundled);
   const [resolution] = read(file('samples.json')).entries['1HHO'].results;
   json(file('table.json'), [{ rowId: 'entry', values: { resolution: resolution.value, raw: '002.10' } }]);
   execFileSync('uv', ['build', '--wheel', '--out-dir', stage, join(repo, 'python/sdk')], { stdio: 'inherit' });

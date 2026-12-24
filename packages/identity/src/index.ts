@@ -1,95 +1,85 @@
-import { archives, readAtoms, type Atom } from './archive.js';
-export type { Atom } from './archive.js';
+import { archiveMetadata, archives, readAtoms } from './archive.js';
+import { readStructureV2 } from './structure-v2.js';
+import {
+  ARCHIVE_V1,
+  GRANULARITIES,
+  IdentityError,
+  STRUCTURE_V2,
+  SUPPORTED_PARSER_VERSIONS,
+  type Atom,
+  type Granularity,
+  type LoadOptions,
+  type MolecularAnchor,
+  type ParserVersion,
+  type StructureIndex,
+  type StructureInstance,
+  type StructureMetadata,
+  type StructureRef,
+} from './types.js';
 
-const parserVersion = 'archive-v1';
-const granularities = ['atom', 'residue', 'chain', 'component'] as const;
-type Granularity = typeof granularities[number];
-type StructureRef = Readonly<{ id: string; revision: number }>;
+export {
+  ARCHIVE_V1,
+  GRANULARITIES,
+  IDENTITY_ERROR_CODES,
+  IdentityError,
+  STRUCTURE_V2,
+  SUPPORTED_PARSER_VERSIONS,
+} from './types.js';
+export type {
+  AnchorVersionMappingResult,
+  AnchorVersionPair,
+  AssemblyInfo,
+  AssemblyOperatorInfo,
+  Atom,
+  CrossVersionAtomMapping,
+  CrossVersionIdentityMap,
+  DataUsageRecord,
+  Granularity,
+  IdentityErrorCode,
+  LoadOptions,
+  MolecularAnchor,
+  ParserVersion,
+  StructureFormat,
+  StructureIndex,
+  StructureInstance,
+  StructureMetadata,
+  StructureRef,
+} from './types.js';
+export { mapAnchorVersion, mapStructureIdentity } from './mapping.js';
 
-export type LoadOptions = {
-  structure: StructureRef;
-  format: 'mmCIF' | 'PDB';
-  modelId?: string;
-  assemblyId?: string;
-  operatorId?: string;
-  parserVersion?: string;
-};
-
-export type StructureInstance = Readonly<{
-  structure: StructureRef;
-  sha256: string;
-  modelId: string;
-  assemblyId?: string;
-  operatorId?: string;
-  instanceId: string;
-  frameId: string;
-  unit: 'angstrom';
-}>;
-
-export type MolecularAnchor = {
-  kind: 'molecular-object';
-  parserVersion: string;
-  instance: StructureInstance;
-  objectIds: string[];
-  granularity: Granularity;
-};
-
-export class IdentityError extends Error {
-  readonly code: string;
-  constructor(code: string) {
-    super(code);
-    this.code = code;
-  }
-}
-
-async function digest(bytes: Uint8Array<ArrayBuffer>) {
+async function digest(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export async function loadStructure(input: Uint8Array, options: LoadOptions) {
-  const { structure, format, assemblyId, operatorId, modelId = '1' } = options;
-  if (!structure || typeof structure.id !== 'string' || !structure.id.trim() ||
-      !Number.isSafeInteger(structure.revision) || structure.revision < 1) {
-    throw new IdentityError('INVALID_REFERENCE');
-  }
-  const ref = Object.freeze({ id: structure.id, revision: structure.revision });
-  if (options.parserVersion !== undefined && options.parserVersion !== parserVersion) {
-    throw new IdentityError('UNSUPPORTED_VERSION');
-  }
-  if (modelId !== '1') throw new IdentityError('UNSUPPORTED_MODEL');
-  if (format !== 'mmCIF' && format !== 'PDB') throw new IdentityError('UNSUPPORTED_FORMAT');
-  if (!input.byteLength) throw new IdentityError('EMPTY_INPUT');
-  const bytes = new Uint8Array(input);
-  const sha256 = await digest(bytes);
-  const archive = archives.find(file => file.sha256 === sha256);
-  if (!archive) throw new IdentityError('UNSUPPORTED_SOURCE');
-  if (archive.format !== format) throw new IdentityError('FORMAT_MISMATCH');
-  if (assemblyId !== undefined || operatorId !== undefined) {
-    if (archive.name !== '1HHO.cif' || assemblyId !== '1') throw new IdentityError('UNSUPPORTED_ASSEMBLY');
-    if (operatorId === undefined) throw new IdentityError('AMBIGUOUS_OPERATOR');
-    if (operatorId !== '1' && operatorId !== '2') throw new IdentityError('UNSUPPORTED_OPERATOR');
-  }
-
-  const instanceId = assemblyId ? 'assembly:1/operator:' + operatorId : 'deposited';
-  const namespace = await digest(new TextEncoder().encode(JSON.stringify([parserVersion, ref, sha256, modelId, instanceId])));
-  const instance: StructureInstance = Object.freeze({
-    structure: ref, sha256, modelId, assemblyId, operatorId, instanceId,
-    frameId: 'source:' + namespace, unit: 'angstrom',
-  });
-  const atoms = readAtoms(new TextDecoder().decode(bytes), format, namespace);
+function buildIndex(
+  parserVersion: ParserVersion,
+  ref: StructureRef,
+  instance: StructureInstance,
+  atoms: readonly Atom[],
+  metadata: StructureMetadata,
+): StructureIndex {
   const byId = new Map(atoms.map(atom => [atom.objectId, atom]));
 
   function resolve(anchor: MolecularAnchor): Atom[] {
-    if (anchor?.kind !== 'molecular-object' || !granularities.includes(anchor.granularity)) {
+    if (anchor?.kind !== 'molecular-object' || !GRANULARITIES.includes(anchor.granularity)) {
       throw new IdentityError('INVALID_ANCHOR');
     }
-    if (anchor.parserVersion !== parserVersion) throw new IdentityError('UNSUPPORTED_VERSION');
+    if (anchor.parserVersion !== parserVersion) {
+      throw new IdentityError('UNSUPPORTED_VERSION');
+    }
     const source = anchor.instance;
-    if (source?.structure?.id !== ref.id || source.structure.revision !== ref.revision ||
-        source.sha256 !== sha256 || source.modelId !== modelId || source.assemblyId !== assemblyId ||
-        source.operatorId !== operatorId || source.instanceId !== instanceId ||
-        source.frameId !== instance.frameId || source.unit !== instance.unit) {
+    if (
+      source?.structure?.id !== ref.id ||
+      source.structure.revision !== ref.revision ||
+      source.sha256 !== instance.sha256 ||
+      source.modelId !== instance.modelId ||
+      source.assemblyId !== instance.assemblyId ||
+      source.operatorId !== instance.operatorId ||
+      source.instanceId !== instance.instanceId ||
+      source.frameId !== instance.frameId ||
+      source.unit !== instance.unit
+    ) {
       throw new IdentityError('INSTANCE_MISMATCH');
     }
     const ids = anchor.objectIds;
@@ -105,7 +95,11 @@ export async function loadStructure(input: Uint8Array, options: LoadOptions) {
 
   function anchor(ids: readonly string[], granularity: Granularity): MolecularAnchor {
     const value: MolecularAnchor = {
-      kind: 'molecular-object', parserVersion, instance, objectIds: [...ids], granularity,
+      kind: 'molecular-object',
+      parserVersion,
+      instance,
+      objectIds: [...ids],
+      granularity,
     };
     resolve(value);
     return value;
@@ -113,12 +107,99 @@ export async function loadStructure(input: Uint8Array, options: LoadOptions) {
 
   function findAtom(query: Partial<Omit<Atom, 'xyz'>>): Atom {
     const terms = Object.entries(query);
-    const matches = atoms.filter(atom => terms.every(([key, value]) =>
-      Object.hasOwn(atom, key) && atom[key as keyof Atom] === value));
+    const matches = atoms.filter(atom =>
+      terms.every(([key, value]) => Object.hasOwn(atom, key) && atom[key as keyof Atom] === value));
     if (!matches.length) throw new IdentityError('OBJECT_NOT_FOUND');
     if (matches.length > 1) throw new IdentityError('AMBIGUOUS_OBJECT');
     return matches[0];
   }
 
-  return Object.freeze({ parserVersion, instance, atoms, anchor, resolve, findAtom });
+  return Object.freeze({ parserVersion, instance, atoms, metadata, anchor, resolve, findAtom });
+}
+
+export async function loadStructure(input: Uint8Array, options: LoadOptions): Promise<StructureIndex> {
+  const { structure, format, assemblyId, operatorId, modelId = '1', symmetryExpansion } = options;
+  if (
+    !structure ||
+    typeof structure.id !== 'string' ||
+    !structure.id.trim() ||
+    !Number.isSafeInteger(structure.revision) ||
+    structure.revision < 1
+  ) {
+    throw new IdentityError('INVALID_REFERENCE');
+  }
+  const ref: StructureRef = Object.freeze({ id: structure.id, revision: structure.revision });
+
+  const requestedVersion = options.parserVersion ?? ARCHIVE_V1;
+  if (!(SUPPORTED_PARSER_VERSIONS as readonly string[]).includes(requestedVersion)) {
+    throw new IdentityError('UNSUPPORTED_VERSION');
+  }
+  const parserVersion = requestedVersion as ParserVersion;
+
+  if (symmetryExpansion !== undefined && symmetryExpansion !== 'none') {
+    throw new IdentityError('UNSUPPORTED_FEATURE', `Unsupported symmetryExpansion: ${symmetryExpansion}`);
+  }
+  if (format !== 'mmCIF' && format !== 'PDB') {
+    throw new IdentityError('UNSUPPORTED_FORMAT');
+  }
+  if (!(input instanceof Uint8Array) || !input.byteLength) {
+    throw new IdentityError('EMPTY_INPUT');
+  }
+
+  const bytes = new Uint8Array(input);
+  const sha256 = await digest(bytes);
+
+  if (parserVersion === ARCHIVE_V1) {
+    if (modelId !== '1') throw new IdentityError('UNSUPPORTED_MODEL');
+    const archive = archives.find(file => file.sha256 === sha256);
+    if (!archive) throw new IdentityError('UNSUPPORTED_SOURCE');
+    if (archive.format !== format) throw new IdentityError('FORMAT_MISMATCH');
+    if (assemblyId !== undefined || operatorId !== undefined) {
+      if (archive.name !== '1HHO.cif' || assemblyId !== '1') throw new IdentityError('UNSUPPORTED_ASSEMBLY');
+      if (operatorId === undefined) throw new IdentityError('AMBIGUOUS_OPERATOR');
+      if (operatorId !== '1' && operatorId !== '2') throw new IdentityError('UNSUPPORTED_OPERATOR');
+    }
+
+    const instanceId = assemblyId ? 'assembly:1/operator:' + operatorId : 'deposited';
+    const namespace = await digest(new TextEncoder().encode(JSON.stringify([parserVersion, ref, sha256, modelId, instanceId])));
+    const instance: StructureInstance = Object.freeze({
+      structure: ref,
+      sha256,
+      modelId,
+      assemblyId,
+      operatorId,
+      instanceId,
+      frameId: 'source:' + namespace,
+      unit: 'angstrom',
+    });
+    const atoms = readAtoms(new TextDecoder().decode(bytes), format, namespace);
+    const metadata = archiveMetadata(archive.name, format, assemblyId, operatorId);
+    return buildIndex(parserVersion, ref, instance, atoms, metadata);
+  }
+
+  // structure-v2
+  if (typeof modelId !== 'string' || !modelId.trim()) {
+    throw new IdentityError('UNSUPPORTED_MODEL');
+  }
+  const parsed = await readStructureV2(bytes, { format, modelId, assemblyId, operatorId });
+  const namespace = await digest(
+    new TextEncoder().encode(JSON.stringify([parserVersion, ref, sha256, modelId, parsed.instanceId])),
+  );
+  const instance: StructureInstance = Object.freeze({
+    structure: ref,
+    sha256,
+    modelId,
+    assemblyId: parsed.assemblyId,
+    operatorId: parsed.operatorId,
+    instanceId: parsed.instanceId,
+    frameId: 'source:' + namespace,
+    unit: 'angstrom',
+  });
+  const atoms = Object.freeze(
+    parsed.atoms.map(site => {
+      Object.freeze(site.xyz);
+      return Object.freeze({ ...site, objectId: namespace + '.' + site.atomRecordId });
+    }),
+  );
+  return buildIndex(parserVersion, ref, instance, atoms, parsed.metadata);
 }
