@@ -57,11 +57,14 @@ async function load(ref, file) {
     const text = file ? await file.text() : (await call('scene.exportMVS', { ref })).mvsj;
     const state = decodeMVS(text);
     const structure = await call('artifact.get', { ref: scene.structure });
-    const { instance, format } = structure.payload;
-    if (state.operator !== instance.operatorId) throw Error('INSTANCE_MISMATCH · 请使用当前装配实例');
+    const { instance, format, parserVersion } = structure.payload;
+    if ((state.operator ?? undefined) !== (instance.operatorId ?? undefined)) throw Error('INSTANCE_MISMATCH · 请使用当前装配实例');
     const { anchor } = await call('selection.get', { ref: scene.selection });
     if (generation !== token) return;
-    await viewer.load({ ...scene.structure, format, sha256: instance.sha256, assemblyId: instance.assemblyId });
+    await viewer.load({
+      ...scene.structure, format, parserVersion, sha256: instance.sha256,
+      modelId: instance.modelId, assemblyId: instance.assemblyId, operatorId: instance.operatorId,
+    });
     if (generation !== token) return;
     setPanel(scene.display.resources ?? true);
     byId('visible').checked = scene.display.visible ?? true;
@@ -74,7 +77,7 @@ async function load(ref, file) {
     const ids = viewer.select({ ...anchor, instanceId: anchor.instance.instanceId });
     if (ids.length !== anchor.objectIds.length || ids.some((id, i) => id !== anchor.objectIds[i])) throw Error('IDENTITY_MISMATCH');
     visibility();
-    byId('source').textContent = '结构 v' + scene.structure.revision + ' · 操作符 ' + state.operator;
+    byId('source').textContent = '结构 v' + scene.structure.revision + (state.operator ? ' · 操作符 ' + state.operator : '');
     byId('digest').textContent = instance.sha256;
     byId('selection').textContent = '已保存选区 v' + scene.selection.revision + ' · ' + ids.length + ' 个位置';
     byId('info').textContent = renderer + ' · ' + (ref ? '场景 v' + ref.revision : '外部 MVSJ 草案');

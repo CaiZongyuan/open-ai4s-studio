@@ -1,15 +1,62 @@
 import { Vec2, Vec3 } from 'molstar/lib/mol-math/linear-algebra.js';
 import { fovAdjustedPosition, fovNormalizedCameraPosition } from 'molstar/lib/mol-util/camera.js';
-export { decodeMVS, encodeMVS, type MVSView } from './mvs.js';
+export { decodeMVS, encodeMVS, isSafeLocalAssetUrl, toMvsInstanceId, fromMvsInstanceId, type MVSSelector, type MVSView } from './mvs.js';
+import type { MVSView } from './mvs.js';
 import { StructureElement } from 'molstar/lib/mol-model/structure.js';
-import { mountViewer } from './renderer';
+import { loadMVSOffline as mountMVSOffline, mountViewer } from './renderer';
+
+export interface OfflineMVSStructure {
+  ref: string;
+  label: string;
+  elementCount: number;
+  operators: string[];
+}
+
+export interface OfflineMVSLabel {
+  text: string;
+  elementCount: number;
+  operators: string[];
+}
+
+export interface OfflineMVSSession {
+  view: MVSView;
+  structures: OfflineMVSStructure[];
+  labels: OfflineMVSLabel[];
+  camera(): { target: [number, number, number]; position: [number, number, number]; up: [number, number, number] };
+  dispose(): void;
+}
+
+function cameraSnapshot(plugin: Session['plugin']) {
+  const { position, target, up, mode, fov } = plugin.canvas3d!.camera.getSnapshot();
+  const vector = (v: Vec3): [number, number, number] => [v[0], v[1], v[2]];
+  return { target: vector(target), position: vector(fovNormalizedCameraPosition(target, position, mode, fov)), up: vector(up) };
+}
+
+export async function loadMVSOffline(
+  target: HTMLElement,
+  mvsj: string,
+  assets: Readonly<Record<string, Uint8Array>>,
+  signal?: AbortSignal,
+): Promise<OfflineMVSSession> {
+  const loaded = await mountMVSOffline(target, mvsj, assets, signal);
+  return {
+    view: loaded.view,
+    structures: loaded.structures,
+    labels: loaded.labels,
+    camera: () => cameraSnapshot(loaded.plugin),
+    dispose: loaded.dispose,
+  };
+}
 
 export type StructureSource = Readonly<{
   id: string;
   revision: number;
   sha256: string;
   format: 'mmCIF' | 'PDB';
-  assemblyId?: '1';
+  parserVersion?: string;
+  modelId?: string;
+  assemblyId?: string;
+  operatorId?: string;
   copies?: Readonly<Record<string, { id: string; revision: number }>>;
   // Row-major display mapping from the primary frame to this source's frame.
   primaryToSource?: readonly number[];
@@ -177,9 +224,7 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
     setGranularity(level: 'atom' | 'residue' | 'chain') { active().setGranularity(level); },
     setVisible(visible: boolean) { frame.style.visibility = visible ? 'visible' : 'hidden'; },
     camera() {
-      const { position, target, up, mode, fov } = active().plugin.canvas3d!.camera.getSnapshot();
-      const vector = (v: Vec3): [number, number, number] => [v[0], v[1], v[2]];
-      return { target: vector(target), position: vector(fovNormalizedCameraPosition(target, position, mode, fov)), up: vector(up) };
+      return cameraSnapshot(active().plugin);
     },
     setCamera(view: { target: [number, number, number]; position: [number, number, number]; up: [number, number, number] }) {
       const canvas = active().plugin.canvas3d!;
@@ -210,13 +255,19 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
       return [...selected.objectIds];
     },
     viewState() {
-      const indexes = active().indexes;
+      const current = active();
+      const indexes = current.indexes;
       const index = selection ? indexes.get(selection.instance.operatorId ?? 'deposited')
+        : current.defaultOperator ? indexes.get(current.defaultOperator)
         : indexes.size === 1 ? indexes.values().next().value : undefined;
       if (!index) throw new Error('AMBIGUOUS_OPERATOR');
       const { frameId, structure } = index.instance;
       const anchor = selection && {
-        ...selection, objectIds: [...selection.objectIds], instance: { ...selection.instance, structure: { ...structure } },
+        kind: selection.kind,
+        parserVersion: selection.parserVersion,
+        granularity: selection.granularity as ViewerSelection['granularity'],
+        objectIds: [...selection.objectIds],
+        instance: { ...selection.instance, structure: { ...structure } },
       };
       return { scope: structuredClone(scope), structure: { ...structure }, frameId, camera: { ...viewer.camera(), representation },
         ...(anchor ? { selection: anchor } : {}) };

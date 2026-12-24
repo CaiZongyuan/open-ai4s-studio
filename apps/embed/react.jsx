@@ -15,7 +15,7 @@ async function open(index) {
     const { operations } = await sdk.operations.list({ projectId });
     const writable = operations.some(entry => entry.id === 'annotation.create');
     return {
-      projectId, instance, parserVersion, heme, source: { ...ref, format, sha256: instance.sha256 },
+      projectId, instance, parserVersion, heme, source: { ...ref, format, parserVersion, modelId: instance.modelId, sha256: instance.sha256 },
       read: () => sdk.assets.read({ projectId, assetId: assets[0].assetId }),
       resolve: async anchor => (await sdk.selections.resolve({ projectId, anchor })).anchor,
       async history() {

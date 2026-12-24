@@ -30,7 +30,7 @@ async function fixture(t) {
   const structure = core.artifacts.get({ projectId, ref: target });
   const index = core.assets.read({ projectId, assetId: structure.assets[1].assetId });
   const { atoms, instance } = JSON.parse(Buffer.from(index.base64, 'base64'));
-  const anchor = { kind: 'molecular-object', instance, parserVersion: 'archive-v1', granularity: 'atom', objectIds: [atoms[0].objectId] };
+  const anchor = { kind: 'molecular-object', instance, parserVersion: structure.payload.parserVersion, granularity: 'atom', objectIds: [atoms[0].objectId] };
   const input = {
     projectId, comment: { message: 'Read A', anchor, target }, intent: 'ask',
     targetHostId: host.hostId, targetSessionId: host.sessionId,

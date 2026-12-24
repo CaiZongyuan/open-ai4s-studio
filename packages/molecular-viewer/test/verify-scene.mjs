@@ -34,7 +34,10 @@ export async function verifyScene(browser, url, scene, evidence) {
       await page.click('#save');
       const saved = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
       assert.deepEqual(saved.selection, state.selection);
-      assert.deepEqual(JSON.parse(saved.mvsj).root.children[0], JSON.parse(scene.mvsj).root.children[0]);
+      const expectedSource = structuredClone(JSON.parse(scene.mvsj).root.children[0]);
+      // Stage 1 fixture used bare '2'; Stage 2 encodeMVS upgrades to standard MVS 'ASM-2'.
+      expectedSource.children[0].children[0].children[1].params.selector.instance_id = 'ASM-2';
+      assert.deepEqual(JSON.parse(saved.mvsj).root.children[0], expectedSource);
     }
     await page.evaluate(() => document.querySelector('canvas').getContext('webgl2')
       .getExtension('WEBGL_lose_context').loseContext());

@@ -12,6 +12,43 @@ type Store = ReturnType<typeof openStore>;
 const key = (ref: ArtifactRef) => ref.id + '/' + ref.revision;
 const json = (value: unknown) => Buffer.from(JSON.stringify(value));
 
+export function artifactPolicy(document: Artifact): {
+  license: string;
+  redistribution: 'allowed' | 'restricted';
+  source?: string;
+  attribution?: string;
+} {
+  if (document.kind === 'structure') {
+    const license = document.payload.license?.trim() || 'CC0-1.0';
+    const redistribution = license.toLowerCase() === 'restricted'
+      ? 'restricted'
+      : (document.payload.redistribution ?? 'allowed');
+    return {
+      license,
+      redistribution,
+      ...(document.payload.source ? { source: document.payload.source } : {}),
+      ...(document.payload.attribution ? { attribution: document.payload.attribution } : {}),
+    };
+  }
+  return { license: 'project-grant', redistribution: 'allowed' };
+}
+
+export function mergeAssetPolicy(
+  existing: { license: string; redistribution: 'allowed' | 'restricted' } | undefined,
+  policy: { license: string; redistribution: 'allowed' | 'restricted' },
+): { license: string; redistribution: 'allowed' | 'restricted' } {
+  if (!existing) return { license: policy.license, redistribution: policy.redistribution };
+  const redistribution = existing.redistribution === 'restricted' || policy.redistribution === 'restricted'
+    ? 'restricted' : 'allowed';
+  let license = existing.license;
+  if (policy.redistribution === 'restricted' && existing.redistribution !== 'restricted') {
+    license = policy.license;
+  } else if (existing.license === 'project-grant' && policy.license !== 'project-grant') {
+    license = policy.license;
+  }
+  return { license, redistribution };
+}
+
 // Only the canonical references are traversed. Labels and file contents are opaque.
 export function references(value: unknown): ArtifactRef[] {
   const refs = new Map<string, ArtifactRef>();
@@ -74,6 +111,9 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
           (!full && (!includeHistory || !includeComments || document.payload.review?.decision.status !== 'accepted')))) {
         fail('PERMISSION_DENIED', 'This review cannot be included in the requested scope.', [key(ref)]);
       }
+      if (!full && artifactPolicy(document).redistribution === 'restricted') {
+        fail('PERMISSION_DENIED', 'Restricted artifact is not authorized for share export.', [key(ref)]);
+      }
       docs.set(key(ref), document);
       pending.push(...references(document));
     }
@@ -123,6 +163,7 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
   const artifacts: ProjectManifest['artifacts'] = [];
   for (const document of docs.values()) {
     const ref = { id: document.id, revision: document.revision };
+    const policy = artifactPolicy(document);
     for (const asset of document.assets) {
       permit('asset:read', ref);
       if (asset.assetId !== asset.sha256) fail('INVALID_INPUT', 'Invalid asset identity.', [asset.assetId]);
@@ -135,14 +176,26 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
           fail('NOT_FOUND', 'Missing or damaged asset.', [asset.sha256]);
         }
         add(path, bytes);
-        assets.set(asset.sha256, { ...asset, path });
+        assets.set(asset.sha256, { ...asset, path, ...mergeAssetPolicy(undefined, policy) });
+      } else {
+        const existing = assets.get(asset.sha256)!;
+        const merged = mergeAssetPolicy(
+          { license: existing.license ?? policy.license, redistribution: existing.redistribution ?? 'allowed' },
+          policy,
+        );
+        existing.license = merged.license;
+        existing.redistribution = merged.redistribution;
       }
       if (members.get(path)!.length !== asset.byteLength) fail('INVALID_INPUT', 'Asset length mismatch.', [asset.sha256]);
     }
-    const license = document.kind === 'structure' ? 'CC0-1.0' : 'project-grant';
     const dependencies = references(document).filter(item => key(item) !== key(ref));
-    artifacts.push({ ref, kind: document.kind, dependencies, license,
-      ...add('artifacts/' + key(ref) + '.json', json(document)) });
+    artifacts.push({
+      ref, kind: document.kind, dependencies,
+      license: policy.license, redistribution: policy.redistribution,
+      ...(policy.source ? { source: policy.source } : {}),
+      ...(policy.attribution ? { attribution: policy.attribution } : {}),
+      ...add('artifacts/' + key(ref) + '.json', json(document)),
+    });
   }
   const manifest = projectManifest.parse({
     schemaVersion: 1, workspaceId: storage.workspaceId, project, mode, roots, includeComments, includeHistory,

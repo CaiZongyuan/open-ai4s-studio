@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Button } from '@ui-sdk/react/button';
 import { Box, Columns2, Download, Focus, FolderOpen, Layers, Maximize,
   Minimize, MousePointer2, PanelLeft, PanelRight, RotateCcw, Save, Upload, X } from 'lucide-react';
-import { createViewer, encodeMVS, decodeMVS } from '@open-ai4s/molecular-viewer';
+import { createViewer, encodeMVS, decodeMVS, isSafeLocalAssetUrl, toMvsInstanceId } from '@open-ai4s/molecular-viewer';
 import { createEditor } from '../inspector/editor';
 import { request, invoke, read, write, asset, list, importFile, labels, refOf } from './api';
 import { hydrate, anchorFor, pickOf } from './structure';
@@ -249,7 +249,10 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     return () => { active = false; window.removeEventListener('studio-locate', locateSaved); };
   }, [session, ready, projectId, model, visible]);
   handlePick.current = event => {
-    if (ready && visible) locate(anchorFor(model.indexes.get(event.instanceId), event.objectIds, event.granularity), false, true);
+    if (!ready || !visible) return;
+    const target = model?.indexes.get(event.instanceId);
+    if (!target) return fail(Error('INSTANCE_MISMATCH'));
+    locate(anchorFor(target, event.objectIds, event.granularity), false, true);
   };
   useEffect(() => {
     if (!writable) return;
@@ -289,7 +292,7 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     if (!name) return;
     const anchor = selection?.anchor;
     const index = anchor ? model.indexes.get(anchor.instance.instanceId) : model.current;
-    const { structure, operatorId } = index.instance;
+    const { structure, assemblyId, operatorId, modelId } = index.instance;
     const linked = docs.filter(item => item.sources.some(ref => ref.id === structure.id && ref.revision === structure.revision));
     const matching = linked.find(doc => doc.kind === 'selection' && anchor &&
       JSON.stringify(doc.payload.anchor.objectIds) === JSON.stringify(anchor.objectIds));
@@ -303,8 +306,29 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
       payload.comparison = pair.ref;
       payload.display.comparison = pairView.current.snapshot();
     }
-    if (operatorId) payload.mvs = JSON.parse(encodeMVS({ label: name, operator: operatorId, camera,
-      representation: display, color: typeof color === 'number' ? '#' + color.toString(16).padStart(6, '0') : '#00b8ae' }));
+    const mvsFormat = index.format === 'PDB' ? 'pdb' : 'mmcif';
+    const rawName = model.structure.name;
+    const mvsUrl = isSafeLocalAssetUrl(rawName) ? rawName : structure.id + (mvsFormat === 'pdb' ? '.pdb' : '.cif');
+    const availableModels = index.availableModels;
+    const modelIndex = availableModels?.length > 1 ? Math.max(0, availableModels.indexOf(modelId)) : undefined;
+    const pickedAtom = anchor && index.byId.get(anchor.objectIds[0]);
+    const chainSelector = pickedAtom?.labelAsymId ? { label_asym_id: pickedAtom.labelAsymId }
+      : pickedAtom?.authAsymId ? { auth_asym_id: pickedAtom.authAsymId } : undefined;
+    const mvsSelector = assemblyId && operatorId
+      ? { instance_id: toMvsInstanceId(operatorId), ...(chainSelector ?? {}) }
+      : (chainSelector ?? 'all');
+    payload.mvs = JSON.parse(encodeMVS({
+      url: mvsUrl,
+      format: mvsFormat,
+      ...(assemblyId ? { assemblyId } : {}),
+      ...(operatorId ? { operator: operatorId } : {}),
+      ...(modelIndex !== undefined ? { modelIndex } : {}),
+      selector: mvsSelector,
+      label: name,
+      camera,
+      representation: display,
+      color: typeof color === 'number' ? '#' + color.toString(16).padStart(6, '0') : '#00b8ae',
+    }));
     const result = scene && !copy
       ? await write('scene.save', project({ id: scene.id, expectedRevision: scene.revision, scene: payload }))
       : await write('scene.create', project({ name, scene: payload }));

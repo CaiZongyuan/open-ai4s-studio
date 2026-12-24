@@ -310,7 +310,11 @@ export function createRegistry(storage: ReturnType<typeof openStore>, currentIde
       fail('UNSUPPORTED_FORMAT', 'Choose a scene with a supported MVS document.', ['scene.mvs']);
     }
     const { asset, bytes } = storage.readAssetRecord(projectId, scene.assets[0].assetId);
-    const warnings = ['Keep 1HHO.cif alongside the MVSJ.', 'Studio layout, visibility and selection references stay in Core.'];
+    const mvsUrl = scene.payload.mvs.root.children[0].params.url;
+    const warnings = [
+      `Keep ${mvsUrl} alongside the MVSJ.`,
+      'Studio layout, visibility and selection references stay in Core.',
+    ];
     return { output: { ref, asset, mvsj: new TextDecoder().decode(bytes), warnings } };
   });
 

@@ -30,7 +30,7 @@ test('scoped proposals freeze original references and fork independently without
     const structure = core.artifacts.get({ projectId, ref: target });
     const raw = core.assets.read({ projectId, assetId: structure.assets[1].assetId });
     const { atoms, instance } = JSON.parse(Buffer.from(raw.base64, 'base64'));
-    const anchor = { kind: 'molecular-object', instance, parserVersion: 'archive-v1', granularity: 'atom', objectIds: [atoms[0].objectId] };
+    const anchor = { kind: 'molecular-object', instance, parserVersion: structure.payload.parserVersion, granularity: 'atom', objectIds: [atoms[0].objectId] };
     const note = { projectId, anchor, name: 'Note', label: 'A', text: 'Original' };
     const annotation = core.annotations.create(note, key('note')).ref;
     const outside = core.annotations.create(note, key('outside')).ref;

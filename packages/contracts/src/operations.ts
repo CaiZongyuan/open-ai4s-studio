@@ -5,7 +5,7 @@ import { comment, delivery, createComment, sendComment, listComments, deliveryRe
 import { bundle, bundleInput, snapshot, snapshotInput } from './observation.js';
 import {
   annotation, artifact, artifactRef, assetRef, endpoints, errorCode, format, kinds, measurement,
-  project, receipt, revision, scene, selection, structure, text, mapping, pair, sha256,
+  project, receipt, redistribution, revision, scene, selection, structure, text, mapping, pair, sha256,
   comparisonRecord, comparison, decision, resultManifest, result, evidence, evidenceInput,
   type Artifact, type OperationError,
 } from './schemas.js';
@@ -146,7 +146,11 @@ export const operations = [
   operation('asset.read', '1.0.0', 'Read verified asset bytes', 'read', 'asset:read',
     scope.extend({ assetId: text }), object({ asset: assetRef, base64: z.base64() }), kinds, ['LIMIT_EXCEEDED']),
   operation('structure.import', '1.0.0', 'Import a staged structure', 'import', 'structure:import',
-    named.extend({ uploadId: text, format, assemblyId: text.optional(), operatorId: text.optional() }),
+    named.extend({
+      uploadId: text, format, modelId: text.optional(), assemblyId: text.optional(), operatorId: text.optional(),
+      parserVersion: text.optional(), symmetryExpansion: text.optional(),
+      source: text.optional(), license: text.optional(), redistribution: redistribution.optional(), attribution: text.optional(),
+    }),
     object({ jobId: text }), ['structure'], ['UNSUPPORTED_FORMAT', 'UNSUPPORTED_ASSEMBLY', 'LIMIT_EXCEEDED', 'CANCELLED']),
   operation('structure.inspect', '1.0.0', 'Read indexed structure metadata', 'read', 'artifact:read', fixed, structure, ['structure']),
   operation('selection.resolve', '1.0.0', 'Resolve a set of source objects', 'read', 'artifact:read',

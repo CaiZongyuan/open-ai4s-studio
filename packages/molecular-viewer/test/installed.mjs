@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import manifest from '../../../examples/fixtures/manifest.json' with { type: 'json' };
-import { loadStructure } from '@open-ai4s/identity';
+import { loadStructure, STRUCTURE_V2 } from '@open-ai4s/identity';
 import { verifyScene } from './verify-scene.mjs';
 
 const evidence = process.argv[2];
@@ -40,7 +40,7 @@ async function install() {
   const cif = samples.find(sample => sample.name === '1HHO.cif');
   const source = { ...cif.source, assemblyId: '1' };
   const index = await loadStructure(Buffer.from(cif.data, 'base64'), {
-    structure: { id: source.id, revision: source.revision }, format: source.format, assemblyId: '1', operatorId: '2',
+    structure: { id: source.id, revision: source.revision }, format: source.format, parserVersion: STRUCTURE_V2, assemblyId: '1', operatorId: '2',
   });
   const selection = { instanceId: index.instance.instanceId, granularity: 'chain',
     objectIds: index.atoms.filter(atom => atom.labelAsymId === 'B').map(atom => atom.objectId).sort() };

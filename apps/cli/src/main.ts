@@ -13,7 +13,7 @@ const help = `sci-artifact [command] --workspace <directory> [--discovery-dir <d
   workspace inspect [--project <id>] [--include-operations]
   project list
   project create --name <name>
-  structure import <file.cif|file.pdb> --project <id> [--name <name>]
+  structure import <file.cif|file.pdb> --project <id> [--name <name>] [--model <id>] [--assembly <id>] [--operator <id>] [--parser-version <ver>] [--license <license>] [--redistribution <allowed|restricted>] [--source <source>]
   selection get --project <id> --id <id> --revision <number>
   operation list [--project <id>] [--detail <full|summary>|--summary]
   operation describe <operation> [--project <id>] [--version <version>]
@@ -54,6 +54,8 @@ async function main() {
       help: { type: 'boolean', short: 'h' }, json: { type: 'boolean', default: false },
       workspace: string, 'discovery-dir': string, project: string, name: string,
       input: string, version: string, 'idempotency-key': string, id: string, revision: string,
+      model: string, assembly: string, operator: string, 'parser-version': string,
+      license: string, redistribution: string, source: string,
       detail: string, summary: { type: 'boolean', default: false }, 'include-operations': { type: 'boolean', default: false },
     },
   });
@@ -116,7 +118,18 @@ async function main() {
       if (!['.pdb', '.cif', '.mmcif'].includes(ext)) usage('Choose a .pdb, .cif or .mmcif file.');
       const bytes = await readFile(path).catch(() => usage('Could not read the structure file.'));
       upload = { projectId, bytes };
-      input = { projectId, name: values.name ?? basename(path), format: ext === '.pdb' ? 'PDB' : 'mmCIF' };
+      input = {
+        projectId,
+        name: values.name ?? basename(path),
+        format: ext === '.pdb' ? 'PDB' : 'mmCIF',
+        ...(values.model !== undefined ? { modelId: values.model } : {}),
+        ...(values.assembly !== undefined ? { assemblyId: values.assembly } : {}),
+        ...(values.operator !== undefined ? { operatorId: values.operator } : {}),
+        ...(values['parser-version'] !== undefined ? { parserVersion: values['parser-version'] } : {}),
+        ...(values.license !== undefined ? { license: values.license } : {}),
+        ...(values.redistribution !== undefined ? { redistribution: values.redistribution } : {}),
+        ...(values.source !== undefined ? { source: values.source } : {}),
+      };
       break;
     }
     default: usage('Unknown command. See sci-artifact --help.');

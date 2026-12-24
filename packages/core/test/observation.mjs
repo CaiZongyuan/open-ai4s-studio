@@ -25,7 +25,7 @@ test('observation freezes references, checks UTF-8 budget and rechecks authoriza
     const raw = core.assets.read({ projectId, assetId: structure.assets[1].assetId });
     const { atoms, instance } = JSON.parse(Buffer.from(raw.base64, 'base64'));
     const anchor = {
-      kind: 'molecular-object', instance, granularity: 'atom', parserVersion: 'archive-v1', objectIds: [atoms[0].objectId],
+      kind: 'molecular-object', instance, granularity: 'atom', parserVersion: structure.payload.parserVersion, objectIds: [atoms[0].objectId],
     };
     const note = name => core.annotations.create({ projectId, name, anchor, label: 'A', text: '原文' }, key(name)).ref;
     const first = note('Alpha');

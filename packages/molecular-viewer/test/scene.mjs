@@ -153,6 +153,8 @@ async function verify() {
   assert.equal(createHash('sha256').update(exported).digest('hex'), original.asset.sha256);
   const [source, camera] = JSON.parse(exported).root.children;
   const [expected, originalCamera] = JSON.parse(external).root.children;
+  // Historical Stage 1 external MVSJ used bare '2'; re-export upgrades to standard 'ASM-2'.
+  expected.children[0].children[0].children[1].params.selector.instance_id = 'ASM-2';
   assert.deepEqual(source, expected);
   for (const key of ['position', 'target', 'up']) {
     camera.params[key].forEach((value, i) => assert.ok(Math.abs(value - originalCamera.params[key][i]) < 1e-5));

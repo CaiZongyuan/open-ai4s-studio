@@ -331,7 +331,7 @@ test('frozen Stage 1 (user_version=8, archive-v1) workspace opens read-only with
     projectId = core.projects.create({ name: 'Stage 1 Frozen' }, key('project')).projectId;
     const upload = core.uploads.stage({ projectId, bytes: bytesOf('1HHO.cif') });
     const imported = await core.operations.invoke('structure.import', {
-      projectId, ...upload, name: '1HHO', format: 'mmCIF',
+      projectId, ...upload, name: '1HHO', format: 'mmCIF', parserVersion: 'archive-v1',
     }, key('1hho'));
     structureRef = imported.receipt.resultRefs[0];
     const structDoc = core.artifacts.get({ projectId, ref: structureRef });
@@ -791,7 +791,7 @@ test('readIndex, viewer.snapshot and project.export/import enforce schemaRegistr
     projectId = registry.operations.call('project.create', { name: 'Evolved' }, key('proj')).projectId;
     const { uploadId } = registry.stage({ projectId, bytes: bytesOf('1HHO.cif') });
     const imported = await registry.operations.invoke('structure.import', {
-      projectId, uploadId, name: '1HHO', format: 'mmCIF',
+      projectId, uploadId, name: '1HHO', format: 'mmCIF', parserVersion: 'archive-v1',
     }, key('1hho'));
     legacyStructRef = imported.receipt.resultRefs[0];
     const legacyDoc = registry.operations.call('artifact.get', { projectId, ref: legacyStructRef });

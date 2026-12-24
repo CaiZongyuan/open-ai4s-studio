@@ -24,7 +24,7 @@ export function Tree({ docs, model, selection, scene, writable, open, jump, clos
           {model.chains.map(chain => <button key={chain.name} onClick={() => choose(anchorFor(model.current,
             chain.residues.flatMap(r => r.ids), 'chain'))}><i className={'dot ' + chain.name}/>链 {chain.name}<small>{chain.residues.length} aa</small></button>)}
           {model.ligands.map(ligand => <button key={ligand.key} className={selection?.anchor.objectIds.includes(ligand.ids[0]) ? 'chosen' : ''}
-            onClick={() => choose(anchorFor(model.current, ligand.ids, 'residue'))}><i className="dot HEM"/>血红素 HEM {ligand.number}<small>{ligand.chain}</small></button>)}
+            onClick={() => choose(anchorFor(model.current, ligand.ids, 'residue'))}><i className="dot ligand"/>配体 {ligand.name} {ligand.number}{ligand.insertionCode ?? ''}<small>{ligand.chain}</small></button>)}
         </div>}
       </div>)}
     </div>
@@ -51,8 +51,8 @@ export function Inspector(props) {
   }
   return <aside className="right"><Review {...props}>
     {atom ? <div className="object"><div className="symbol"><Hexagon/></div>
-      <div><strong>{anchor.granularity === 'chain' ? '链 ' + atom.authAsymId : atom.authCompId + ' ' + atom.authSeqId}</strong>
-      <div>{atom.authCompId === 'HEM' ? '血红素 · 配体' : atom.authAtomId} · 链 {atom.authAsymId}</div></div>
+      <div><strong>{anchor.granularity === 'chain' ? '链 ' + atom.authAsymId : atom.authCompId + ' ' + atom.authSeqId + (atom.insertionCode ?? '')}</strong>
+      <div>{atom.group === 'HETATM' ? '配体 · ' + atom.authAtomId : atom.authAtomId} · 链 {atom.authAsymId}</div></div>
       <button aria-label="复制固定引用" onClick={copy}>{copied ? <Check/> : <Copy/>}</button></div> : <p>选择结构中的对象查看属性</p>}
     {model && <Chemistry key={model.structure.id} {...{ docs, model, selection, jump, projectId }}
       view={props.resources.chemical} update={value => props.updateResource('chemical', value)}/>}
@@ -65,12 +65,12 @@ export function Inspector(props) {
       <div id="feedback" role="status"></div>
     </div>
     {atom && <div className="group"><h3>对象属性</h3><dl>
-      <dt>作者编号</dt><dd>{atom.authSeqId}</dd><dt>链</dt><dd><i className={'dot ' + atom.authAsymId}/>{atom.authAsymId}</dd>
+      <dt>作者编号</dt><dd>{atom.authSeqId}{atom.insertionCode ?? ''}</dd><dt>链</dt><dd><i className={'dot ' + atom.authAsymId}/>{atom.authAsymId}</dd>
       <dt>原子位置</dt><dd>{anchor.objectIds.length}</dd><dt>结构实例</dt><dd>{source.instanceId}</dd>
     </dl><details><summary>对象 ID</summary><code>{anchor.objectIds.join(' ')}</code></details></div>}
     <div className="group"><h3>标注 <small>{notes.length}</small></h3>{notes.map(doc => <button key={doc.id} className="row" onClick={() => jump(doc.payload.anchor)}><Bookmark/>{doc.payload.text}</button>)}</div>
-    {source && <div className="group"><h3>数据来源</h3><p><Database/> wwPDB · {model.structure.name} · v{source.structure.revision}</p>
-      <details><summary>固定来源与摘要</summary><code>{source.structure.id}<br/>{source.sha256}</code></details></div>}
+    {source && <div className="group"><h3>数据来源</h3><p><Database/> {model.structure.payload.source ?? '结构档案'} · {model.structure.name} · v{source.structure.revision}{model.structure.payload.license && ' · ' + model.structure.payload.license}</p>
+      <details><summary>固定来源与摘要</summary><code>{source.structure.id}<br/>{source.sha256}<br/>{model.structure.payload.parserVersion} · model {source.modelId}</code></details></div>}
   </Review></aside>;
 }
 
