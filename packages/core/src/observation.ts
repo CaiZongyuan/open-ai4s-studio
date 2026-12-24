@@ -26,10 +26,11 @@ const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 export function observations(
   list: (projectId: string) => ArtifactRef[],
   get: (input: OperationInput<'artifact.get'>) => Artifact,
-  version: string,
+  versionOf: string | ((operationId: string) => string),
   bridge: ReturnType<typeof viewerBridge>,
   currentIdentity?: CurrentIdentity,
 ) {
+  const resolveVersion = typeof versionOf === 'function' ? versionOf : () => versionOf;
   // A cursor holds only a position and immutable references. Recheck grants on every read.
   const pages = new Map<string, { baseline: Baseline; offset: number }>();
   const evidence = new Map<string, { projectId: string; observation: Evidence }>();
@@ -68,7 +69,7 @@ export function observations(
     const ref = baseline.refs[offset];
     const operationId = ref ? 'artifact.get' : 'viewer.snapshot';
     const permission = ref ? 'artifact:read' : 'viewer:snapshot';
-    const common = { operationId, operationVersion: version } as const;
+    const common = { operationId, operationVersion: resolveVersion(operationId) } as const;
     if (identity.can(permission, projectId, ref) !== true) {
       return { ...common, status: 'denied', code: 'PERMISSION_DENIED', evidence: [], reason: 'Request access and retry.' };
     }
@@ -132,7 +133,7 @@ export function observations(
       items.pop();
       if (items.length) break;
       items.push({
-        operationId: item.operationId, operationVersion: version, evidence: item.evidence,
+        operationId: item.operationId, operationVersion: item.operationVersion, evidence: item.evidence,
         status: 'limit', code: 'LIMIT_EXCEEDED', reason: 'Retry the reference with a larger byte budget.',
       });
       break;

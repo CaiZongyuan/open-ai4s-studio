@@ -10,12 +10,12 @@ import { discoverService, startService } from '@open-ai4s/server';
 const help = `sci-artifact [command] --workspace <directory> [--discovery-dir <directory>] [--json]
 
   serve
-  workspace inspect
+  workspace inspect [--project <id>] [--include-operations]
   project list
   project create --name <name>
   structure import <file.cif|file.pdb> --project <id> [--name <name>]
   selection get --project <id> --id <id> --revision <number>
-  operation list [--project <id>]
+  operation list [--project <id>] [--detail <full|summary>|--summary]
   operation describe <operation> [--project <id>] [--version <version>]
   operation call <operation> --input <file|-> [--version <version>]
 
@@ -54,6 +54,7 @@ async function main() {
       help: { type: 'boolean', short: 'h' }, json: { type: 'boolean', default: false },
       workspace: string, 'discovery-dir': string, project: string, name: string,
       input: string, version: string, 'idempotency-key': string, id: string, revision: string,
+      detail: string, summary: { type: 'boolean', default: false }, 'include-operations': { type: 'boolean', default: false },
     },
   });
   if (values.help || !positionals.length) {
@@ -66,7 +67,7 @@ async function main() {
   const needsArgument = ['operation call', 'operation describe', 'structure import'].includes(command);
   if (positionals.length > (needsArgument ? 3 : 2)) usage('Unexpected argument.');
   const location = { workspace: values.workspace ?? process.cwd(), discoveryDir: values['discovery-dir'] };
-  const version = values.version ?? '1.0.0';
+  const requestedVersion = values.version;
   const scope = values.project ? { projectId: values.project } : {};
   let id = group + '.' + action;
   let input: unknown;
@@ -74,17 +75,24 @@ async function main() {
   switch (command) {
     case 'serve':
     case 'project list':
-    case 'workspace inspect':
       input = {};
+      break;
+    case 'workspace inspect':
+      input = values['include-operations'] ? { ...scope, includeOperations: true } : { ...scope };
       break;
     case 'project create':
       input = { name: required(values.name, '--name') };
       break;
-    case 'operation list':
-      input = scope;
+    case 'operation list': {
+      if (values.summary && values.detail !== undefined && values.detail !== 'summary') {
+        usage('Choose either --summary or --detail.');
+      }
+      const detail = values.summary ? 'summary' : values.detail;
+      input = { ...scope, ...(detail !== undefined ? { detail } : {}) };
       break;
+    }
     case 'operation describe':
-      input = { ...scope, id: required(argument, 'operation ID'), version };
+      input = { ...scope, id: required(argument, 'operation ID'), ...(requestedVersion !== undefined ? { version: requestedVersion } : {}) };
       break;
     case 'operation call':
       id = required(argument, 'operation ID');
@@ -138,9 +146,9 @@ async function main() {
     }
     if (upload) input = { ...(input as object), ...await client.uploads.stage(upload) };
     const idempotencyKey = values['idempotency-key'] ?? createHash('sha256')
-      .update(JSON.stringify([id, version, input])).digest('hex');
+      .update(JSON.stringify([id, requestedVersion ?? '1.0.0', input])).digest('hex');
     const result = await client.operations.invokeDynamic(id, input, {
-      version: command === 'operation describe' ? '1.0.0' : version, idempotencyKey,
+      version: command === 'operation describe' ? undefined : requestedVersion, idempotencyKey,
     });
     write(result, values.json);
   } finally {

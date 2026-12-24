@@ -15,7 +15,7 @@ function usableMatrix(matrix: number[]) {
 }
 
 export function comparisonOperations(storage: ReturnType<typeof openStore>, engineVersion: string) {
-  function create(input: OperationInput<'comparison.create'>, identity: Identity, options: { idempotencyKey?: string }) {
+  function create(input: OperationInput<'comparison.create'>, identity: Identity, options: { version?: string; idempotencyKey?: string }) {
     const { projectId, name, ...record } = input;
     const { from, to, transform, pairs, objectIds } = record;
     if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
@@ -44,7 +44,7 @@ export function comparisonOperations(storage: ReturnType<typeof openStore>, engi
       mode: reasons.length ? 'side-by-side' : 'overlay', reasons,
     };
     const context = { projectId, actorId: identity.actorId, idempotencyKey: options.idempotencyKey };
-    const receipt = storage.saveDerived(context, name, { kind: 'comparison', payload, sources: [from, to], engineVersion });
+    const receipt = storage.saveDerived(context, name, { kind: 'comparison', payload, sources: [from, to], engineVersion }, options.version);
     return { output: { ref: receipt.resultRefs[0] }, receipt };
   }
 

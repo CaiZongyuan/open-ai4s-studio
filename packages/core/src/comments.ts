@@ -10,7 +10,15 @@ import type { openStore } from './store.js';
 type Comment = OperationOutput<'comment.create'>['comment'];
 type Delivery = OperationOutput<'comment.send'>['delivery'];
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
-export type Commit = (context: Context, operation: string, digest: string, publish: () => ArtifactRef[]) => Receipt;
+export type Commit = (
+  context: Context,
+  operation: string,
+  digest: string,
+  publish: () => ArtifactRef[],
+  jobId?: string,
+  warnings?: string[],
+  operationVersion?: string,
+) => Receipt;
 
 export const commentSchema = `
   BEGIN IMMEDIATE;
@@ -46,7 +54,7 @@ export function discussion(db: DatabaseSync, commit: Commit, origin: string) {
     return { comments: [...comments.values()], deliveries };
   }
 
-  function write(context: Context, input: object, comment: Comment, delivery?: Delivery, existing = false) {
+  function write(context: Context, input: object, comment: Comment, delivery?: Delivery, existing = false, operationVersion = '1.0.0') {
     const operation = delivery ? 'comment.send' : 'comment.create';
     return commit(context, operation, digest(JSON.stringify(input)), () => {
       if (!existing) db.prepare('INSERT INTO comment VALUES (?, ?, ?)')
@@ -59,7 +67,7 @@ export function discussion(db: DatabaseSync, commit: Commit, origin: string) {
           .run(context.projectId, delivery.deliveryId, comment.commentId, delivery.status, JSON.stringify(delivery), origin);
       }
       return [];
-    });
+    }, undefined, [], operationVersion);
   }
   function original(projectId: string, deliveryId: string): Delivery {
     const row = db.prepare('SELECT content FROM delivery WHERE project_id=? AND delivery_id=?').get(projectId, deliveryId);
@@ -100,15 +108,15 @@ export function comments(storage: ReturnType<typeof openStore>) {
     return comment;
   }
 
-  function create(input: OperationInput<'comment.create'>, identity: Identity, idempotencyKey: string) {
+  function create(input: OperationInput<'comment.create'>, identity: Identity, idempotencyKey: string, operationVersion = '1.0.0') {
     const context = { projectId: input.projectId, actorId: identity.actorId, idempotencyKey };
     const commentId = digest(JSON.stringify([workspaceId, 'comment.create', context]));
     const comment = compose(context, input, commentId, identity);
-    const receipt = discussion.write(context, input, comment);
+    const receipt = discussion.write(context, input, comment, undefined, false, operationVersion);
     return { output: { comment }, receipt };
   }
 
-  function send(input: OperationInput<'comment.send'>, identity: Identity, idempotencyKey: string) {
+  function send(input: OperationInput<'comment.send'>, identity: Identity, idempotencyKey: string, operationVersion = '1.0.0') {
     const { projectId, intent, editScope, targetHostId, targetSessionId, expiresAt } = input;
     if (!!input.comment === !!input.commentId) fail('INVALID_INPUT', 'Provide a new comment or a comment ID.', ['comment']);
     const context = { projectId, actorId: identity.actorId, idempotencyKey };
@@ -142,7 +150,7 @@ export function comments(storage: ReturnType<typeof openStore>) {
         snapshotId: randomUUID(), capturedAt: new Date().toISOString(), anchor: comment.anchor, scene: comment.scene,
       },
     };
-    const receipt = discussion.write(context, input, comment, delivery, !!input.commentId);
+    const receipt = discussion.write(context, input, comment, delivery, !!input.commentId, operationVersion);
     const saved = discussion.original(projectId, deliveryId);
     return { output: { comment, delivery: saved }, receipt };
   }

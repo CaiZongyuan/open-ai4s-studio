@@ -48,7 +48,7 @@ export function deliveryQueue(db: DatabaseSync, origin: string, records: ReturnT
   }
 
   function transition(ref: Target, actorId: string, idempotencyKey: string, operation: string,
-    from: Delivery['status'], status: Delivery['status'], progress: Partial<Delivery>) {
+    from: Delivery['status'], status: Delivery['status'], progress: Partial<Delivery>, operationVersion = '1.0.0') {
     const { projectId, deliveryId } = ref;
     return commit({ projectId, actorId, idempotencyKey }, operation, digest(JSON.stringify(ref)), () => {
       const changed = db.prepare(`UPDATE delivery SET status=?, progress=json_patch(progress, ?)
@@ -56,7 +56,7 @@ export function deliveryQueue(db: DatabaseSync, origin: string, records: ReturnT
         .run(status, JSON.stringify(progress), projectId, deliveryId, from);
       if (!changed.changes) fail('REVISION_CONFLICT', 'Read the current delivery state before proceeding.');
       return [];
-    });
+    }, undefined, [], operationVersion);
   }
 
   function processOne(ref: Target, session: Session, legacy: boolean) {
@@ -122,7 +122,7 @@ export function deliveryQueue(db: DatabaseSync, origin: string, records: ReturnT
     return { delivery: authorized(ref, identity, 'delivery:read').delivery };
   }
 
-  function change(ref: Target, identity: Identity, key: string, action: 'acknowledge' | 'cancel') {
+  function change(ref: Target, identity: Identity, key: string, action: 'acknowledge' | 'cancel', operationVersion = '1.0.0') {
     const { delivery } = authorized(ref, identity, 'delivery:' + action);
     if (['pending', 'delivered'].includes(delivery.status) && delivery.expiresAt && Date.parse(delivery.expiresAt) <= Date.now()) {
       transition(ref, identity.actorId, ref.deliveryId, 'delivery.expired', delivery.status, 'expired', { statusReason: 'EXPIRED' });
@@ -130,11 +130,11 @@ export function deliveryQueue(db: DatabaseSync, origin: string, records: ReturnT
     const ack = action === 'acknowledge';
     const receipt = transition(ref, identity.actorId, key, 'delivery.' + action,
       ack ? 'delivered' : 'pending', ack ? 'acknowledged' : 'cancelled',
-      ack ? { acknowledgedAt: new Date().toISOString() } : {});
+      ack ? { acknowledgedAt: new Date().toISOString() } : {}, operationVersion);
     return { output: { delivery: lookup(ref).delivery }, receipt };
   }
 
-  function reply(input: OperationInput<'comment.reply'>, identity: Identity, idempotencyKey: string) {
+  function reply(input: OperationInput<'comment.reply'>, identity: Identity, idempotencyKey: string, operationVersion = '1.0.0') {
     const { projectId, deliveryId, message } = input;
     const { delivery, comment } = authorized({ projectId, deliveryId }, identity, 'comment:reply');
     if (delivery.status !== 'acknowledged') fail('REVISION_CONFLICT', 'Acknowledge the delivery before replying.');
@@ -147,7 +147,7 @@ export function deliveryQueue(db: DatabaseSync, origin: string, records: ReturnT
       };
       db.prepare('INSERT INTO comment VALUES (?, ?, ?)').run(projectId, commentId, JSON.stringify(response));
       return [];
-    });
+    }, undefined, [], operationVersion);
     return { output: { comment: records.read({ projectId, commentId }).comments[0] }, receipt };
   }
 

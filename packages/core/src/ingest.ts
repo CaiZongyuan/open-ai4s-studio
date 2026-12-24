@@ -43,19 +43,19 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
   }
 
   async function importStructure(input: OperationInput<'structure.import'>, identity: Identity, options: {
-    idempotencyKey?: string; background?: boolean;
+    version?: string; idempotencyKey?: string; background?: boolean;
   }) {
     const { projectId, name, uploadId, format, assemblyId, operatorId } = input;
     const { actorId } = identity;
-    const { idempotencyKey } = options;
+    const { idempotencyKey, version = '1.0.0' } = options;
     if (typeof idempotencyKey !== 'string' || !idempotencyKey.trim()) fail('INVALID_INPUT', 'Provide an idempotency key.');
     const context = { actorId, projectId, idempotencyKey };
     const requestDigest = digest(JSON.stringify(input));
-    const previous = storage.replayImport(context, requestDigest);
-    const job = storage.jobs.lookup(context, requestDigest);
+    const previous = storage.replayImport(context, requestDigest, version);
+    const job = storage.jobs.lookup(context, requestDigest, version);
     if (job) {
       if (job.status === 'queued') launch(job.jobId);
-      return storage.jobs.acknowledge(job.jobId, requestDigest);
+      return storage.jobs.acknowledge(job.jobId, requestDigest, version);
     }
     if (previous) return { output: { jobId: previous.receiptId }, receipt: previous };
     const bytes = uploads.get(uploadId);
@@ -63,10 +63,10 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
       fail('NOT_FOUND', 'Stage the source for this project and actor.', ['uploadId']);
     }
     if (options.background) {
-      const jobId = storage.jobs.enqueue(context, requestDigest, bytes);
+      const jobId = storage.jobs.enqueue(context, requestDigest, bytes, version);
       uploads.delete(uploadId);
       launch(jobId);
-      return storage.jobs.acknowledge(jobId, requestDigest);
+      return storage.jobs.acknowledge(jobId, requestDigest, version);
     }
     const receipt = await publish(bytes);
     uploads.delete(uploadId);
@@ -88,27 +88,15 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
         index: asset(index, 'application/json'),
       }, {
         requestDigest, payload: { format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length },
-      }, jobId);
+      }, jobId, version);
     }
   }
 
   function get({ projectId, ref }: OperationInput<'artifact.get'>): Artifact {
-    const revision = storage.readRevision(projectId, ref);
-    if ('kind' in revision) return revision;
-    const { details, name, source, index } = revision;
-    if (!details) fail('NOT_FOUND', 'Missing structure provenance.', ['provenance']);
-    return {
-      schemaVersion: 1, kind: 'structure', ...ref, name, sources: [], assets: [source, index],
-      provenance: {
-        actorId: details.actorId, createdAt: details.createdAt, operationId: 'structure.import',
-        operationVersion: '1.0.0', engineVersion: revision.parserVersion,
-        inputs: [], parametersHash: details.requestDigest,
-      },
-      payload: details.payload,
-    };
+    return storage.readArtifactDocument(projectId, ref);
   }
 
-  function importResult(input: OperationInput<'result.import'>, identity: Identity, options: { idempotencyKey?: string }) {
+  function importResult(input: OperationInput<'result.import'>, identity: Identity, options: { version?: string; idempotencyKey?: string }) {
     const { projectId, manifest, uploadIds } = input;
     if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
     if (manifest.files.length !== uploadIds.length) fail('INVALID_INPUT', 'Stage each declared file once.', ['uploadIds']);
@@ -119,7 +107,7 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
         fail('NOT_FOUND', 'Stage the file for this project and actor.', ['uploadIds.' + i]);
       }
       return asset(bytes, manifest.files[i].mediaType);
-    }));
+    }), options.version ?? '1.0.0');
     for (const uploadId of uploadIds) uploads.delete(uploadId);
     return { output: { ref: receipt.resultRefs[0] }, receipt };
   }

@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
-import { artifact, projectManifest, projectHistory, type Artifact, type ArtifactRef,
+import { projectManifest, projectHistory, type Artifact, type ArtifactRef,
   type OperationInput, type OperationOutput, type ProjectHistory, type ProjectManifest } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity, type Identity } from './access.js';
 import { digest, fail } from './assets.js';
@@ -62,7 +62,7 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
       permit('artifact:read', ref);
       permit('artifact:distribute', ref);
       let document: Artifact;
-      try { document = artifact.parse(get({ projectId, ref })); }
+      try { document = storage.schemaRegistry.parse(get({ projectId, ref })); }
       catch (error) {
         if (error instanceof Error && 'code' in error && error.code === 'PERMISSION_DENIED') throw error;
         fail('NOT_FOUND', 'Missing or invalid dependency.', [key(ref)]);

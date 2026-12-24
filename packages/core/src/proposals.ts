@@ -52,7 +52,7 @@ export function proposalStore(db: DatabaseSync, commit: Commit) {
     return !!row.candidate_id;
   }
 
-  function save(context: Context, input: Write, body: Omit<Draft, 'draftId' | 'revision' | 'digest'>) {
+  function save(context: Context, input: Write, body: Omit<Draft, 'draftId' | 'revision' | 'digest'>, operationVersion = '1.0.0') {
     const { projectId, actorId, idempotencyKey } = context;
     const operationId = 'draftId' in input ? 'draft.apply' : 'draft.create';
     const receipt = commit(context, operationId, digest(JSON.stringify(input)), () => {
@@ -67,7 +67,7 @@ export function proposalStore(db: DatabaseSync, commit: Commit) {
       db.prepare('INSERT INTO draft VALUES (?, ?, ?, ?, ?, ?, ?)')
         .run(projectId, draftId, revision, actorId, operationId, idempotencyKey, JSON.stringify(draft));
       return [];
-    });
+    }, undefined, [], operationVersion);
     const row = db.prepare(`SELECT content FROM draft
       WHERE project_id=? AND author_id=? AND operation_id=? AND request_key=?`)
       .get(projectId, actorId, operationId, idempotencyKey);
@@ -81,7 +81,7 @@ export function proposalStore(db: DatabaseSync, commit: Commit) {
     return candidate;
   }
 
-  function submit(context: Context, input: OperationInput<'draft.submit'>, draft: Draft) {
+  function submit(context: Context, input: OperationInput<'draft.submit'>, draft: Draft, operationVersion = '1.0.0') {
     const { projectId, draftId, expectedRevision } = input;
     if (input.digest !== draft.digest) fail('INVALID_INPUT', 'Verify the draft digest before submission.', ['digest']);
     const receipt = commit(context, 'draft.submit', digest(JSON.stringify(input)), () => {
@@ -93,7 +93,7 @@ export function proposalStore(db: DatabaseSync, commit: Commit) {
         VALUES (?, ?, ?, ?, ?, ?, ?)`)
         .run(projectId, candidate.candidateId, draft.deliveryId, candidate.status, draftId, expectedRevision, JSON.stringify(candidate));
       return [];
-    });
+    }, undefined, [], operationVersion);
     const row = db.prepare('SELECT content FROM candidate WHERE project_id=? AND draft_id=? AND revision=?')
       .get(projectId, draftId, expectedRevision);
     return { output: { candidate: decode(String(row!.content)) }, receipt };
@@ -152,7 +152,7 @@ export function proposals(storage: ReturnType<typeof openStore>) {
     };
   }
 
-  function write(input: Write, identity: Identity, idempotencyKey: string) {
+  function write(input: Write, identity: Identity, idempotencyKey: string, operationVersion = '1.0.0') {
     const { projectId, change } = input;
     let deliveryId: string;
     if ('draftId' in input) {
@@ -163,10 +163,10 @@ export function proposals(storage: ReturnType<typeof openStore>) {
       deliveryId = input.deliveryId;
     }
     const body = prepare(projectId, deliveryId, change, identity);
-    return drafts.save({ projectId, actorId: identity.actorId, idempotencyKey }, input, body);
+    return drafts.save({ projectId, actorId: identity.actorId, idempotencyKey }, input, body, operationVersion);
   }
 
-  function submit(input: OperationInput<'draft.submit'>, identity: Identity, idempotencyKey: string) {
+  function submit(input: OperationInput<'draft.submit'>, identity: Identity, idempotencyKey: string, operationVersion = '1.0.0') {
     const { projectId, draftId, expectedRevision } = input;
     const draft = drafts.read(projectId, draftId, expectedRevision);
     if (draft.authorId !== identity.actorId) fail('PERMISSION_DENIED', 'Draft owner required.');
@@ -174,7 +174,7 @@ export function proposals(storage: ReturnType<typeof openStore>) {
     if (digest(JSON.stringify({ ...body, draftId, revision: expectedRevision })) !== draft.digest) {
       fail('INVALID_INPUT', 'Draft baseline or scope changed.', ['digest']);
     }
-    return drafts.submit({ projectId, actorId: identity.actorId, idempotencyKey }, input, draft);
+    return drafts.submit({ projectId, actorId: identity.actorId, idempotencyKey }, input, draft, operationVersion);
   }
   return { write, submit };
 }

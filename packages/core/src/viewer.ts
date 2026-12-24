@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ArtifactRef, OperationInput, OperationOutput } from '@open-ai4s/contracts';
+import type { Artifact, ArtifactRef, OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity, type ViewerGrant } from './access.js';
 import { fail } from './assets.js';
 import { resolveSelection } from './selection.js';
@@ -41,9 +41,18 @@ export function viewerBridge(storage: ReturnType<typeof openStore>, currentIdent
     if (!('kind' in stored) || stored.kind !== 'scene') unavailable();
     const sources = [scene, ...stored.sources];
     const structure = stored.payload.structure;
-    const revision = storage.readRevision(projectId, structure);
-    if ('kind' in revision || !revision.details) unavailable();
-    const { instance } = revision.details.payload;
+    let structureDoc: Artifact;
+    try {
+      structureDoc = storage.readArtifactDocument(projectId, structure);
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'NOT_FOUND' &&
+          'missing' in error && Array.isArray(error.missing) && error.missing.includes('provenance')) {
+        unavailable();
+      }
+      throw error;
+    }
+    if (structureDoc.kind !== 'structure') unavailable();
+    const { instance } = structureDoc.payload;
     if (refs?.some(ref => sources.some(source => source.id === ref.id && source.revision !== ref.revision))) unavailable();
     const check = () => {
       if (controller.signal.aborted) unavailable();

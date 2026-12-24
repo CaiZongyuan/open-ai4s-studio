@@ -1,7 +1,10 @@
-import { getOperation, receipt, type OperationError, type OperationId, type OperationInput,
-  type OperationOutput, type Receipt } from '@open-ai4s/contracts';
+import { getOperation, receipt, type OperationDescription, type OperationError, type OperationId, type OperationInput,
+  type OperationListDetail, type OperationOutput, type OperationSummary, type Receipt } from '@open-ai4s/contracts';
 
-export type { Artifact, ArtifactRef, OperationId, OperationInput, OperationOutput, Receipt } from '@open-ai4s/contracts';
+export type {
+  Artifact, ArtifactRef, OperationDescription, OperationId, OperationInput,
+  OperationListDetail, OperationOutput, OperationSummary, Receipt,
+} from '@open-ai4s/contracts';
 export type Connection = { url: string; token: string; workspaceId: string; expiresAt: number };
 export type Workspace = { workspace: string; discoveryDir?: string };
 export interface ServiceHost {
@@ -13,6 +16,11 @@ export type ServiceEvent = OperationOutput<'events.subscribe'>['events'][number]
 type Health = { version: string; protocol: { min: number; max: number } };
 type Result<T> = { output: T; receipt: Receipt };
 type Method<Id extends OperationId> = (input: OperationInput<Id>, options?: Options) => Promise<OperationOutput<Id>>;
+type ListOperations = {
+  (input: { projectId?: string; detail: 'summary' }): Promise<{ operations: OperationSummary[] }>;
+  (input?: { projectId?: string; detail?: 'full' }): Promise<{ operations: OperationDescription[] }>;
+  (input: OperationInput<'operation.list'>): Promise<OperationOutput<'operation.list'>>;
+};
 
 export class ServiceError extends Error {
   readonly code: OperationError['code'] | 'UNREACHABLE';
@@ -60,14 +68,15 @@ export async function connect(connection: Connection, stop?: () => Promise<void>
   }
 
   async function invokeDynamic(id: string, input: unknown, options: Options = {}): Promise<Result<unknown>> {
-    const { version = '1.0.0', idempotencyKey, background } = options;
-    const response = await request('operations/' + encodeURIComponent(id), JSON.stringify({ input, version, idempotencyKey, background }));
+    const { version, idempotencyKey, background } = options;
+    const payload = { input, ...(version !== undefined ? { version } : {}), idempotencyKey, background };
+    const response = await request('operations/' + encodeURIComponent(id), JSON.stringify(payload));
     const result = await response.json();
     return { output: result.output, receipt: receipt.parse(result.receipt) };
   }
   async function invoke<Id extends OperationId>(id: Id, input: OperationInput<Id>, options?: Options): Promise<Result<OperationOutput<Id>>> {
     const result = await invokeDynamic(id, input, options);
-    const contract = getOperation(id, options?.version ?? '1.0.0');
+    const contract = getOperation(id, options?.version ?? result.receipt.operationVersion);
     return { output: contract.output.parse(result.output) as OperationOutput<Id>, receipt: result.receipt };
   }
   async function call<Id extends OperationId>(id: Id, input: OperationInput<Id>, options?: Options): Promise<OperationOutput<Id>> {
@@ -105,11 +114,17 @@ export async function connect(connection: Connection, stop?: () => Promise<void>
     }
   }
 
+  const listOperations = ((input: OperationInput<'operation.list'> = {}) =>
+    call('operation.list', input)) as ListOperations;
+
   let closing: Promise<void> | undefined;
   return {
     health, workspaceId,
-    operations: { invoke, invokeDynamic, call, describe: method('operation.describe'),
-      list: (input: OperationInput<'operation.list'> = {}): Promise<OperationOutput<'operation.list'>> => call('operation.list', input) },
+    workspace: {
+      inspect: (input: OperationInput<'workspace.inspect'> = {}): Promise<OperationOutput<'workspace.inspect'>> =>
+        call('workspace.inspect', input),
+    },
+    operations: { invoke, invokeDynamic, call, describe: method('operation.describe'), list: listOperations },
     projects: { create: method('project.create'), list: () => call('project.list', {}), inspect: method('project.inspect') },
     structures: { import: method('structure.import'), inspect: method('structure.inspect') },
     selections: { get: method('selection.get'), save: method('selection.save'), resolve: method('selection.resolve') },
