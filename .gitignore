@@ -2,6 +2,7 @@
 /.worktrees/
 /.scratch/
 /artifacts/
+/.references/
 .env
 .env.*
 !.env.example

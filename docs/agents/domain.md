@@ -12,3 +12,5 @@
 | 选区快照与交接 | [ADR-0004](../adr/0004-selection-snapshot-at-handoff.md) |
 | 完整项目与成果分享 | [ADR-0005](../adr/0005-project-export-modes.md) |
 | 公开操作与类型边界 | [ADR-0006](../adr/0006-operation-contract-and-built-in-kinds.md) |
+| Core 嵌入与 Studio/Open Artifacts | [ADR-0007](../adr/0007-core-studio-and-open-artifacts-boundary.md) |
+| 成熟开源引擎分层复用 | [ADR-0008](../adr/0008-layered-open-source-reuse-boundary.md) |

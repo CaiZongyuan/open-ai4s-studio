@@ -12,6 +12,20 @@
     "02",
     "03"
   ],
+  "stage2": {
+    "baseline": "stage2-v1.0",
+    "entryCommit": "f0ca7e18d1d47ac769833181405e70b438528d7c",
+    "parentIssue": 69,
+    "reservedIds": [
+      "68",
+      "69"
+    ],
+    "initialFrontier": [
+      "70",
+      "72"
+    ],
+    "rollingScope": "M6 published (70-76); M7-M11 ticketed after M6 gate 75"
+  },
   "tickets": [
     {
       "id": "01",
@@ -1524,6 +1538,158 @@
       "branch": "dev/67-ship-m5",
       "operationIds": [],
       "shipTicket": "67"
+    },
+    {
+      "id": "70",
+      "stage": "M6",
+      "kind": "delivery",
+      "status": "ready-for-agent",
+      "planTask": "DATA-02",
+      "story": "US-70",
+      "title": "交付可离线复核的 AIDD 真实公开案例与许可清单",
+      "file": "issues/70-aidd-fixtures.md",
+      "blockedBy": [],
+      "unblocks": [
+        "71",
+        "76"
+      ],
+      "ownerScope": "数据与许可",
+      "worktree": ".worktrees/70-aidd-fixtures",
+      "branch": "dev/70-aidd-fixtures",
+      "operationIds": [],
+      "gateTicket": "75"
+    },
+    {
+      "id": "71",
+      "stage": "M6",
+      "kind": "delivery",
+      "status": "ready-for-agent",
+      "planTask": "DOM-03",
+      "story": "US-71",
+      "title": "用 Mol* 纯 JS 解析器升级通用结构身份解析 structure-v2",
+      "file": "issues/71-identity-vnext.md",
+      "blockedBy": [
+        "70"
+      ],
+      "unblocks": [
+        "73"
+      ],
+      "ownerScope": "领域身份",
+      "worktree": ".worktrees/71-identity-vnext",
+      "branch": "dev/71-identity-vnext",
+      "operationIds": [],
+      "gateTicket": "75"
+    },
+    {
+      "id": "72",
+      "stage": "M6",
+      "kind": "delivery",
+      "status": "ready-for-agent",
+      "planTask": "CONTRACT-02",
+      "story": "US-72",
+      "title": "解除单版本硬编码并升级 Core 多版本契约与历史兼容",
+      "file": "issues/72-versioned-contracts.md",
+      "blockedBy": [],
+      "unblocks": [
+        "73"
+      ],
+      "ownerScope": "契约与 Core 注册表",
+      "worktree": ".worktrees/72-versioned-contracts",
+      "branch": "dev/72-versioned-contracts",
+      "operationIds": [
+        "operation.list",
+        "operation.describe",
+        "workspace.inspect"
+      ],
+      "gateTicket": "75"
+    },
+    {
+      "id": "73",
+      "stage": "M6",
+      "kind": "delivery",
+      "status": "ready-for-agent",
+      "planTask": "INGEST-02",
+      "story": "US-73",
+      "title": "打通任意合法结构的跨入口导入、拾取与历史工作区零回归",
+      "file": "issues/73-general-ingest-and-viewer.md",
+      "blockedBy": [
+        "71",
+        "72"
+      ],
+      "unblocks": [
+        "74"
+      ],
+      "ownerScope": "Core 导入、Viewer 适配与导出兼容",
+      "worktree": ".worktrees/73-general-ingest-and-viewer",
+      "branch": "dev/73-general-ingest-and-viewer",
+      "operationIds": [
+        "structure.import",
+        "structure.inspect",
+        "selection.resolve",
+        "scene.exportMVS",
+        "project.export",
+        "project.import"
+      ],
+      "gateTicket": "75"
+    },
+    {
+      "id": "74",
+      "stage": "M6",
+      "kind": "delivery",
+      "status": "ready-for-agent",
+      "planTask": "PERF-03",
+      "story": "US-74",
+      "title": "建立真实数据集性能基线并定位修复首次拾取超标瓶颈",
+      "file": "issues/74-m6-perf-baseline.md",
+      "blockedBy": [
+        "73"
+      ],
+      "unblocks": [
+        "75"
+      ],
+      "ownerScope": "性能分析与基线冻结",
+      "worktree": ".worktrees/74-m6-perf-baseline",
+      "branch": "dev/74-m6-perf-baseline",
+      "operationIds": [],
+      "gateTicket": "75"
+    },
+    {
+      "id": "75",
+      "stage": "M6",
+      "kind": "gate",
+      "status": "ready-for-agent",
+      "planTask": "GATE-M6",
+      "story": "US-75",
+      "title": "完成 M6 门禁联合复验、操作文档与 M7–M9 拆票准备",
+      "file": "issues/75-m6-gate-and-docs.md",
+      "blockedBy": [
+        "74"
+      ],
+      "unblocks": [],
+      "ownerScope": "M6 门禁验收与文档",
+      "worktree": ".worktrees/75-m6-gate-and-docs",
+      "branch": "dev/75-m6-gate-and-docs",
+      "operationIds": [],
+      "gateTicket": "75"
+    },
+    {
+      "id": "76",
+      "stage": "M6",
+      "kind": "human-validation",
+      "status": "ready-for-human",
+      "planTask": "HUMAN-01",
+      "story": "US-76",
+      "title": "科研人员试用样本校准与真实痛点基线收集",
+      "file": "issues/76-m6-researcher-intake.md",
+      "blockedBy": [
+        "70"
+      ],
+      "unblocks": [],
+      "ownerScope": "产品负责人与用户研究",
+      "worktree": ".worktrees/76-m6-researcher-intake",
+      "branch": "dev/76-m6-researcher-intake",
+      "operationIds": [],
+      "gateTicket": "75"
     }
   ]
 }

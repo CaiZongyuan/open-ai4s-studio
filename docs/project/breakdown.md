@@ -1,8 +1,29 @@
 # Open AI4S Studio · 正式票据清单
 
-**已批准并发布** 67 张独立票，其中 61 张开发与验收、6 张 Ship。点击标题查看验收条件、反例、复验入口与交接要求。按[本地追踪器约定](../../docs/agents/issue-tracker.md)、[机器可读依赖](dispatch.json)和[PM 手册](pm-handoff.md)分派。参照[计划 §16](../../docs/open-ai4s-studio-plan.md)和[Spec](spec.md)复核。
+- **Stage 1（M0–M5 · 历史已集成）**：共 67 张独立票（`01`–`67`，含 61 张开发与验收、6 张 Ship），均已在基线 `f0ca7e1` 完成技术集成并保留记录。
+- **Stage 2（M6–M11 · 滚动发布）**：父规格见[Stage 2 实施规格](stage2-spec.md)（对应 GitHub Issue #69；`68`/`69` 预留对应 GitHub Stage 1/2 父规格）。本轮首批发布 **M6 共 7 张票（`70`–`76`）**，其中 `70`–`75` 为 `ready-for-agent`、`76` 为 `ready-for-human`。M7–M11 待 M6 门禁 `75` 签核后再按实测契约分批拆票。
 
-**调度方式** 每张票对应同号 US。表中列出直接阻塞。初始可并行领取 01、02、03。后续按各票实际进度和已集成提交重新计算。Ship 票等待本阶段验收，后续开发按各自的技术依赖继续。
+点击标题查看验收条件、反例、复验入口与交接要求。按[本地追踪器约定](../../docs/agents/issue-tracker.md)、[机器可读依赖](dispatch.json)和[PM 手册](pm-handoff.md)分派。Stage 1 参照[计划 v0.5](../../docs/open-ai4s-studio-plan.md)和[P0 Spec](spec.md)；Stage 2 参照[Stage 2 规划](../../docs/stage2-plan.md)和[Stage 2 Spec](stage2-spec.md)。
+
+**调度方式** 每张票对应同号 US。表中列出直接阻塞。Stage 2 M6 首批可并行领取 **`70`** 与 **`72`**；后续按实际进度和已集成提交重新计算。Stage 2 完整配音 Ship 视频收敛至 **M7、M10、M11** 关键对外里程碑。
+
+## Stage 2 · M6 通用科研数据接入与基线（当前活跃）
+
+| 编号 | 标题 | 分诊状态 | 直接阻塞 | 端到端交付 | 计划任务 |
+| --- | --- | --- | --- | --- | --- |
+| 70 | [交付可离线复核的 AIDD 真实公开案例与许可清单](issues/70-aidd-fixtures.md) | `ready-for-agent` | 无 | 验收人员可以从全新公开 AIDD 案例清单离线重取真实复合物、多模型、预测结构与真实压力样本 | DATA-02 |
+| 71 | [用 Mol* 纯 JS 解析器升级通用结构身份解析 structure-v2](issues/71-identity-vnext.md) | `ready-for-agent` | 70 | 研究人员可以导入任意合规 mmCIF 与标准子集 PDB，经 Gemmi 对照校验且 `archive-v1` 零破坏 | DOM-03 |
+| 72 | [解除单版本硬编码并升级 Core 多版本契约与历史兼容](issues/72-versioned-contracts.md) | `ready-for-agent` | 无 | 集成方与 Agent 可调用多版本操作并通过轻量按需发现控 token，旧工作区零破坏打开 | CONTRACT-02 |
+| 73 | [打通任意合法结构的跨入口导入、拾取与历史工作区零回归](issues/73-general-ingest-and-viewer.md) | `ready-for-agent` | 71、72 | 全入口导入、拾取、保存、导出带真实许可元数据的任意合法结构，修掉 MVS `ASM-*` Bug | INGEST-02 |
+| 74 | [建立真实数据集性能基线并定位修复首次拾取超标瓶颈](issues/74-m6-perf-baseline.md) | `ready-for-agent` | 73 | 用真实大中小结构与充足样本量冻结 Stage 2 性能基线，定位修复首次拾取 >50 ms 瓶颈 | PERF-03 |
+| 75 | [完成 M6 门禁联合复验、操作文档与 M7–M9 拆票准备](issues/75-m6-gate-and-docs.md) | `ready-for-agent` | 74 | 签核 M6 全链路门禁、支持矩阵文档与关键复现录屏，解锁 M7–M9 拆票 | GATE-M6 |
+| 76 | [科研人员试用样本校准与真实痛点基线收集](issues/76-m6-researcher-intake.md) | `ready-for-human` | 70 | 对接真实科研人员校准样本与痛点，建立 M11 独立签收协议（不阻塞技术门禁 75） | HUMAN-01 |
+
+> **M7–M11 滚动规划**：M7（Molecular Artifact Pro + Ship 视频）、M8（Sequence & Chemistry 轻量视图包）、M9（Scientific Matrix & Data Artifacts）、M10（Studio 研究首页 + 组合工作台 + Open Artifacts 伴生集成 + 多宿主 Agent 生态 + Ship 视频）、M11（AIDD 三场景真实案例 + 真人签收 + Apache-2.0 正式 `v1.0` + Ship 视频）的阶段范围与 Gate 见[Stage 2 规格](stage2-spec.md)，待 `75` 签核后分批发布子票。
+
+---
+
+## Stage 1 历史票据（M0–M5 · 已集成）
 
 ## M0 · 领域、样例与可行性
 
