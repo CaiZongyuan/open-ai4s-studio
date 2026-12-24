@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** dev-75-gate
 
 **Integrated commit:** pending
 
@@ -45,3 +45,5 @@ M6 门禁验收报告、更新后的开发者/Agent 文档、关键复现录屏�
 ## Comments
 
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
+
+2026-12-24 PM claimed `78fcaa05ba71ccc9c4aecb89bea9530c75e024fd` `dev/75-m6-gate-and-docs`, isolated worktree `.worktrees/75-m6-gate-and-docs`, evidence `.scratch/stage2-m6/75`. Upstream `#74` integrated at `78fcaa05ba71ccc9c4aecb89bea9530c75e024fd`.

@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** closed
 
 **Owner:** dev-74-perf
 
-**Integrated commit:** pending
+**Integrated commit:** 78fcaa05ba71ccc9c4aecb89bea9530c75e024fd
 
 **阶段** M6 · PERF-03 · US-74  
 **验收依据** [Stage 2 规划](../../stage2-plan.md) §3，[Stage 2 规格](../stage2-spec.md) S2-D08，[M5 Benchmark](../../benchmarks/m5/README.md)  
@@ -25,11 +25,11 @@
 
 ## Acceptance criteria
 
-- [ ] 基准脚本在固定硬件上仅使用 70 的真实公开大中小结构运行，零人工拼接压力数据；记录完整硬件、OS、驱动、浏览器、Node 与 Mol* 版本。
-- [ ] 冷/热首帧、可拾取、首次拾取、稳态拾取、绘制间隔、20 轮切换后 GC 堆内存增长及无界面 Core 解析/发现耗时均保留原始 `.jsonl` 与分位数汇总（p50/p95/max），不得靠篡改定义或剔除慢样本达标。
-- [ ] 定位首次拾取 >50 ms 根因并落地修复，提供修复前后同输入同口径对比；核对 Stage 2 初始工程目标（代表性数据首次可用视图 p95 ≤3 s，普通 selection/联动 p95 ≤50 ms，20 轮切换堆增长 ≤10%），未达标项明确列出数据与原因。
-- [ ] 报告明确区分单进程/JS 堆/WebGL 与整机物理内存，严禁将整机峰值误标为单 Viewer 进程占用；所有测得样本均保留对象计数与独立身份核验通过率。
-- [ ] 沉淀可重放基准命令与报告至 `docs/benchmarks/m6/README.md`。
+- [x] 基准脚本在固定硬件上仅使用 70 的真实公开大中小结构运行，零人工拼接压力数据；记录完整硬件、OS、驱动、浏览器、Node 与 Mol* 版本。
+- [x] 冷/热首帧、可拾取、首次拾取、稳态拾取、绘制间隔、20 轮切换后 GC 堆内存增长及无界面 Core 解析/发现耗时均保留原始 `.jsonl` 与分位数汇总（p50/p95/max），不得靠篡改定义或剔除慢样本达标。
+- [x] 定位首次拾取 >50 ms 根因并落地修复，提供修复前后同输入同口径对比；核对 Stage 2 初始工程目标（代表性数据首次可用视图 p95 ≤3 s，普通 selection/联动 p95 ≤50 ms，20 轮切换堆增长 ≤10%），未达标项明确列出数据与原因。
+- [x] 报告明确区分单进程/JS 堆/WebGL 与整机物理内存，严禁将整机峰值误标为单 Viewer 进程占用；所有测得样本均保留对象计数与独立身份核验通过率。
+- [x] 沉淀可重放基准命令与报告至 `docs/benchmarks/m6/README.md`。
 
 ## 复验与交接
 
@@ -48,3 +48,5 @@
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
 
 2026-12-24 PM claimed `bb263e0f6e02e04ace0cc66bdd4f3726e2881412` `dev/74-m6-perf-baseline`, isolated worktree `.worktrees/74-m6-perf-baseline`, evidence `.scratch/stage2-m6/74`. Upstream `#73` integrated at `bb263e0f6e02e04ace0cc66bdd4f3726e2881412`. Exclusive benchmark device slot reserved.
+
+2026-12-24 PM integrated candidate `926e0003f454d56a3ca197debc57f1a26ef578c1` into `main` at `78fcaa05ba71ccc9c4aecb89bea9530c75e024fd`. Two independent non-author reviewers (Standards/Correctness + `check-benchmark`/Spec) passed with 0 blocking findings and 0 numeric discrepancies against raw `.jsonl` files. PM post-merge replay (`pnpm build`, `docs/benchmarks/m6/report.mjs`, `examples/fixtures/stage2/verify.mjs`, `molecular-viewer test:pick`, `stage2-viewer.mjs`, `pnpm test:packages`) all passed. Cold first-pick p95 reduced from 166.9/317.7/332.0 ms to 5.9/10.1/8.6 ms (<=50 ms PASS across all 3 real tiers); 20-round switch GC heap growth +4.70% (<=10% PASS); load-time misses (5GJQ cold 3051.6 ms, 6QZP stress tier) and Core `selection.resolve` JSON blob read cost transparently logged in `docs/benchmarks/m6/README.md`. Worktree `.worktrees/74-m6-perf-baseline` removed.
