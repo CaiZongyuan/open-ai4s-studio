@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** integrated
 
 **Owner:** dev-70-fixtures
 
-**Integrated commit:** pending
+**Integrated commit:** d9d01e4b0ae8e0df88e31c87f1984fead14de41e
 
 **阶段** M6 · DATA-02 · US-70  
 **验收依据** [Stage 2 规划](../../stage2-plan.md) §1、§3，[Stage 2 规格](../stage2-spec.md) S2-D02、S2-D08  
@@ -29,12 +29,12 @@
 
 ## Acceptance criteria
 
-- [ ] 清单逐文件记录来源 URL、Accession/版本、原作者/引用、许可证、下载时间、字节长度与 SHA-256，核实均具备合法公开分发或独立重取依据。
-- [ ] 离线校验命令在断网环境下核对文件集合与 SHA-256；篡改任一字节时非零退出并指出具体文件。
-- [ ] 独立 Python **Gemmi** 脚本在离线环境下逐文件导出真实链、残基、插入码、alt loc、模型号、原子计数与 Å 坐标对照，无手工硬编码答案。
-- [ ] 至少包含 1 份列顺序重排但语义等价的合法 mmCIF，以及明确的损坏/越界/不支持输入负例清单。
-- [ ] Stage 1 原有 `examples/fixtures/` 保持零改动，既有 `node examples/fixtures/verify.mjs` 继续通过。
-- [ ] 留下可复现的校验输出、许可说明与限制清单，供下游 71 与 76 消费。
+- [x] 清单逐文件记录来源 URL、Accession/版本、原作者/引用、许可证、下载时间、字节长度与 SHA-256，核实均具备合法公开分发或独立重取依据。
+- [x] 离线校验命令在断网环境下核对文件集合与 SHA-256；篡改任一字节时非零退出并指出具体文件。
+- [x] 独立 Python **Gemmi** 脚本在离线环境下逐文件导出真实链、残基、插入码、alt loc、模型号、原子计数与 Å 坐标对照，无手工硬编码答案。
+- [x] 至少包含 1 份列顺序重排但语义等价的合法 mmCIF，以及明确的损坏/越界/不支持输入负例清单。
+- [x] Stage 1 原有 `examples/fixtures/` 保持零改动，既有 `node examples/fixtures/verify.mjs` 继续通过。
+- [x] 留下可复现的校验输出、许可说明与限制清单，供下游 71 与 76 消费。
 
 ## 复验与交接
 
@@ -53,3 +53,7 @@
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
 
 2026-12-24 PM claimed `44bec85a4900e5e69833181405e70b438528d7c` `dev/70-aidd-fixtures`, isolated worktree `.worktrees/70-aidd-fixtures`, evidence `.scratch/stage2-m6/70`.
+
+2026-12-24 PM in-review `af7c97d6f93fa5e7162f9bfd330cd6c51a89dd7a` Independent reviewer (`reviewer-70`) passed Standards & Spec with blank-dir offline replay, Gemmi check, and tamper checks.
+
+2026-12-24 PM integrated `d9d01e4b0ae8e0df88e31c87f1984fead14de41e` (candidate `af7c97d6f93fa5e7162f9bfd330cd6c51a89dd7a`). PM replayed Stage 1 `verify.mjs`, Stage 2 `verify.mjs`, and offline Gemmi `stage2/reference.py` on integrated `main` (all passed). Unblocks `#71` and `#76`.

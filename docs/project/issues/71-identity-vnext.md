@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** dev-71-identity
 
 **Integrated commit:** pending
 
@@ -47,3 +47,5 @@
 ## Comments
 
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
+
+2026-12-24 PM claimed `d9d01e4b0ae8e0df88e31c87f1984fead14de41e` `dev/71-identity-vnext`, isolated worktree `.worktrees/71-identity-vnext`, evidence `.scratch/stage2-m6/71`. Upstream `#70` integrated at `d9d01e4b0ae8e0df88e31c87f1984fead14de41e`.
