@@ -130,7 +130,7 @@ async function verify() {
   await page.waitForFunction(() => document.querySelector('[data-chem=north]').getAttribute('aria-pressed') === 'true');
   assert.deepEqual(resolved.at(-1).objectIds, [pairs[1].objectId]);
   await shot('reordered');
-  await page.click('.branches button:text("血红素 HEM 143")');
+  await page.click('.branches button:text("HEM 143")');
   await page.waitForFunction(() => document.querySelectorAll('[data-chem][aria-pressed=true]').length === 5);
   assert.equal(resolved.at(-1).objectIds.length, 43);
   await shot('reverse');

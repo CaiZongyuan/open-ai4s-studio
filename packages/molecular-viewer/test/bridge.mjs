@@ -43,7 +43,7 @@ async function setup() {
     return route.fulfill({ contentType: (module ? 'text/javascript' : 'text/html') + '; charset=utf-8', body: module ? js : html });
   });
   await page.goto('http://127.0.0.1/');
-  const source = { ...structure, format: 'mmCIF', sha256: assets[0].sha256 };
+  const source = { ...structure, format: 'mmCIF', parserVersion: payload.parserVersion, modelId: payload.instance.modelId, sha256: assets[0].sha256 };
   await page.evaluate(data => window.openViews(data), { source, picks, projectId, scene, bytes: bytes.toString('base64') });
   return { projectId, scene, structure, picks, content };
 }

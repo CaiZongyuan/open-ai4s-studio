@@ -57,11 +57,14 @@ async function load(ref, file) {
     const text = file ? await file.text() : (await call('scene.exportMVS', { ref })).mvsj;
     const state = decodeMVS(text);
     const structure = await call('artifact.get', { ref: scene.structure });
-    const { instance, format } = structure.payload;
-    if (state.operator !== instance.operatorId) throw Error('INSTANCE_MISMATCH · 请使用当前装配实例');
+    const { instance, format, parserVersion } = structure.payload;
+    if ((state.operator ?? undefined) !== (instance.operatorId ?? undefined)) throw Error('INSTANCE_MISMATCH · 请使用当前装配实例');
     const { anchor } = await call('selection.get', { ref: scene.selection });
     if (generation !== token) return;
-    await viewer.load({ ...scene.structure, format, sha256: instance.sha256, assemblyId: instance.assemblyId });
+    await viewer.load({
+      ...scene.structure, format, parserVersion, sha256: instance.sha256,
+      modelId: instance.modelId, assemblyId: instance.assemblyId, operatorId: instance.operatorId,
+    });
     if (generation !== token) return;
     setPanel(scene.display.resources ?? true);
     byId('visible').checked = scene.display.visible ?? true;

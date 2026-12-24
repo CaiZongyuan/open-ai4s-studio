@@ -1,6 +1,6 @@
 export { projectManifest, projectHistory, type ProjectManifest, type ProjectHistory } from './project.js';
 export {
-  resultManifest, resultFile, evidenceClass, type ResultManifest,
+  resultManifest, resultFile, evidenceClass, redistribution, type ResultManifest,
   artifact, artifactRef, assetRef, scopedRef, molecularAnchor, receipt, operationError, displayFile,
   versionedEnvelope, artifactSchemas, createArtifactSchemaRegistry,
   type Artifact, type ArtifactRef, type AssetRef, type ScopedRef, type MolecularAnchor,

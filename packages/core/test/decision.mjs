@@ -37,7 +37,7 @@ async function setup(t) {
   const target = { id: first.id, revision: 3 };
   const doc = core.artifacts.get({ projectId, ref: target });
   const { atoms, instance } = JSON.parse(Buffer.from(core.assets.read({ projectId, assetId: doc.assets[1].assetId }).base64, 'base64'));
-  const anchor = { kind: 'molecular-object', instance, parserVersion: 'archive-v1', objectIds: [atoms[0].objectId], granularity: 'atom' };
+  const anchor = { kind: 'molecular-object', instance, parserVersion: doc.payload.parserVersion, objectIds: [atoms[0].objectId], granularity: 'atom' };
   const comment = { anchor, target, message: 'Please review.' };
   const original = core.annotations.create({ projectId, name: 'N', text: '1', label: 'A', anchor }, key('note')).ref;
   for (const rev of [1, 2]) core.annotations.update({ projectId, id: original.id, expectedRevision: rev, text: String(rev + 1) }, key('edit' + rev));

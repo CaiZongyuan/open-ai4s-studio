@@ -13,8 +13,8 @@ const mathTolerance = 1e-5;
 const archiveTolerance = 0.001;
 const gemmiDistance = 34.72525544902442;
 
-function point(instance, objectId) {
-  return { kind: 'molecular-object', instance, objectIds: [objectId], parserVersion: 'archive-v1', granularity: 'atom' };
+function point(instance, objectId, parserVersion = 'archive-v1') {
+  return { kind: 'molecular-object', instance, objectIds: [objectId], parserVersion, granularity: 'atom' };
 }
 
 test('3D hand calculation and missing coordinates at the index boundary', () => {
@@ -39,7 +39,7 @@ async function endpoints(core, projectId, operatorId) {
   const { assets, payload } = core.artifacts.get({ projectId, ref });
   const index = core.assets.read({ projectId, assetId: assets[1].assetId });
   const { atoms } = JSON.parse(Buffer.from(index.base64, 'base64'));
-  return ['2240', '2285'].map(record => point(payload.instance, atoms.find(a => a.atomRecordId === record).objectId));
+  return ['2240', '2285'].map(record => point(payload.instance, atoms.find(a => a.atomRecordId === record).objectId, payload.parserVersion));
 }
 
 test('saved endpoints survive restart, replay and rejected cross-frame measurements', async () => {

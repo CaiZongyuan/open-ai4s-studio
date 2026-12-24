@@ -125,7 +125,7 @@ async function start() {
       $('#copies').append(button);
     }
   }
-  const { instance } = copies.values().next().value;
+  const { instance, parserVersion } = copies.values().next().value;
   const measurement = await read('artifact.get', { ref: distance });
   if (token !== generation) return;
   $('#distance').textContent = measurement.payload.value.toFixed(4) + ' Å';
@@ -142,7 +142,10 @@ async function start() {
       else if (event.type === 'error') message(new Error(event.code));
     },
   });
-  await viewer.load({ ...refs[0], sha256: instance.sha256, format: 'mmCIF', assemblyId: '1', copies: structures });
+  await viewer.load({
+    ...refs[0], sha256: instance.sha256, format: 'mmCIF', parserVersion,
+    modelId: instance.modelId, assemblyId: instance.assemblyId, copies: structures,
+  });
   await editor?.refresh();
 }
 

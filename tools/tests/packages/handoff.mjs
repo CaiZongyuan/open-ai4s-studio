@@ -84,7 +84,7 @@ async function exercise(client) {
     const index = await read('asset.read', { projectId, assetId: structure.assets[1].assetId });
     const { atoms, instance } = JSON.parse(Buffer.from(index.base64, 'base64'));
     const [from, to] = ['2240', '2285'].map(record => ({
-      kind: 'molecular-object', parserVersion: 'archive-v1', instance, granularity: 'atom',
+      kind: 'molecular-object', parserVersion: structure.payload.parserVersion, instance, granularity: 'atom',
       objectIds: [atoms.find(atom => atom.atomRecordId === record).objectId],
     }));
     const selection = await write('selection.save', { projectId, name: 'A', anchor: from });

@@ -48,7 +48,7 @@ async function exercise(browser, service, sdk) {
     const data = await sdk.assets.read({ projectId, assetId: assets[1].assetId });
     const { atoms } = JSON.parse(Buffer.from(data));
     const heme = atoms.filter(a => a.authAsymId === 'A' && a.authSeqId === '143').map(a => a.objectId);
-    return { projectId, source: { ...ref, format, sha256: instance.sha256 }, instance, parserVersion, heme,
+    return { projectId, source: { ...ref, format, parserVersion, modelId: instance.modelId, sha256: instance.sha256 }, instance, parserVersion, heme,
       base64: Buffer.from(await sdk.assets.read({ projectId, assetId: assets[0].assetId })).toString('base64') };
   });
   let hold;

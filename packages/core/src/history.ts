@@ -4,6 +4,10 @@ import { fail } from './assets.js';
 
 type Read = (input: OperationInput<'artifact.get'>) => Artifact;
 
+function normalizeMvsOperator(instanceId: string) {
+  return instanceId.startsWith('ASM-') ? instanceId.slice(4) : instanceId;
+}
+
 export function sceneSources(get: Read, projectId: string, scene: OperationInput<'scene.create'>['scene']) {
   const sources: ArtifactRef[] = [];
   const root = get({ projectId, ref: scene.structure });
@@ -11,10 +15,41 @@ export function sceneSources(get: Read, projectId: string, scene: OperationInput
   const frameId = root.payload.instance.frameId;
   if (scene.mvs) {
     const [download, camera] = scene.mvs.root.children;
-    const label = download.children[0].children[0].children[1];
-    if (root.payload.format !== 'mmCIF' || root.payload.instance.assemblyId !== '1' ||
-        root.payload.instance.operatorId !== label.params.selector.instance_id) {
-      fail('INVALID_INPUT', 'Use the matching 1HHO.cif assembly copy.', ['scene.structure', 'scene.mvs']);
+    const parse = download.children[0];
+    const mvsStructure = parse.children[0];
+    const label = mvsStructure.children[1];
+    const expectedFormat = root.payload.format === 'PDB' ? 'pdb' : 'mmcif';
+    if (parse.params.format !== expectedFormat) {
+      fail('INVALID_INPUT', 'MVS format must match the scene structure.', ['scene.structure', 'scene.mvs']);
+    }
+    const selector = label.params.selector;
+    if (typeof selector === 'object' && !Object.keys(selector).length) {
+      fail('INVALID_INPUT', 'MVS component selector must not be empty.', ['scene.mvs']);
+    }
+    if (mvsStructure.params.type === 'assembly') {
+      if (root.payload.format !== 'mmCIF' || root.payload.instance.assemblyId !== mvsStructure.params.assembly_id) {
+        fail('INVALID_INPUT', 'MVS assembly must match the scene structure assembly.', ['scene.structure', 'scene.mvs']);
+      }
+      if (typeof selector === 'object' && selector.instance_id !== undefined &&
+          root.payload.instance.operatorId !== normalizeMvsOperator(selector.instance_id)) {
+        fail('INVALID_INPUT', 'MVS assembly instance_id must match the scene structure operator.', ['scene.structure', 'scene.mvs']);
+      }
+    } else {
+      if (root.payload.instance.assemblyId !== undefined) {
+        fail('INVALID_INPUT', 'MVS model structure cannot target an assembly structure.', ['scene.structure', 'scene.mvs']);
+      }
+      if (typeof selector === 'object' && selector.instance_id !== undefined) {
+        fail('INVALID_INPUT', 'MVS model structure selector cannot specify an assembly instance_id.', ['scene.mvs']);
+      }
+    }
+    if (mvsStructure.params.model_index !== undefined) {
+      const models = root.payload.availableModels;
+      const matchesModel = models?.length
+        ? models[mvsStructure.params.model_index] === root.payload.instance.modelId
+        : mvsStructure.params.model_index === 0 && root.payload.instance.modelId === '1';
+      if (!matchesModel) {
+        fail('INVALID_INPUT', 'MVS model_index must match the scene structure modelId.', ['scene.structure', 'scene.mvs']);
+      }
     }
     const { position, target, up } = camera.params;
     const [x, y, z] = target.map((value, i) => value - position[i]);

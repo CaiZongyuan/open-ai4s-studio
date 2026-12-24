@@ -84,7 +84,7 @@ async function exercise(connection, form) {
   const index = await run('asset.read', { projectId, assetId: doc.assets[1].assetId });
   const { atoms, instance } = JSON.parse(Buffer.from(index.base64, 'base64'));
   const anchors = atoms.slice(0, 2).map(atom => ({
-    kind: 'molecular-object', parserVersion: 'archive-v1', instance, granularity: 'atom', objectIds: [atom.objectId],
+    kind: 'molecular-object', parserVersion: doc.payload.parserVersion, instance, granularity: 'atom', objectIds: [atom.objectId],
   }));
   const anchor = anchors[0];
   assert.deepEqual(await run('selection.resolve', { projectId, anchor }), { anchor });

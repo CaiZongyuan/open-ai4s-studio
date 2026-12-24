@@ -1,4 +1,4 @@
-import { loadStructure, IdentityError } from '@open-ai4s/identity';
+import { loadStructure, IdentityError, STRUCTURE_V2, type DataUsageRecord } from '@open-ai4s/identity';
 export { loadStructure };
 import type { Artifact, OperationInput } from '@open-ai4s/contracts';
 import { authorize, requireIdentity, type CurrentIdentity, type Identity } from './access.js';
@@ -13,15 +13,37 @@ function rejectArchive(error: unknown): never {
   if (!(error instanceof IdentityError)) throw error;
   switch (error.code) {
     case 'FORMAT_MISMATCH':
-      fail('UNSUPPORTED_FORMAT', 'Format does not match the archive.', ['format']);
+      fail('UNSUPPORTED_FORMAT', error.message || 'Format does not match the archive.', ['format']);
+    case 'UNSUPPORTED_FORMAT':
+      fail('UNSUPPORTED_FORMAT', error.message, ['format']);
+    case 'UNSUPPORTED_FEATURE':
+      fail('UNSUPPORTED_FORMAT', error.message, ['symmetryExpansion']);
+    case 'UNSUPPORTED_VERSION':
+      fail('UNSUPPORTED_FORMAT', error.message, ['parserVersion']);
+    case 'UNSUPPORTED_SOURCE':
+      fail('UNSUPPORTED_FORMAT', error.message, ['sha256']);
     case 'UNSUPPORTED_ASSEMBLY':
-      fail('UNSUPPORTED_ASSEMBLY', 'Unsupported assembly for this archive.', ['assemblyId']);
+      fail('UNSUPPORTED_ASSEMBLY', error.message, ['assemblyId']);
     case 'AMBIGUOUS_OPERATOR':
     case 'UNSUPPORTED_OPERATOR':
-      fail('UNSUPPORTED_ASSEMBLY', 'Select a supported assembly operator.', ['operatorId']);
+      fail('UNSUPPORTED_ASSEMBLY', error.message, ['operatorId']);
+    case 'UNSUPPORTED_MODEL':
+      fail('INVALID_INPUT', error.message, ['modelId']);
+    case 'EMPTY_INPUT':
+      fail('INVALID_INPUT', error.message, ['bytes']);
     default:
-      fail('INVALID_INPUT', 'Archive bytes differ from the supported sources.', ['sha256']);
+      fail('INVALID_INPUT', error.message || 'Invalid structure input.', ['source']);
   }
+}
+
+function resolveLicense(
+  input: Pick<OperationInput<'structure.import'>, 'license' | 'redistribution'>,
+  dataUsage: readonly DataUsageRecord[],
+) {
+  const detected = dataUsage.find(entry => entry.type?.toLowerCase() === 'license' && entry.name?.trim())?.name?.trim();
+  const license = input.license?.trim() || detected || 'CC0-1.0';
+  const redistribution = input.redistribution ?? (license.toLowerCase() === 'restricted' ? 'restricted' : 'allowed');
+  return { license, redistribution } as const;
 }
 
 export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity?: CurrentIdentity) {
@@ -45,10 +67,16 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
   async function importStructure(input: OperationInput<'structure.import'>, identity: Identity, options: {
     version?: string; idempotencyKey?: string; background?: boolean;
   }) {
-    const { projectId, name, uploadId, format, assemblyId, operatorId } = input;
+    const {
+      projectId, name, uploadId, format, modelId, assemblyId, operatorId,
+      parserVersion: requestedParserVersion, symmetryExpansion, source, license, attribution,
+    } = input;
     const { actorId } = identity;
     const { idempotencyKey, version = '1.0.0' } = options;
     if (typeof idempotencyKey !== 'string' || !idempotencyKey.trim()) fail('INVALID_INPUT', 'Provide an idempotency key.');
+    if (license !== undefined && !license.trim()) fail('INVALID_INPUT', 'Provide a non-empty license.', ['license']);
+    if (source !== undefined && !source.trim()) fail('INVALID_INPUT', 'Provide a non-empty source.', ['source']);
+    if (attribution !== undefined && !attribution.trim()) fail('INVALID_INPUT', 'Provide a non-empty attribution.', ['attribution']);
     const context = { actorId, projectId, idempotencyKey };
     const requestDigest = digest(JSON.stringify(input));
     const previous = storage.replayImport(context, requestDigest, version);
@@ -79,15 +107,27 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     async function publish(bytes: Uint8Array, jobId?: string) {
       const id = digest(JSON.stringify([workspaceId, projectId, actorId, idempotencyKey]));
       const structure = { id, revision: 1 };
-      const parsed = await loadStructure(bytes, { structure, format, assemblyId, operatorId }).catch(rejectArchive);
-      const { instance, atoms, parserVersion } = parsed;
+      const parsed = await loadStructure(bytes, {
+        structure, format, modelId, assemblyId, operatorId,
+        parserVersion: requestedParserVersion ?? STRUCTURE_V2,
+        symmetryExpansion,
+      }).catch(rejectArchive);
+      const { instance, atoms, parserVersion, metadata } = parsed;
+      const resolved = resolveLicense(input, metadata.dataUsage);
       const index = Buffer.from(JSON.stringify({ instance, atoms }));
       return storage.persistImport(context, {
         id, name, parserVersion,
         source: asset(bytes, format === 'mmCIF' ? 'chemical/x-mmcif' : 'chemical/x-pdb'),
         index: asset(index, 'application/json'),
       }, {
-        requestDigest, payload: { format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length },
+        requestDigest,
+        payload: {
+          format, parserVersion, indexVersion: '1', instance, atomCount: atoms.length,
+          license: resolved.license, redistribution: resolved.redistribution,
+          ...(source ? { source: source.trim() } : {}),
+          ...(attribution ? { attribution: attribution.trim() } : {}),
+          ...(metadata.availableModels.length ? { availableModels: [...metadata.availableModels] } : {}),
+        },
       }, jobId, version);
     }
   }

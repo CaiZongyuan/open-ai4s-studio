@@ -60,7 +60,7 @@ test('frozen sources, normalized index, receipts and assembly instances survive 
       const artifact = core.artifacts.get({ projectId, ref });
       assert.equal(artifact.assets[0].sha256, file.sha256);
       assert.equal(artifact.provenance.parametersHash, result.receipt.requestDigest);
-      assert.equal(artifact.payload.parserVersion, 'archive-v1');
+      assert.equal(artifact.payload.parserVersion, 'structure-v2');
       assert.equal(artifact.payload.atomCount, manifest.entries[file.accession].atomSites);
       assert.deepEqual(artifact.payload.instance.structure, ref);
       assert.equal(artifact.payload.instance.unit, 'angstrom');
@@ -122,7 +122,8 @@ test('reject damaged inputs and cross-project uploads without publishing a revis
     const input = { projectId, name: 'Input', format: 'mmCIF', ...stage(bytesOf('1HHO.cif')) };
     const options = { idempotencyKey: 'one' };
     for (const [change, code, field] of [
-      [stage(bytesOf('1HHO.cif').subarray(1)), 'INVALID_INPUT', 'sha256'],
+      [stage(bytesOf('1HHO.cif').subarray(1)), 'INVALID_INPUT', 'source'],
+      [{ ...stage(bytesOf('1HHO.cif').subarray(1)), parserVersion: 'archive-v1' }, 'UNSUPPORTED_FORMAT', 'sha256'],
       [{ format: 'xyz' }, 'UNSUPPORTED_FORMAT', 'format'],
       [{ format: 'PDB' }, 'UNSUPPORTED_FORMAT', 'format'],
       [{ assemblyId: '2' }, 'UNSUPPORTED_ASSEMBLY', 'assemblyId'],

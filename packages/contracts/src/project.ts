@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { artifactRef, assetRef, decision, kinds, project, receipt, sha256, text } from './schemas.js';
+import { artifactRef, assetRef, decision, kinds, project, receipt, redistribution, sha256, text } from './schemas.js';
 import { comment, delivery } from './comments.js';
 import { draft, candidate } from './proposals.js';
 
@@ -12,8 +12,14 @@ export const exportInput = z.strictObject({
 export const projectManifest = z.strictObject({
   schemaVersion: z.literal(1), workspaceId: text, project, mode,
   roots: z.array(artifactRef), includeComments: z.boolean(), includeHistory: z.boolean(),
-  artifacts: z.array(file.extend({ ref: artifactRef, kind: z.enum(kinds), dependencies: z.array(artifactRef), license: text })),
-  assets: z.array(assetRef.extend({ path: text })), history: file,
+  artifacts: z.array(file.extend({
+    ref: artifactRef, kind: z.enum(kinds), dependencies: z.array(artifactRef), license: text,
+    redistribution: redistribution.optional(), source: text.optional(), attribution: text.optional(),
+  })),
+  assets: z.array(assetRef.extend({
+    path: text, license: text.optional(), redistribution: redistribution.optional(),
+  })),
+  history: file,
 });
 export const projectHistory = z.strictObject({
   comments: z.array(comment), deliveries: z.array(delivery), drafts: z.array(draft), candidates: z.array(candidate),

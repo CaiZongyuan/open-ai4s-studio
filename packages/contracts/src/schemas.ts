@@ -21,8 +21,11 @@ export const molecularAnchor = z.strictObject({
   kind: z.literal('molecular-object'), parserVersion: text, instance, objectIds: z.array(text).min(1),
   granularity: z.enum(['atom', 'residue', 'chain', 'component']),
 });
+export const redistribution = z.enum(['allowed', 'restricted']);
 export const structure = z.strictObject({
   format, parserVersion: text, indexVersion: text, instance, atomCount: z.int().positive(),
+  source: text.optional(), license: text.optional(), redistribution: redistribution.optional(),
+  attribution: text.optional(), availableModels: z.array(text).optional(),
 });
 export const selection = z.strictObject({ anchor: molecularAnchor });
 export const annotation = z.strictObject({ anchor: molecularAnchor, text, label: text });

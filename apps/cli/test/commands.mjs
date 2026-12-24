@@ -77,7 +77,7 @@ try {
   const { output: doc } = await call('artifact.get', { projectId, ref });
   const data = await call('asset.read', { projectId, assetId: doc.assets[1].assetId });
   const { atoms, instance } = JSON.parse(Buffer.from(data.output.base64, 'base64'));
-  anchor = { kind: 'molecular-object', objectIds: [atoms[0].objectId], instance, parserVersion: 'archive-v1', granularity: 'atom' };
+  anchor = { kind: 'molecular-object', objectIds: [atoms[0].objectId], instance, parserVersion: doc.payload.parserVersion, granularity: 'atom' };
   const input = { projectId, name: 'A', anchor };
   selection = await call('selection.save', input);
   assert.deepEqual(await call('selection.save', input), selection);
