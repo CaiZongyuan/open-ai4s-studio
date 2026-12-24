@@ -3,9 +3,15 @@ import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { openStore } from './store.js';
 import { createRegistry } from './registry.js';
-import type { OperationInput, OperationOutput } from '@open-ai4s/contracts';
+import type { OperationDescription, OperationInput, OperationOutput, OperationSummary } from '@open-ai4s/contracts';
 import { requireIdentity, type CurrentIdentity } from './access.js';
 export type { CurrentIdentity, DeliveryAdapter, Identity, ViewerGrant } from './access.js';
+
+type ListOperations = {
+  (input: { projectId?: string; detail: 'summary' }): { operations: OperationSummary[] };
+  (input?: { projectId?: string; detail?: 'full' }): { operations: OperationDescription[] };
+  (input: OperationInput<'operation.list'>): OperationOutput<'operation.list'>;
+};
 
 export async function createCore({ workspace, currentIdentity }: {
   workspace: string;
@@ -35,6 +41,8 @@ export async function createCore({ workspace, currentIdentity }: {
   }
 
   const { operations } = registry;
+  const listOperations = ((input: OperationInput<'operation.list'> = {}) =>
+    operations.call('operation.list', input)) as ListOperations;
   let unmount: (() => Promise<void>) | undefined;
   let closing: Promise<void> | undefined;
   return {
@@ -164,12 +172,14 @@ export async function createCore({ workspace, currentIdentity }: {
     assets: { read: (input: OperationInput<'asset.read'>) => operations.call('asset.read', input) },
     operations: {
       ...operations,
-      list: (input: OperationInput<'operation.list'> = {}): OperationOutput<'operation.list'> =>
-        operations.call('operation.list', input),
+      list: listOperations,
       describe: (input: OperationInput<'operation.describe'>): OperationOutput<'operation.describe'> =>
         operations.call('operation.describe', input),
     },
-    workspace: { inspect: () => operations.call('workspace.inspect', {}) },
+    workspace: {
+      inspect: (input: OperationInput<'workspace.inspect'> = {}): OperationOutput<'workspace.inspect'> =>
+        operations.call('workspace.inspect', input),
+    },
     projects: {
       import: (input: OperationInput<'project.import'>, options?: { idempotencyKey?: string; signal?: AbortSignal }) =>
         operations.call('project.import', input, options),

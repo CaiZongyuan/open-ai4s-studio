@@ -27,7 +27,7 @@ export function classify(rowIds: string[], pairs: Input['pairs'], known: Set<str
 
 export function mappingOperations(storage: ReturnType<typeof openStore>) {
   function importer(kind: 'sequence' | 'chemical') {
-    return (input: Input, identity: Identity, options: { idempotencyKey?: string }) => {
+    return (input: Input, identity: Identity, options: { version?: string; idempotencyKey?: string }) => {
       const { projectId, structure, method, pairs, file, sha256, name } = input;
       if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
       const bytes = Buffer.from(file);
@@ -53,7 +53,7 @@ export function mappingOperations(storage: ReturnType<typeof openStore>) {
       const original = { bytes, byteLength: bytes.length, sha256, mediaType: 'application/json' };
       const receipt = storage.saveMapping(context, name, digest(JSON.stringify(input)), original,
         payload, { to: structure, source: payload.source,
-          method, pairs, rows, coverage, direction: 'resource-to-structure' });
+          method, pairs, rows, coverage, direction: 'resource-to-structure' }, options.version);
       const [ref, mapping] = receipt.resultRefs;
       return { output: { ref, mapping }, receipt };
     };

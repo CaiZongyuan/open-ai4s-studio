@@ -25,9 +25,18 @@ def run(client):
     print("Python", sys.version.split()[0], "Core", client.health)
     project_id = client.call("project.create", {"name": "Preview"}, idempotency_key="project")["projectId"]
     scope = {"projectId": project_id}
-    directory = {item["id"]: item for item in client.operations(project_id)}
+    full_ops = client.operations(project_id)
+    summary_ops = client.operations(project_id, detail="summary")
+    assert [(op["id"], op["version"]) for op in summary_ops] == [(op["id"], op["version"]) for op in full_ops]
+    assert all("inputSchema" not in op and "outputSchema" not in op for op in summary_ops)
+    assert len(json.dumps(summary_ops)) < len(json.dumps(full_ops)) * 0.25
+    ws_ops = client.workspace(project_id, include_operations=True)
+    assert ws_ops["availableOperations"] == summary_ops
+    directory = {item["id"]: item for item in full_ops}
     assert directory["result.import"] == client.describe(project_id, "result.import")
-    print("Available operations", len(directory), "result.import", directory["result.import"]["version"])
+    rejected(lambda: client.invoke("result.inspect", scope, version="9.9.9"), 404, "NOT_FOUND")
+    print("Available operations", len(directory), "summary bytes", len(json.dumps(summary_ops)), "vs full", len(json.dumps(full_ops)),
+          "result.import", directory["result.import"]["version"])
     with closing(client.events(project_id, after=0)) as events:
         first = next(events)
     assert first["operationId"] == "project.create"

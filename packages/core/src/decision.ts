@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { Artifact, ArtifactRef, OperationInput, OperationOutput } from '@open-ai4s/contracts';
+import type { Artifact, ArtifactRef, ArtifactSchemaRegistry, OperationInput, OperationOutput } from '@open-ai4s/contracts';
 import type { Identity } from './access.js';
 import { digest, fail } from './assets.js';
 import type { Commit } from './comments.js';
@@ -15,9 +15,10 @@ export function reviewer(identity: Identity) {
 
 export function decisionStore(db: DatabaseSync, commit: Commit,
   get: (projectId: string, candidateId: string) => Candidate,
-  append: (projectId: string, value: Artifact) => ArtifactRef[]) {
+  append: (projectId: string, value: Artifact) => ArtifactRef[],
+  schemaRegistry: ArtifactSchemaRegistry<Artifact>) {
   return function decide(input: Input, identity: Identity, idempotencyKey: string, engineVersion: string,
-    validate: (candidate: Candidate) => void) {
+    validate: (candidate: Candidate) => void, operationVersion = '1.0.0') {
     const { actorId } = identity;
     const { projectId, candidateId } = input;
     const proposal = get(projectId, candidateId);
@@ -51,14 +52,15 @@ export function decisionStore(db: DatabaseSync, commit: Commit,
       } else {
         validate(candidate);
         const provenance = {
-          actorId, createdAt: decidedAt, operationId, operationVersion: '1.0.0',
+          actorId, createdAt: decidedAt, operationId, operationVersion,
           parametersHash: requestDigest, engineVersion, inputs: [baseline],
         };
         const { change } = candidate;
         if (change.action === 'create') {
           const resultRef = { id: randomUUID(), revision: 1 };
           append(projectId, {
-            ...resultRef, schemaVersion: 1, kind: 'annotation', name: change.name, provenance,
+            ...resultRef, schemaVersion: schemaRegistry.defaultVersion('annotation') as 1, kind: 'annotation',
+            name: change.name, provenance,
             sources: [baseline], assets: [], payload: { anchor: candidate.anchor, text: change.text, label: change.label },
           });
           decision.resultRef = resultRef;
@@ -74,13 +76,26 @@ export function decisionStore(db: DatabaseSync, commit: Commit,
               },
             });
           }
-          const { restoredFrom, ...original }: Artifact = JSON.parse(String(current.content));
+          const parsed = schemaRegistry.safeRead(JSON.parse(String(current.content)));
+          if (!parsed.success) {
+            if (parsed.reason === 'unsupported-version') {
+              fail('UNSUPPORTED_FORMAT', 'Unsupported artifact schema version.', ['schemaVersion']);
+            }
+            fail('INVALID_INPUT', 'Invalid stored artifact revision.', ['baseline']);
+          }
+          const { restoredFrom, ...original } = parsed.data;
           const resultRef = { id: baseline.id, revision: baseline.revision + 1 };
           const revision = { ...resultRef, provenance: { ...provenance, inputs: [baseline, ...original.sources] } };
           if (original.kind === 'annotation' && change.kind === 'annotation') {
-            append(projectId, { ...original, ...revision, payload: { ...original.payload, text: change.text } });
+            append(projectId, {
+              ...original, ...revision, schemaVersion: schemaRegistry.defaultVersion('annotation') as 1,
+              payload: { ...original.payload, text: change.text },
+            });
           } else if (original.kind === 'scene' && change.kind === 'scene') {
-            append(projectId, { ...original, ...revision, payload: { ...original.payload, display: change.display } });
+            append(projectId, {
+              ...original, ...revision, schemaVersion: schemaRegistry.defaultVersion('scene') as 1,
+              payload: { ...original.payload, display: change.display },
+            });
           } else fail('INVALID_INPUT', 'Candidate target type changed.', ['baseline']);
           decision.resultRef = resultRef;
         }
@@ -90,7 +105,7 @@ export function decisionStore(db: DatabaseSync, commit: Commit,
         .run(decision.status, JSON.stringify(decision), projectId, candidateId);
       if (!result.changes) fail('CANDIDATE_ALREADY_DECIDED', 'Read the existing decision.');
       return decision.resultRef ? [decision.resultRef] : [];
-    });
+    }, undefined, [], operationVersion);
     const decision = get(projectId, candidateId).decision!;
     return { output: { decision }, receipt };
   };

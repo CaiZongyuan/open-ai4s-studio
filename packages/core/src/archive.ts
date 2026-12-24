@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { Artifact, ArtifactRef, OperationInput, OperationOutput, Receipt } from '@open-ai4s/contracts';
+import type { Artifact, ArtifactRef, ArtifactSchemaRegistry, OperationInput, OperationOutput, Receipt } from '@open-ai4s/contracts';
 import type { Identity } from './access.js';
 import { digest, fail } from './assets.js';
 import type { Commit } from './comments.js';
@@ -13,7 +13,8 @@ type Archive = OperationInput<'record.archive'>;
 const same = (a: ArtifactRef, b: ArtifactRef) => a.id === b.id && a.revision === b.revision;
 
 export function archiveStore(db: DatabaseSync, commit: Commit,
-  append: (projectId: string, document: Artifact) => ArtifactRef[]) {
+  append: (projectId: string, document: Artifact) => ArtifactRef[],
+  schemaRegistry: ArtifactSchemaRegistry<Artifact>) {
   function receipt(projectId: string, operation: string, input: object): Receipt {
     const row = db.prepare(`SELECT content FROM receipt WHERE project_id=? AND operation_id=?
       AND json_extract(content, '$.requestDigest')=?`).get(projectId, operation, digest(JSON.stringify(input)));
@@ -32,23 +33,24 @@ export function archiveStore(db: DatabaseSync, commit: Commit,
   }
 
   function save(input: Archive, actorId: string, idempotencyKey: string,
-    freeze: () => Pick<RecordDoc, 'payload' | 'sources'>) {
+    freeze: () => Pick<RecordDoc, 'payload' | 'sources'>, operationVersion = '1.0.0') {
     const { projectId, name } = input;
     const parametersHash = digest(JSON.stringify(input));
     const operationId = 'record.archive';
     return commit({ projectId, actorId, idempotencyKey }, operationId, parametersHash, () => {
       const { sources, payload } = freeze();
       return append(projectId, {
-        id: randomUUID(), revision: 1, schemaVersion: 1, name, kind: 'research-record', assets: [], sources, payload,
-        provenance: { actorId, operationId, operationVersion: '1.0.0', createdAt: new Date().toISOString(), inputs: sources, parametersHash },
+        id: randomUUID(), revision: 1, schemaVersion: schemaRegistry.defaultVersion('research-record') as 1,
+        name, kind: 'research-record', assets: [], sources, payload,
+        provenance: { actorId, operationId, operationVersion, createdAt: new Date().toISOString(), inputs: sources, parametersHash },
       });
-    });
+    }, undefined, [], operationVersion);
   }
   return { save, reviewReceipts };
 }
 
 export function archive(storage: ReturnType<typeof openStore>, recorded: ReturnType<typeof observations>['recorded'],
-  input: Archive, identity: Identity, idempotencyKey: string) {
+  input: Archive, identity: Identity, idempotencyKey: string, operationVersion = '1.0.0') {
   const { projectId, candidateId, observationId, externalRunId } = input;
   const candidate = storage.drafts.get(projectId, candidateId);
   const { decision, deliveryId, baseline, authorId, snapshotId, submittedAt } = candidate;
@@ -79,7 +81,7 @@ export function archive(storage: ReturnType<typeof openStore>, recorded: ReturnT
       submittedAt, decision, externalRunId, receipts: storage.archives.reviewReceipts(candidate),
     };
     return { sources, payload: { observation, review, unavailable: [] } };
-  });
+  }, operationVersion);
   return { output: { ref: receipt.resultRefs[0] }, receipt };
 }
 

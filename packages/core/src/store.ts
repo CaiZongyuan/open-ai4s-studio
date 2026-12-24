@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { prepareResult } from './results.js';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { artifact, type Artifact, type ArtifactRef, type OperationInput, type OperationOutput, type Receipt } from '@open-ai4s/contracts';
+import {
+  artifactSchemas, type Artifact, type ArtifactRef, type ArtifactSchemaRegistry,
+  type OperationInput, type OperationOutput, type ProjectHistory, type Receipt,
+} from '@open-ai4s/contracts';
 import { authorize, checkRead, requireIdentity, type CurrentIdentity } from './access.js';
 import { assetFiles, describe, digest, fail, type ImportAsset } from './assets.js';
 import { importJobs, jobSchema } from './jobs.js';
@@ -13,7 +16,6 @@ import { decisionStore } from './decision.js';
 import { archiveStore, scopeArchive } from './archive.js';
 import { references } from './export.js';
 import type { loadPackage } from './import.js';
-import type { ProjectHistory } from '@open-ai4s/contracts';
 
 type Context = { projectId: string; actorId: string; idempotencyKey: string };
 type Import = {
@@ -31,7 +33,12 @@ type StoredRevision = ArtifactRef & {
   parserVersion: string;
   source: ReturnType<typeof describe>;
   index: ReturnType<typeof describe>;
-  details?: VerifiedImport & { actorId: string; createdAt: string };
+  details?: VerifiedImport & {
+    actorId: string;
+    createdAt: string;
+    schemaVersion?: number;
+    operationVersion?: string;
+  };
 };
 
 const schema = `
@@ -66,7 +73,12 @@ function requireText(...values: string[]) {
 }
 
 // Called only while holding the workspace writer lock.
-export function openStore(workspace: string, currentIdentity?: CurrentIdentity) {
+export function openStore(
+  workspace: string,
+  currentIdentity?: CurrentIdentity,
+  options: { schemaRegistry?: ArtifactSchemaRegistry<Artifact> } = {},
+) {
+  const schemaRegistry = options.schemaRegistry ?? artifactSchemas;
   const db = new DatabaseSync(join(workspace, 'core.sqlite'));
   try {
     const version = db.prepare('PRAGMA user_version').get()!.user_version;
@@ -93,14 +105,20 @@ export function openStore(workspace: string, currentIdentity?: CurrentIdentity) 
     const references = db.prepare('SELECT DISTINCT sha256 FROM asset_ref').all();
     files.recover(new Set(references.map(row => String(row.sha256))));
     const origin = digest(process.platform === 'win32' ? workspace.toLowerCase() : workspace);
-    return { workspaceId, workspace, ...methods(db, files, origin, currentIdentity), close: () => db.close() };
+    return { workspaceId, workspace, schemaRegistry, ...methods(db, files, origin, currentIdentity, schemaRegistry), close: () => db.close() };
   } catch (error) {
     db.close();
     throw error;
   }
 }
 
-function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin: string, currentIdentity?: CurrentIdentity) {
+function methods(
+  db: DatabaseSync,
+  files: ReturnType<typeof assetFiles>,
+  origin: string,
+  currentIdentity: CurrentIdentity | undefined,
+  schemaRegistry: ArtifactSchemaRegistry<Artifact>,
+) {
   const jobs = importJobs(db, currentIdentity);
   function check(permission: string, projectId: string, actorId?: string) {
     const identity = requireIdentity(currentIdentity);
@@ -112,7 +130,41 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     return identity;
   }
 
-  function previousReceipt(context: Context, operationId: string, requestDigest: string) {
+  function readSchemaDocument(value: unknown): Artifact {
+    const parsed = schemaRegistry.safeRead(value);
+    if (!parsed.success) {
+      if (parsed.reason === 'unsupported-version') {
+        fail('UNSUPPORTED_FORMAT', 'Unsupported artifact schema version.', ['schemaVersion']);
+      }
+      fail('INVALID_INPUT', 'Invalid stored artifact revision.');
+    }
+    return parsed.data;
+  }
+
+  function materializeStructure(raw: StoredRevision, ref: ArtifactRef): Artifact {
+    const { details, name, source, index } = raw;
+    if (!details) fail('NOT_FOUND', 'Missing structure provenance.', ['provenance']);
+    return readSchemaDocument({
+      schemaVersion: details.schemaVersion ?? 1,
+      kind: 'structure',
+      ...ref,
+      name,
+      sources: [],
+      assets: [source, index],
+      provenance: {
+        actorId: details.actorId,
+        createdAt: details.createdAt,
+        operationId: 'structure.import',
+        operationVersion: details.operationVersion ?? '1.0.0',
+        engineVersion: raw.parserVersion,
+        inputs: [],
+        parametersHash: details.requestDigest,
+      },
+      payload: details.payload,
+    });
+  }
+
+  function previousReceipt(context: Context, operationId: string, requestDigest: string, operationVersion = '1.0.0') {
     const { projectId, actorId, idempotencyKey } = context;
     requireText(projectId, actorId, idempotencyKey);
     const previous = db.prepare(`SELECT content FROM receipt
@@ -120,15 +172,17 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       .get(projectId, actorId, operationId, idempotencyKey);
     if (previous) {
       const receipt: Receipt = JSON.parse(String(previous.content));
-      if (receipt.requestDigest !== requestDigest) fail('INVALID_INPUT', 'Idempotency key already used for different input.');
+      if (receipt.requestDigest !== requestDigest || receipt.operationVersion !== operationVersion) {
+        fail('INVALID_INPUT', 'Idempotency key already used for different input.');
+      }
       return receipt;
     }
   }
 
   function commit(context: Context, operationId: string, requestDigest: string, publish: () => ArtifactRef[],
-    jobId?: string, warnings: string[] = []): Receipt {
+    jobId?: string, warnings: string[] = [], operationVersion = '1.0.0'): Receipt {
     const { projectId, actorId, idempotencyKey } = context;
-    const previous = previousReceipt(context, operationId, requestDigest);
+    const previous = previousReceipt(context, operationId, requestDigest, operationVersion);
     if (previous) return previous;
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -137,7 +191,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       const event = db.prepare('INSERT INTO event(project_id, operation_id, receipt_id) VALUES (?, ?, ?)')
         .run(projectId, operationId, receiptId);
       const receipt: Receipt = {
-        receiptId, operationId, operationVersion: '1.0.0', requestDigest, resultRefs,
+        receiptId, operationId, operationVersion, requestDigest, resultRefs,
         warnings, eventSequence: Number(event.lastInsertRowid),
       };
       db.prepare('INSERT INTO receipt VALUES (?, ?, ?, ?, ?, ?)')
@@ -151,7 +205,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     }
   }
 
-  function createProject(context: Context, name: string) {
+  function createProject(context: Context, name: string, operationVersion = '1.0.0') {
     context = { ...context };
     const identity = requireIdentity(currentIdentity);
     authorize(identity, 'project:create');
@@ -162,15 +216,15 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       const created = db.prepare('INSERT INTO project VALUES (?, ?) ON CONFLICT DO NOTHING').run(projectId, name);
       if (!created.changes) fail('REVISION_CONFLICT', 'Project already exists.');
       return [];
-    });
+    }, undefined, [], operationVersion);
   }
 
-  function replayProject(context: Context, requestDigest: string) {
+  function replayProject(context: Context, requestDigest: string, operationVersion = '1.0.0') {
     const identity = requireIdentity(currentIdentity);
     if (identity.actorId !== context.actorId) fail('PERMISSION_DENIED', 'Project importer changed.');
     authorize(identity, 'project:import');
     authorize(identity, 'project:create');
-    const receipt = previousReceipt(context, 'project.import', requestDigest);
+    const receipt = previousReceipt(context, 'project.import', requestDigest, operationVersion);
     if (!receipt) return;
     const { imported } = inspectProject({ projectId: context.projectId, includeHistory: false });
     if (!imported) fail('NOT_FOUND', 'Missing project identity mapping.');
@@ -178,8 +232,8 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   }
 
   function publishProject(context: Context, requestDigest: string, output: OperationOutput<'project.import'>,
-    archive: Awaited<ReturnType<typeof loadPackage>>) {
-    const previous = replayProject(context, requestDigest);
+    archive: Awaited<ReturnType<typeof loadPackage>>, operationVersion = '1.0.0') {
+    const previous = replayProject(context, requestDigest, operationVersion);
     if (previous) return previous;
     const { projectId } = context;
     const receipt = commit(context, 'project.import', requestDigest, () => {
@@ -190,10 +244,14 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
           appendRevision(projectId, doc);
           continue;
         }
-        const { id, revision, name, payload, provenance, assets } = doc;
+        const { id, revision, name, payload, provenance, assets, schemaVersion } = doc;
         const stored: StoredRevision = {
           id, revision, name, parserVersion: payload.parserVersion, source: assets[0], index: assets[1],
-          details: { payload, actorId: provenance.actorId, createdAt: provenance.createdAt, requestDigest: provenance.parametersHash },
+          details: {
+            payload, actorId: provenance.actorId, createdAt: provenance.createdAt,
+            requestDigest: provenance.parametersHash,
+            schemaVersion, operationVersion: provenance.operationVersion,
+          },
         };
         db.prepare('INSERT INTO revision VALUES (?, ?, ?, ?)').run(projectId, id, revision, JSON.stringify(stored));
         for (const asset of assets) db.prepare('INSERT INTO asset_ref VALUES (?, ?, ?, ?)').run(projectId, id, revision, asset.sha256);
@@ -204,13 +262,13 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       // Imported deliveries, decisions and drafts are never inserted into active local queues.
       db.prepare('INSERT INTO project_copy VALUES (?, ?, ?)').run(projectId, JSON.stringify(output), JSON.stringify(archive.history));
       return [];
-    });
+    }, undefined, [], operationVersion);
     return { output, receipt };
   }
 
-  function replayImport(context: Context, requestDigest: string) {
+  function replayImport(context: Context, requestDigest: string, operationVersion = '1.0.0') {
     check('structure:import', context.projectId, context.actorId);
-    return previousReceipt(context, 'structure.import', requestDigest);
+    return previousReceipt(context, 'structure.import', requestDigest, operationVersion);
   }
 
   function commitImport(context: Context, input: Import) {
@@ -218,7 +276,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     return persistImport(context, input);
   }
 
-  function persistImport(context: Context, input: Import, details?: VerifiedImport, jobId?: string) {
+  function persistImport(context: Context, input: Import, details?: VerifiedImport, jobId?: string, operationVersion = '1.0.0') {
     context = { ...context };
     check('structure:import', context.projectId, context.actorId);
     const { projectId } = context;
@@ -235,7 +293,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     }
     return commit(context, 'structure.import', requestDigest, () => {
       if (details) {
-        revision.details = { ...details, actorId: context.actorId, createdAt: new Date().toISOString() };
+        revision.details = {
+          ...details, actorId: context.actorId, createdAt: new Date().toISOString(),
+          schemaVersion: schemaRegistry.defaultVersion('structure'), operationVersion,
+        };
       }
       if (db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=?').get(projectId, id)) {
         fail('REVISION_CONFLICT', 'Artifact already exists.');
@@ -247,11 +308,18 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       link.run(projectId, id, revision.source.sha256);
       link.run(projectId, id, revision.index.sha256);
       return [{ id, revision: 1 }];
-    }, jobId);
+    }, jobId, [], operationVersion);
   }
 
   function appendRevision(projectId: string, content: Artifact) {
-    const document = artifact.parse(content);
+    const parsed = schemaRegistry.safeParse(content);
+    if (!parsed.success) {
+      if (parsed.reason === 'unsupported-version') {
+        fail('UNSUPPORTED_FORMAT', 'Unsupported artifact schema version.', ['schemaVersion']);
+      }
+      throw parsed.error;
+    }
+    const document = parsed.data;
     const { id, revision } = document;
     if (document.kind === 'scene') {
       document.assets = [];
@@ -270,7 +338,7 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
   }
 
   function saveResult(context: Context, manifest: OperationInput<'result.import'>['manifest'], requestDigest: string,
-    getFiles: () => ImportAsset[]) {
+    getFiles: () => ImportAsset[], operationVersion = '1.0.0') {
     const { projectId, actorId } = context;
     check('artifact:read', projectId, actorId);
     check('artifact:write', projectId, actorId);
@@ -293,16 +361,17 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       if (payload.fields.some(field => field.semantics === 'unknown')) warnings.push('UNKNOWN_FIELDS');
       for (const original of originals) files.place(original);
       return appendRevision(projectId, {
-        id: randomUUID(), revision: 1, schemaVersion: 1, kind: 'result', name: manifest.title,
-        payload, sources, assets: manifest.files,
-        provenance: { actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
+        id: randomUUID(), revision: 1, schemaVersion: schemaRegistry.defaultVersion('result') as 1, kind: 'result',
+        name: manifest.title, payload, sources, assets: manifest.files,
+        provenance: { actorId, createdAt: new Date().toISOString(), operationId, operationVersion,
           inputs: sources, parametersHash: requestDigest, externalRunId: manifest.producer.externalRunId },
       });
-    }, undefined, warnings);
+    }, undefined, warnings, operationVersion);
   }
 
   function saveMapping(context: Context, name: string, requestDigest: string, original: ImportAsset,
-    payload: Extract<Artifact, { kind: 'sequence' | 'chemical' }>['payload'], links: Omit<OperationOutput<'mapping.inspect'>, 'from'>) {
+    payload: Extract<Artifact, { kind: 'sequence' | 'chemical' }>['payload'], links: Omit<OperationOutput<'mapping.inspect'>, 'from'>,
+    operationVersion = '1.0.0') {
     const { projectId, actorId } = context;
     check('artifact:read', projectId, actorId);
     check('artifact:write', projectId, actorId);
@@ -312,26 +381,27 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       const from = { id: randomUUID(), revision: 1 };
       const mapping = { id: randomUUID(), revision: 1 };
       const provenance = { actorId, createdAt: new Date().toISOString(), operationId,
-        operationVersion: '1.0.0', parametersHash: requestDigest };
+        operationVersion, parametersHash: requestDigest };
       files.place(original);
       const resource = payload.kind === 'sequence'
         ? { kind: 'sequence' as const, payload }
         : { kind: 'chemical' as const, payload };
       appendRevision(projectId, {
-        ...from, schemaVersion: 1, name, ...resource, sources: [], assets: [describe(original)],
-        provenance: { ...provenance, inputs: [] },
+        ...from, schemaVersion: schemaRegistry.defaultVersion(payload.kind) as 1, name, ...resource, sources: [],
+        assets: [describe(original)], provenance: { ...provenance, inputs: [] },
       });
       const sources = [from, links.to];
       appendRevision(projectId, {
-        ...mapping, schemaVersion: 1, name: name + ' mapping', kind: 'mapping', sources, assets: [],
-        payload: { from, ...links }, provenance: { ...provenance, inputs: sources },
+        ...mapping, schemaVersion: schemaRegistry.defaultVersion('mapping') as 1, name: name + ' mapping',
+        kind: 'mapping', sources, assets: [], payload: { from, ...links }, provenance: { ...provenance, inputs: sources },
       });
       return [from, mapping];
-    });
+    }, undefined, [], operationVersion);
   }
 
   function saveDerived(context: Context, name: string, record: { engineVersion: string } &
-    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'> | Derived<'comparison'> | Derived<'evidence'>)) {
+    (Derived<'selection'> | Derived<'measurement'> | Derived<'annotation'> | Derived<'scene'> | Derived<'comparison'> | Derived<'evidence'>),
+    operationVersion = '1.0.0') {
     const { projectId, actorId } = context;
     check('artifact:write', projectId, actorId);
     requireText(name);
@@ -343,16 +413,16 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     return commit(context, operationId, requestDigest, () => {
       const ref = { id: randomUUID(), revision: 1 };
       return appendRevision(projectId, {
-        ...ref, schemaVersion: 1, name, ...content, assets: [],
+        ...ref, schemaVersion: schemaRegistry.defaultVersion(kind) as 1, name, ...content, assets: [],
         provenance: {
-          actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
+          actorId, createdAt: new Date().toISOString(), operationId, operationVersion,
           inputs: sources, parametersHash: requestDigest, engineVersion,
         },
       });
-    });
+    }, undefined, [], operationVersion);
   }
 
-  function revise(context: Context, change: Change, engineVersion: string) {
+  function revise(context: Context, change: Change, engineVersion: string, operationVersion = '1.0.0') {
     const { projectId, actorId } = context;
     check('artifact:read', projectId, actorId);
     check('artifact:write', projectId, actorId);
@@ -364,8 +434,10 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? ORDER BY revision DESC LIMIT 1')
         .get(projectId, id);
       if (!row) fail('NOT_FOUND', 'Unknown artifact in this project.', ['id']);
-      const current: StoredRevision | Artifact = JSON.parse(String(row.content));
-      if (!('kind' in current) || (current.kind !== 'annotation' && current.kind !== 'scene')) {
+      const raw: StoredRevision | Artifact = JSON.parse(String(row.content));
+      if (!('kind' in raw)) fail('INVALID_INPUT', 'Choose a scene or annotation.', ['id']);
+      const current = readSchemaDocument(raw);
+      if (current.kind !== 'annotation' && current.kind !== 'scene') {
         fail('INVALID_INPUT', 'Choose a scene or annotation.', ['id']);
       }
       const next = revisedContent(current, change);
@@ -376,14 +448,14 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
         });
       }
       return appendRevision(projectId, {
-        ...next, revision: current.revision + 1,
+        ...next, schemaVersion: schemaRegistry.defaultVersion(next.kind) as 1, revision: current.revision + 1,
         provenance: {
-          actorId, createdAt: new Date().toISOString(), operationId, operationVersion: '1.0.0',
+          actorId, createdAt: new Date().toISOString(), operationId, operationVersion,
           inputs: [currentRef, ...(next.restoredFrom ? [next.restoredFrom] : []), ...next.sources],
           parametersHash: requestDigest, engineVersion,
         },
       });
-    });
+    }, undefined, [], operationVersion);
   }
 
   function evidenceRefs(projectId: string, result: ArtifactRef, rowId?: string): ArtifactRef[] {
@@ -400,27 +472,34 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
     const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=?')
       .get(projectId, ref.id, ref.revision);
     if (!row) fail('NOT_FOUND', 'Unknown artifact revision in this project.', ['ref']);
-    const document: StoredRevision | Artifact = JSON.parse(String(row.content));
-    if ('kind' in document && document.kind === 'research-record') {
+    const raw: StoredRevision | Artifact = JSON.parse(String(row.content));
+    if (!('kind' in raw)) return raw;
+    const document = readSchemaDocument(raw);
+    if (document.kind === 'research-record') {
       const exists = db.prepare('SELECT 1 FROM revision WHERE project_id=? AND id=? AND revision=?');
       return scopeArchive(document, projectId, identity, item => !!exists.get(projectId, item.id, item.revision));
     }
-    if ('kind' in document && document.kind === 'evidence') {
+    if (document.kind === 'evidence') {
       readRevision(projectId, document.payload.result);
       for (const source of document.sources) checkRead(identity, projectId, source);
     }
-    if ('kind' in document && document.kind === 'result') {
+    if (document.kind === 'result') {
       for (const source of document.sources) checkRead(identity, projectId, source);
       if (document.payload.manifest.mapping) readRevision(projectId, document.payload.manifest.mapping);
     }
-    if ('kind' in document && document.kind === 'scene' && document.payload.comparison) {
+    if (document.kind === 'scene' && document.payload.comparison) {
       for (const source of document.sources) checkRead(identity, projectId, source);
     }
-    if ('kind' in document && (document.kind === 'comparison' || document.kind === 'mapping')) {
+    if (document.kind === 'comparison' || document.kind === 'mapping') {
       checkRead(identity, projectId, document.payload.from);
       checkRead(identity, projectId, document.payload.to);
     }
     return document;
+  }
+
+  function readArtifactDocument(projectId: string, ref: ArtifactRef): Artifact {
+    const revision = readRevision(projectId, ref);
+    return 'kind' in revision ? revision : materializeStructure(revision, ref);
   }
 
   function readArtifact(projectId: string, ref: ArtifactRef): StoredRevision {
@@ -431,12 +510,19 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
 
   function readIndex(projectId: string, ref: ArtifactRef) {
     const revision = readRevision(projectId, ref);
-    if ('kind' in revision || !revision.details) {
+    const entry = 'kind' in revision
+      ? (revision.kind === 'structure' && revision.assets.length >= 2
+          ? { payload: revision.payload, indexHash: revision.assets[1].sha256 }
+          : undefined)
+      : (revision.details
+          ? { payload: revision.details.payload, indexHash: revision.index.sha256 }
+          : undefined);
+    if (!entry) {
       fail('UNRESOLVED_SELECTION', 'Choose a verified structure revision.', ['anchor.instance.structure']);
     }
-    const bytes = files.read(revision.index.sha256);
+    const bytes = files.read(entry.indexHash);
     const index: { atoms: { objectId: string; xyz?: number[] }[] } = JSON.parse(new TextDecoder().decode(bytes));
-    return { ...revision.details.payload, atoms: index.atoms };
+    return { ...entry.payload, atoms: index.atoms };
   }
 
   function readAssetRecord(projectId: string, assetId: string) {
@@ -544,11 +630,13 @@ function methods(db: DatabaseSync, files: ReturnType<typeof assetFiles>, origin:
       candidates: candidates.map(row => drafts.get(projectId, String(row.candidate_id))),
     };
   }
-  const decide = decisionStore(db, commit, drafts.get, appendRevision);
+  const decide = decisionStore(db, commit, drafts.get, appendRevision, schemaRegistry);
   return {
-    store, jobs, discussion: records, deliveries, drafts, decide, archives: archiveStore(db, commit, appendRevision),
+    store, jobs, discussion: records, deliveries, drafts, decide,
+    archives: archiveStore(db, commit, appendRevision, schemaRegistry),
     persistImport, replayImport, exportRows, replayProject, publishProject,
-    readAssetRecord, readRevision, readIndex, evidenceRefs, saveDerived, saveMapping, saveResult, revise,
+    readAssetRecord, readRevision, readArtifactDocument, readIndex, evidenceRefs,
+    saveDerived, saveMapping, saveResult, revise, appendRevision,
   };
 }
 

@@ -62,11 +62,29 @@ export function routes(core: Core, connection: Connection, actorId: string, limi
     }
     await next();
   });
-  app.get('/v1/operations', c => Response.json(core.operations.list({ projectId: c.req.query('projectId') })));
+  app.get('/v1/operations', c => {
+    const projectId = c.req.query('projectId');
+    const detail = c.req.query('detail');
+    const input = {
+      ...(projectId !== undefined ? { projectId } : {}),
+      ...(detail !== undefined ? { detail } : {}),
+    } as Parameters<Core['operations']['list']>[0];
+    return Response.json(core.operations.list(input));
+  });
+  app.get('/v1/operations/:id', c => {
+    const projectId = c.req.query('projectId');
+    const version = c.req.query('version');
+    return Response.json(core.operations.describe({
+      id: c.req.param('id'),
+      ...(projectId !== undefined ? { projectId } : {}),
+      ...(version !== undefined ? { version } : {}),
+    }));
+  });
   app.post('/v1/operations/:id', async c => {
     const body = JSON.parse((await readBytes(c.req.raw, 1024 * 1024)).toString('utf8'));
     if (!body || typeof body !== 'object' || Object.keys(body).some(key => !['input', 'version', 'idempotencyKey', 'background'].includes(key)) ||
-        (body.background !== undefined && typeof body.background !== 'boolean')) {
+        (body.background !== undefined && typeof body.background !== 'boolean') ||
+        (body.version !== undefined && typeof body.version !== 'string')) {
       reject('INVALID_INPUT', 'Expected operation input and options.');
     }
     const { input, version, idempotencyKey, background } = body;

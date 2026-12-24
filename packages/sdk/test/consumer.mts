@@ -5,8 +5,15 @@ export async function importFile(connection: Connection, bytes: Uint8Array) {
   try {
     const { projectId } = await client.projects.create({ name: 'SDK demo' }, { idempotencyKey: 'create' });
     const { operations } = await client.operations.list({ projectId });
-    const capability = operations.find(entry => entry.id === 'structure.import');
+    const { operations: summaries } = await client.operations.list({ projectId, detail: 'summary' });
+    const inspected = await client.workspace.inspect({ projectId, includeOperations: true });
+    if (summaries.length !== operations.length || inspected.availableOperations?.length !== summaries.length) {
+      throw Error('Summary discovery parity drift');
+    }
+    const capability = summaries.find(entry => entry.id === 'structure.import');
     if (!capability) throw Error('Import unavailable');
+    const described = await client.operations.describe({ projectId, id: capability.id, version: capability.version });
+    if (described.id !== capability.id || described.version !== capability.version) throw Error('Describe drift');
     const version = capability.version;
     const { uploadId } = await client.uploads.stage({ projectId, bytes });
     const input = { projectId, name: '1HHO', format: 'mmCIF' as const, uploadId };

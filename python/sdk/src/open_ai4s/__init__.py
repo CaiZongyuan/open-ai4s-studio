@@ -94,14 +94,29 @@ class Client:
         finally:
             conn.close()
 
-    def operations(self, project_id=None):
-        query = "?" + urlencode({"projectId": project_id}) if project_id is not None else ""
+    def operations(self, project_id=None, *, detail=None):
+        params = {}
+        if project_id is not None:
+            params["projectId"] = project_id
+        if detail is not None:
+            params["detail"] = detail
+        query = "?" + urlencode(params) if params else ""
         with self._request("operations" + query) as response:
             return json.load(response)["operations"]
 
-    def invoke(self, operation_id: str, data: dict, *, version="1.0.0", idempotency_key=None, background=False):
+    def workspace(self, project_id=None, *, include_operations=False):
+        payload = {}
+        if project_id is not None:
+            payload["projectId"] = project_id
+        if include_operations:
+            payload["includeOperations"] = True
+        return self.call("workspace.inspect", payload)
+
+    def invoke(self, operation_id: str, data: dict, *, version=None, idempotency_key=None, background=False):
         """Return the original JSON envelope including output and receipt."""
-        body = {"version": version, "input": data, "background": background}
+        body = {"input": data, "background": background}
+        if version is not None:
+            body["version"] = version
         if idempotency_key is not None:
             body["idempotencyKey"] = idempotency_key
         with self._request("operations/" + quote(operation_id, safe=""), body) as response:
@@ -110,8 +125,13 @@ class Client:
     def call(self, operation_id: str, data: dict, **options):
         return self.invoke(operation_id, data, **options)["output"]
 
-    def describe(self, project_id, operation_id, version="1.0.0"):
-        return self.call("operation.describe", {"projectId": project_id, "id": operation_id, "version": version})
+    def describe(self, project_id, operation_id, version=None):
+        payload = {"id": operation_id}
+        if project_id is not None:
+            payload["projectId"] = project_id
+        if version is not None:
+            payload["version"] = version
+        return self.call("operation.describe", payload)
 
     def artifact(self, project_id, ref):
         return self.call("artifact.get", {"projectId": project_id, "ref": ref})

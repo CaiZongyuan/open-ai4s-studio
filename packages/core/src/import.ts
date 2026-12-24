@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { artifact, projectHistory, projectManifest, type Artifact, type ArtifactRef, type OperationInput,
+import { artifactSchemas, projectHistory, projectManifest, type Artifact, type ArtifactRef, type OperationInput,
   type OperationOutput, type ProjectHistory, type ProjectManifest } from '@open-ai4s/contracts';
 import { digest, fail, type ImportAsset } from './assets.js';
 import type { Identity } from './access.js';
@@ -113,8 +113,11 @@ export async function loadPackage(root: string, packageId: string) {
     if (entry.license !== (entry.kind === 'structure' ? 'CC0-1.0' : 'project-grant')) {
       fail('PERMISSION_DENIED', 'Missing or unsupported distribution grant.', [entry.path]);
     }
-    const parsed = artifact.safeParse(decode(read(entry.path, entry.sha256, entry.byteLength), entry.path));
-    if (!parsed.success) return invalid(entry.path);
+    const parsed = artifactSchemas.safeParse(decode(read(entry.path, entry.sha256, entry.byteLength), entry.path));
+    if (!parsed.success) {
+      if (parsed.reason === 'unsupported-version') fail('UNSUPPORTED_FORMAT', 'Unsupported artifact schema version.', [entry.path]);
+      return invalid(entry.path);
+    }
     const doc = parsed.data;
     if (entry.kind !== doc.kind || key(entry.ref) !== key(doc)) invalid(entry.path);
     const dependencies = references(doc).filter(ref => key(ref) !== key(doc));
@@ -142,7 +145,7 @@ export async function loadPackage(root: string, packageId: string) {
 }
 
 export async function importProject(storage: ReturnType<typeof openStore>, input: OperationInput<'project.import'>,
-  identity: Identity, options: { idempotencyKey?: string; signal?: AbortSignal }) {
+  identity: Identity, options: { version?: string; idempotencyKey?: string; signal?: AbortSignal }) {
   const { packageId, importId = packageId, newCopy = false } = input;
   if (newCopy && !options.idempotencyKey) fail('INVALID_INPUT', 'Supply a distinct key for a new copy.', ['idempotencyKey']);
   const { actorId } = identity;
@@ -150,7 +153,8 @@ export async function importProject(storage: ReturnType<typeof openStore>, input
   const projectId = digest(JSON.stringify([storage.workspaceId, actorId, importId, newCopy, idempotencyKey]));
   const requestDigest = digest(JSON.stringify({ packageId, importId, newCopy }));
   const context = { actorId, projectId, idempotencyKey };
-  const previous = storage.replayProject(context, requestDigest);
+  const operationVersion = options.version ?? '1.0.0';
+  const previous = storage.replayProject(context, requestDigest, operationVersion);
   if (previous) return previous;
   const archive = await loadPackage(storage.workspace, packageId);
   if (options.signal?.aborted) fail('CANCELLED', 'Project import cancelled.');
@@ -159,5 +163,5 @@ export async function importProject(storage: ReturnType<typeof openStore>, input
     origin: { workspaceId: archive.manifest.workspaceId, projectId: archive.manifest.project.projectId },
     refs: archive.manifest.artifacts.map(entry => entry.ref),
   };
-  return storage.publishProject(context, requestDigest, output, archive);
+  return storage.publishProject(context, requestDigest, output, archive, operationVersion);
 }

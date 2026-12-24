@@ -1,28 +1,45 @@
 import { writeFileSync } from 'node:fs';
 import { z } from 'zod';
-import { artifact, operationError, operations, receipt, scopedRef } from '../dist/index.js';
+import { artifactSchemas, operationError, operations, receipt, scopedRef } from '../dist/index.js';
 import { checkRegistry } from './registry.mjs';
 import { examples } from './examples.mjs';
 
-const definitions = operations.map(({ input, output, ...description }) => ({
-  ...description,
-  inputSchema: z.toJSONSchema(input),
-  outputSchema: z.toJSONSchema(output),
-}));
-const kinds = artifact.options.map(schema => {
-  const kind = schema.shape.kind.value;
+export function buildCatalog({
+  operationList = operations,
+  schemaRegistry = artifactSchemas,
+  exampleMap = examples,
+} = {}) {
+  const definitions = operationList.map(({ input, output, ...description }) => ({
+    ...description,
+    inputSchema: z.toJSONSchema(input),
+    outputSchema: z.toJSONSchema(output),
+  }));
+  const kinds = schemaRegistry.specs.map(spec => {
+    const versionSchemas = Object.fromEntries(
+      spec.supportedSchemaVersions.map(version => [String(version), z.toJSONSchema(spec.versions[version])]),
+    );
+    return {
+      kind: spec.kind,
+      schemaVersion: spec.defaultSchemaVersion,
+      supportedSchemaVersions: [...spec.supportedSchemaVersions],
+      migration: spec.migration,
+      operationIds: [...new Set(definitions.filter(item => item.kinds.includes(spec.kind)).map(item => item.id))],
+      schema: versionSchemas[String(spec.defaultSchemaVersion)],
+      ...(spec.supportedSchemaVersions.length > 1 ? { schemas: versionSchemas } : {}),
+    };
+  });
+  checkRegistry(kinds, definitions);
+  const samples = operationList.map(({ id, version, input }) => {
+    const sample = Object.hasOwn(exampleMap, id + '@' + version) ? exampleMap[id + '@' + version] : exampleMap[id];
+    return { id, version, input: input.parse(sample) };
+  });
   return {
-    kind,
-    schemaVersion: schema.shape.schemaVersion.value,
-    migration: 'preserve-v1',
-    operationIds: definitions.filter(item => item.kinds.includes(kind)).map(item => item.id),
-    schema: z.toJSONSchema(schema),
+    kinds, operations: definitions, samples, scopedRef: z.toJSONSchema(scopedRef),
+    receipt: z.toJSONSchema(receipt), operationError: z.toJSONSchema(operationError),
   };
-});
-checkRegistry(kinds, definitions);
-const samples = operations.map(({ id, version, input }) => ({ id, version, input: input.parse(examples[id]) }));
-const catalog = {
-  kinds, operations: definitions, samples, scopedRef: z.toJSONSchema(scopedRef),
-  receipt: z.toJSONSchema(receipt), operationError: z.toJSONSchema(operationError),
-};
-writeFileSync(new URL('../dist/catalog.json', import.meta.url), JSON.stringify(catalog));
+}
+
+if (import.meta.main) {
+  const catalog = buildCatalog();
+  writeFileSync(new URL('../dist/catalog.json', import.meta.url), JSON.stringify(catalog));
+}

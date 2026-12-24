@@ -61,10 +61,17 @@ try {
   assert.deepEqual(await command(['serve']), listening);
   assert.deepEqual((await command(['project', 'list'])).output.projects, [saved.output]);
   const catalog = await command(['operation', 'list', '--project', projectId]);
+  const compact = await command(['operation', 'list', '--project', projectId, '--summary']);
+  const wsWithOps = await command(['workspace', 'inspect', '--project', projectId, '--include-operations']);
   const ids = catalog.output.operations.map(op => op.id);
   assert.deepEqual(ids.sort(), operations.filter(op => !op.id.startsWith('candidate.')).map(op => op.id).sort());
+  assert.deepEqual(compact.output.operations.map(op => op.id + '@' + op.version), catalog.output.operations.map(op => op.id + '@' + op.version));
+  assert.deepEqual(wsWithOps.output.availableOperations, compact.output.operations);
+  assert.ok(JSON.stringify(compact.output).length < JSON.stringify(catalog.output).length * 0.25);
   const entry = await command(['operation', 'describe', 'selection.get', '--project', projectId]);
   assert.deepEqual(entry.output, catalog.output.operations.find(op => op.id === 'selection.get'));
+  const unknownVersion = await command(['operation', 'call', 'project.list', '--input', '-', '--version', '9.9.9'], '{}', 1);
+  assert.equal(unknownVersion.error.code, 'NOT_FOUND');
   const imported = await command(['structure', 'import', '1HHO.cif', '--project', projectId]);
   const ref = imported.receipt.resultRefs[0];
   const { output: doc } = await call('artifact.get', { projectId, ref });

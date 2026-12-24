@@ -13,7 +13,7 @@ export function evidenceOperations(storage: ReturnType<typeof openStore>, engine
     return document.payload;
   }
 
-  function attach(input: OperationInput<'evidence.attach'>, identity: Identity, options: { idempotencyKey?: string }) {
+  function attach(input: OperationInput<'evidence.attach'>, identity: Identity, options: { version?: string; idempotencyKey?: string }) {
     if (!options.idempotencyKey) fail('INVALID_INPUT', 'Provide an idempotency key.', ['idempotencyKey']);
     const { projectId, ...citation } = input;
     const { result, rowId, fieldKey, anchor } = citation;
@@ -45,7 +45,7 @@ export function evidenceOperations(storage: ReturnType<typeof openStore>, engine
       sources.push(resolved.instance.structure);
     }
     const context = { projectId, actorId: identity.actorId, idempotencyKey: options.idempotencyKey };
-    const receipt = storage.saveDerived(context, citation.source, { kind: 'evidence', sources, payload, engineVersion });
+    const receipt = storage.saveDerived(context, citation.source, { kind: 'evidence', sources, payload, engineVersion }, options.version);
     return { output: { ref: receipt.resultRefs[0] }, receipt };
   }
 

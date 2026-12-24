@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "tsc && node scripts/catalog.mjs",
-    "test": "pnpm build && node test/installed.mjs"
+    "test": "pnpm build && node test/installed.mjs && node --test test/versioning.mjs"
   },
   "dependencies": { "zod": "4.6.7" }
 }
