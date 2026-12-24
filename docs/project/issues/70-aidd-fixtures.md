@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** dev-70-fixtures
 
 **Integrated commit:** pending
 
@@ -51,3 +51,5 @@
 ## Comments
 
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
+
+2026-12-24 PM claimed `44bec85a4900e5e69833181405e70b438528d7c` `dev/70-aidd-fixtures`, isolated worktree `.worktrees/70-aidd-fixtures`, evidence `.scratch/stage2-m6/70`.

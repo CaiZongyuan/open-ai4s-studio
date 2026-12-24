@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** dev-72-contracts
 
 **Integrated commit:** pending
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
+
+2026-12-24 PM claimed `44bec85a4900e5e69833181405e70b438528d7c` `dev/72-versioned-contracts`, isolated worktree `.worktrees/72-versioned-contracts`, evidence `.scratch/stage2-m6/72`.
