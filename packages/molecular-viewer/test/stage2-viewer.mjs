@@ -442,6 +442,100 @@ async function runViewerStage2Verification() {
       op2PickedCount: pickedOp2.objectIds.length,
     });
     console.log('Viewer Stage 2 verified: single-operator 7VH8 op 2 blocks un-imported op 1 click & picks op 2 cleanly');
+
+    // Regression (#74): MarkingPass shaders and FBOs must be pre-warmed during load() and setStyle() so the first
+    // user click performs zero lazy linkProgram / createFramebuffer calls while preserving an unselected initial state.
+    const prewarmPage = await browser.newPage({ viewport: { width: 1280, height: 720 }, offline: true });
+    prewarmPage.on('pageerror', err => pageErrors.push(err.message));
+    await prewarmPage.addInitScript(() => {
+      let links = 0;
+      let fbos = 0;
+      const proto = WebGL2RenderingContext.prototype;
+      const origLink = proto.linkProgram;
+      proto.linkProgram = function (...args) { links++; return origLink.apply(this, args); };
+      const origFbo = proto.createFramebuffer;
+      proto.createFramebuffer = function (...args) { fbos++; return origFbo.apply(this, args); };
+      window.__glWarmCounts = () => ({ links, fbos });
+      window.__resetGlWarmCounts = () => { links = 0; fbos = 0; };
+    });
+    await prewarmPage.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === 'http://127.0.0.1' && url.pathname === '/') {
+        return route.fulfill({
+          contentType: 'text/html;charset=utf-8',
+          body: '<!doctype html><html><body style="margin:0"><div id="stage" style="width:900px;height:600px"></div></body></html>',
+        });
+      }
+      if (url.origin === 'http://127.0.0.1' && url.pathname === '/viewer.js') {
+        return route.fulfill({ contentType: 'text/javascript;charset=utf-8', body: viewerBundle });
+      }
+      return route.abort();
+    });
+    try {
+      await prewarmPage.goto('http://127.0.0.1/');
+      const initialState = await prewarmPage.evaluate(async ({ source, b64 }) => {
+        const { createViewer } = await import('/viewer.js');
+        const host = document.getElementById('stage');
+        window.__warmEvents = [];
+        const viewer = createViewer(host, {
+          read: async () => Uint8Array.fromBase64(b64),
+          emit: e => window.__warmEvents.push(e),
+        });
+        window.__warmViewer = viewer;
+        await viewer.load(source);
+        const state = viewer.viewState();
+        window.__resetGlWarmCounts();
+        return { selectionAtReady: state.selection ?? null };
+      }, { source: cases[0].source, b64: zc9.bytes.toString('base64') });
+      assert.equal(initialState.selectionAtReady, null, 'Marking warm-up must leave zero active selection at ready');
+
+      const box = await prewarmPage.locator('#stage canvas').boundingBox();
+      let firstPickEv = null;
+      for (const [fx, fy] of [[0.5, 0.5], [0.46, 0.46], [0.54, 0.54], [0.44, 0.52], [0.56, 0.48]]) {
+        await prewarmPage.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+        await prewarmPage.waitForTimeout(150);
+        firstPickEv = await prewarmPage.evaluate(() => window.__warmEvents.find(e => e.type === 'selection') ?? null);
+        if (firstPickEv) break;
+      }
+      assert.ok(firstPickEv && firstPickEv.objectIds.length > 0, 'Expected real first canvas click to select');
+      const afterFirstClick = await prewarmPage.evaluate(async () => {
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return { counts: window.__glWarmCounts(), anchor: window.__warmViewer.viewState().selection };
+      });
+      assert.equal(afterFirstClick.counts.links, 0, `Expected 0 lazy linkProgram calls on first click, got ${afterFirstClick.counts.links}`);
+      assert.equal(afterFirstClick.counts.fbos, 0, `Expected 0 lazy createFramebuffer calls on first click, got ${afterFirstClick.counts.fbos}`);
+      assert.deepEqual(core.selections.resolve({ projectId, anchor: afterFirstClick.anchor }).anchor.objectIds, firstPickEv.objectIds);
+
+      // Switch to spacefill and confirm zero lazy linkProgram calls on the first post-style click too.
+      await prewarmPage.evaluate(async () => {
+        window.__warmViewer.clearSelection();
+        window.__warmEvents.length = 0;
+        await window.__warmViewer.setStyle('spacefill', 'chain-id');
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        window.__resetGlWarmCounts();
+      });
+      let spacefillPickEv = null;
+      for (const [fx, fy] of [[0.5, 0.5], [0.46, 0.46], [0.54, 0.54], [0.44, 0.52], [0.56, 0.48]]) {
+        await prewarmPage.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+        await prewarmPage.waitForTimeout(150);
+        spacefillPickEv = await prewarmPage.evaluate(() => window.__warmEvents.find(e => e.type === 'selection') ?? null);
+        if (spacefillPickEv) break;
+      }
+      assert.ok(spacefillPickEv && spacefillPickEv.objectIds.length > 0, 'Expected real click after spacefill style switch');
+      const afterStyleClick = await prewarmPage.evaluate(async () => {
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const counts = window.__glWarmCounts();
+        const anchor = window.__warmViewer.viewState().selection;
+        window.__warmViewer.dispose();
+        return { counts, anchor };
+      });
+      assert.equal(afterStyleClick.counts.links, 0, `Expected 0 lazy linkProgram calls after setStyle, got ${afterStyleClick.counts.links}`);
+      assert.deepEqual(core.selections.resolve({ projectId, anchor: afterStyleClick.anchor }).anchor.objectIds, spacefillPickEv.objectIds);
+      report.viewerStage2.push({ case: '2ZC9-first-pick-and-spacefill-zero-lazy-compile', firstClickLinks: 0, firstClickFbos: 0, postStyleLinks: 0 });
+      console.log('Viewer Stage 2 verified: first click & post-setStyle click trigger 0 lazy linkProgram / createFramebuffer calls');
+    } finally {
+      await prewarmPage.close();
+    }
     assert.deepEqual(pageErrors, []);
   } finally {
     await page.close();

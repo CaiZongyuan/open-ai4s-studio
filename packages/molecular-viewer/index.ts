@@ -102,7 +102,12 @@ async function firstPick(session: Session, target: HTMLElement, signal: AbortSig
       const { loci } = canvas.getLoci(hit.id);
       if (!StructureElement.Loci.is(loci)) continue;
       const location = StructureElement.Loci.getFirstLocation(loci);
-      if (location) return location.unit.model.atomicConformation.atomId.value(location.element);
+      if (location) {
+        session.warmUpMarking(loci);
+        await canvas.webgl.waitForGpuCommandsComplete();
+        signal.throwIfAborted();
+        return location.unit.model.atomicConformation.atomId.value(location.element);
+      }
     }
   }
   throw new Error('NO_PICKABLE_STRUCTURE');
@@ -189,9 +194,9 @@ export function createViewer(host: HTMLElement, ports: ViewerPorts) {
       });
       const bytes = await Promise.race([ports.read(source, signal), cancelled]);
       signal.throwIfAborted();
-      pending = await mountViewer(stage, new Uint8Array(bytes), anchor => {
+      pending = await mountViewer(stage, new Uint8Array(bytes), (anchor, pickedLoci) => {
         if (!signal.aborted && session) {
-          selection = session.select(anchor);
+          selection = session.select(anchor, pickedLoci);
           ports.emit({ type: 'selection', source, instanceId: anchor.instance.instanceId,
             objectIds: anchor.objectIds, granularity: anchor.granularity });
         }

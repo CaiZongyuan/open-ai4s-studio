@@ -14,6 +14,8 @@ import { OrderedSet } from 'molstar/lib/mol-data/int.js';
 import { Mat4 } from 'molstar/lib/mol-math/linear-algebra.js';
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms.js';
 import { Color } from 'molstar/lib/mol-util/color/index.js';
+import { MarkerAction } from 'molstar/lib/mol-util/marker-action.js';
+import { now } from 'molstar/lib/mol-util/now.js';
 import { createStructureRepresentationParams } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params.js';
 import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state.js';
 import type { StructureSource } from './index';
@@ -138,7 +140,7 @@ function mapSites(
 }
 
 export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
-  onPick: (anchor: MolecularAnchor) => void, onError: (error: Error) => void, baseColor?: number,
+  onPick: (anchor: MolecularAnchor, loci: StructureElement.Loci) => void, onError: (error: Error) => void, baseColor?: number,
   source?: StructureSource, signal?: AbortSignal) {
   const { id, revision, assemblyId, format } = source ?? {
     id: '1HHO', revision: 1, assemblyId: '1', format: 'mmCIF' as const,
@@ -237,10 +239,38 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     signal?.throwIfAborted();
     canvas.requestCameraReset({ durationMs: 0 });
     canvas.commit(true);
-    canvas.requestDraw();
-    await new Promise(requestAnimationFrame);
+    // Start parallel compilation of color, pick, and marking shader programs before the first frame draws.
+    canvas.webgl.resources.linkPrograms(['color', 'pick', 'marking']);
     let disposed = false;
     let granularity: 'atom' | 'residue' | 'chain' = 'atom';
+
+    function firstAtomLoci() {
+      const unit = structure.units[0];
+      if (!unit || !unit.elements.length) return undefined;
+      return Loci(structure, [{
+        unit,
+        indices: OrderedSet.ofSingleton(0 as StructureElement.UnitIndex),
+      }]);
+    }
+
+    function warmUpMarking(loci?: StructureElement.Loci) {
+      if (disposed || canvas.webgl.gl.isContextLost()) return;
+      canvas.webgl.resources.linkPrograms(['pick', 'marking']);
+      const targetLoci = loci ?? firstAtomLoci();
+      if (!targetLoci) return;
+      // Pre-warm Mol*'s lazy MarkingPass (marking shaders, overlay SSAO shader, antialiasing FBOs, and base frame)
+      // while preserving zero active selection/highlight state on screen.
+      const existing = plugin.managers.structure.selection.getLoci(structure);
+      if (Loci.is(existing) && !Loci.isEmpty(existing)) {
+        canvas.tick(now(), { isSynchronous: true });
+        return;
+      }
+      canvas.mark({ loci: targetLoci }, MarkerAction.Select);
+      canvas.tick(now(), { isSynchronous: true });
+      canvas.mark({ loci: targetLoci }, MarkerAction.Deselect);
+      canvas.tick(now(), { isSynchronous: true });
+    }
+
     const subscription = canvas.interaction.click.subscribe(({ current }) => {
       if (disposed || current.loci.kind === 'empty-loci') return;
       try {
@@ -249,7 +279,7 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
         if (granularity === 'residue') picked = Loci.extendToWholeResidues(picked);
         if (granularity === 'chain') picked = Loci.extendToWholeChains(picked);
         const level = source && granularity === 'atom' && Loci.size(picked) > 1 ? 'residue' : granularity;
-        onPick(anchorOf(picked, level));
+        onPick(anchorOf(picked, level), picked);
       } catch (error) {
         onError(error as Error);
       }
@@ -258,21 +288,30 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
       plugin, indexes, structure, representation,
       defaultOperator: assemblyId ? source?.operatorId : 'deposited',
       getFirstLocation: Loci.getFirstLocation,
+      warmUpMarking,
       async setStyle(type: 'spacefill' | 'cartoon', color: 'chain-id' | 'element-symbol' | number) {
         const params = createStructureRepresentationParams(plugin, structure, typeof color === 'number'
           ? { type, color: 'uniform', colorParams: { value: Color(color) } } : { type, color });
         if (ligand) setSubtreeVisibility(plugin.state.data, ligand.ref, typeof color === 'number');
         await plugin.state.data.build().to(representation).update(params).commit();
+        if (!disposed && !canvas.webgl.gl.isContextLost()) {
+          canvas.commit(true);
+          canvas.webgl.resources.linkPrograms(['color', 'pick', 'marking']);
+          canvas.requestDraw();
+          warmUpMarking();
+        }
       },
       focus(anchor: MolecularAnchor) {
         plugin.managers.camera.focusLoci(lociOf(anchor));
       },
       setGranularity(value: typeof granularity) { granularity = value; },
-      select(anchor: MolecularAnchor) {
+      select(anchor: MolecularAnchor, verifiedLoci?: StructureElement.Loci) {
         if (disposed) throw new Error('VIEWER_DISPOSED');
-        plugin.managers.interactivity.lociSelects.selectOnly({ loci: lociOf(anchor) }, false);
+        const targetLoci = verifiedLoci ?? lociOf(anchor);
+        plugin.managers.interactivity.lociSelects.selectOnly({ loci: targetLoci }, false);
         const selected = plugin.managers.structure.selection.getLoci(structure);
         if (!Loci.is(selected)) throw new Error('UNREPRESENTABLE');
+        if (verifiedLoci && Loci.areEqual(selected, verifiedLoci)) return anchor;
         return anchorOf(selected, anchor.granularity);
       },
       dispose() {
