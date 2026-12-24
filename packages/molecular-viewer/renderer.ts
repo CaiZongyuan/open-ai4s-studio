@@ -69,7 +69,13 @@ function operatorKeyOf(unit: Unit, expectedModelId: string, expectedAssemblyId?:
   return 'deposited';
 }
 
-function mapSites(structure: Structure, indexes: Map<string, Index>, expectedModelId: string, expectedAssemblyId?: string) {
+function mapSites(
+  structure: Structure,
+  indexes: Map<string, Index>,
+  expectedModelId: string,
+  expectedAssemblyId?: string,
+  declaredOperators?: ReadonlySet<string>,
+) {
   const positions = new Map<string, { unit: Unit, offset: number }>();
   const ids = new Map<Unit, string[]>();
   const records = new Map<string, Map<string, string>>();
@@ -78,12 +84,16 @@ function mapSites(structure: Structure, indexes: Map<string, Index>, expectedMod
   }
   for (const unit of structure.units) {
     const operatorKey = operatorKeyOf(unit, expectedModelId, expectedAssemblyId);
+    if (declaredOperators && !declaredOperators.has(operatorKey)) {
+      throw new Error('UNSUPPORTED_INSTANCE');
+    }
     const sites = records.get(operatorKey);
+    if (!sites) continue; // Valid declared symmetry mate not imported into this viewer scope.
     const local = [];
     for (let offset = 0; offset < unit.elements.length; offset++) {
       const element = unit.elements[offset];
       const record = String(unit.model.atomicConformation.atomId.value(element));
-      const id = sites?.get(record);
+      const id = sites.get(record);
       if (!id || positions.has(id)) throw new Error('IDENTITY_MISMATCH');
       positions.set(id, { unit, offset });
       local.push(id);
@@ -97,9 +107,12 @@ function mapSites(structure: Structure, indexes: Map<string, Index>, expectedMod
     const objectIds: string[] = [];
     const operators = new Set<string>();
     for (const { unit, indices } of loci.elements) {
+      const operatorKey = operatorKeyOf(unit, expectedModelId, expectedAssemblyId);
       const local = ids.get(unit);
-      if (!local) throw new Error('UNREPRESENTABLE');
-      operators.add(operatorKeyOf(unit, expectedModelId, expectedAssemblyId));
+      if (!local) {
+        throw new Error(declaredOperators?.has(operatorKey) ? 'INSTANCE_MISMATCH' : 'UNREPRESENTABLE');
+      }
+      operators.add(operatorKey);
       OrderedSet.forEach(indices, offset => objectIds.push(local[offset]));
     }
     if (operators.size !== 1) throw new Error('AMBIGUOUS_OPERATOR');
@@ -133,13 +146,19 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
   const parserVersion = source?.parserVersion ?? STRUCTURE_V2;
   const modelId = source?.modelId ?? '1';
   const indexes = new Map<string, Index>();
+  let declaredOperators: Set<string> | undefined;
   if (assemblyId === undefined) {
     const index = await loadStructure(bytes, { structure: { id, revision }, format, parserVersion, modelId });
     signal?.throwIfAborted();
     if (source && source.sha256 !== index.instance.sha256) throw new Error('DIGEST_MISMATCH');
     indexes.set('deposited', index);
   } else {
-    const seedOp = source?.operatorId ?? (source?.copies ? Object.keys(source.copies)[0] : undefined);
+    const restrictedOps = new Set<string>();
+    if (source?.copies) {
+      for (const opId of Object.keys(source.copies)) restrictedOps.add(opId);
+    }
+    if (source?.operatorId !== undefined) restrictedOps.add(source.operatorId);
+    const seedOp = source?.operatorId ?? (restrictedOps.size > 0 ? [...restrictedOps][0] : undefined);
     const seed = seedOp !== undefined
       ? await loadStructure(bytes, {
           structure: source?.copies?.[seedOp] ?? { id, revision },
@@ -150,16 +169,21 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     if (source && source.sha256 !== seed.instance.sha256) throw new Error('DIGEST_MISMATCH');
     const assembly = seed.metadata.availableAssemblies.find(item => item.assemblyId === assemblyId);
     if (!assembly || !assembly.operators.length) throw new Error('UNSUPPORTED_ASSEMBLY');
+    declaredOperators = new Set(assembly.operators.map(op => op.id));
+    for (const opId of restrictedOps) {
+      if (!declaredOperators.has(opId)) throw new Error('UNSUPPORTED_ASSEMBLY');
+    }
     if (seedOp !== undefined) indexes.set(seedOp, seed);
-    for (const op of assembly.operators) {
-      if (indexes.has(op.id)) continue;
-      const structureRef = source?.copies?.[op.id] ?? { id, revision };
+    const targetOps = restrictedOps.size > 0 ? [...restrictedOps] : assembly.operators.map(op => op.id);
+    for (const opId of targetOps) {
+      if (indexes.has(opId)) continue;
+      const structureRef = source?.copies?.[opId] ?? { id, revision };
       const index = await loadStructure(bytes, {
-        structure: structureRef, format, parserVersion, modelId, assemblyId, operatorId: op.id,
+        structure: structureRef, format, parserVersion, modelId, assemblyId, operatorId: opId,
       });
       signal?.throwIfAborted();
       if (source && source.sha256 !== index.instance.sha256) throw new Error('DIGEST_MISMATCH');
-      indexes.set(op.id, index);
+      indexes.set(opId, index);
     }
   }
   const plugin = await initPlugin(target, signal);
@@ -199,7 +223,7 @@ export async function mountViewer(target: HTMLElement, bytes: Uint8Array,
     }
     signal?.throwIfAborted();
     const structure = node.obj!.data;
-    const { anchorOf, lociOf } = mapSites(structure, indexes, modelId, assemblyId);
+    const { anchorOf, lociOf } = mapSites(structure, indexes, modelId, assemblyId, declaredOperators);
     const representation = await builder.representation.addRepresentation(node, source ? {
       type: 'cartoon', color: 'chain-id', colorParams: {
         palette: { name: 'colors', params: { list: { kind: 'set', colors: [Color(0x00b8ae), Color(0x7967ed)] } } },
@@ -271,7 +295,7 @@ export async function loadMVSOffline(
 ) {
   const view = decodeMVS(mvsj);
   const url = view.url!;
-  const raw = assets[url];
+  const raw = Object.hasOwn(assets, url) ? assets[url] : undefined;
   if (!(raw instanceof Uint8Array) || !raw.byteLength) throw new Error('ASSET_MISSING');
   const plugin = await initPlugin(target, signal);
   try {
@@ -280,6 +304,17 @@ export async function loadMVSOffline(
     const assetUrl = new URL(url, baseUrl).href;
     const urlAsset = Asset.getUrlAsset(plugin.managers.asset, assetUrl);
     plugin.managers.asset.set(urlAsset, new File([new Uint8Array(raw)], url), { isStatic: true, tag: 'ai4s-mvs-local' });
+    const registeredAssetIds = new Set<string>([urlAsset.id]);
+    const assetManager = plugin.managers.asset;
+    const originalResolve = assetManager.resolve.bind(assetManager);
+    assetManager.resolve = ((asset, type, store) => {
+      if (!registeredAssetIds.has(asset.id)) {
+        return Task.create('Blocked external asset', async () => {
+          throw new Error('EXTERNAL_URI_BLOCKED');
+        });
+      }
+      return originalResolve(asset, type, store);
+    }) as typeof assetManager.resolve;
     const data = MVSData.fromMVSJ(mvsj);
     await loadMVS(plugin, data, {
       sanityChecks: true,

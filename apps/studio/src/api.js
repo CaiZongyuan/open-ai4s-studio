@@ -60,6 +60,7 @@ export const labels = {
   UNREACHABLE: '服务不可达，请重新连接', INVALID_INPUT: '输入无效，请检查文件或字段',
   UNSUPPORTED_FORMAT: '不支持此文件格式', UNSUPPORTED_ASSEMBLY: '不支持请求的生物装配或操作符',
   REVISION_CONFLICT: '修订已变化，草稿已保留',
+  INSTANCE_MISMATCH: '该对称实例未导入当前项目，无法拾取',
   UNRESOLVED_SELECTION: '无法解析选区，请核对当前结构', WEBGL_UNAVAILABLE: 'WebGL 不可用，请启用图形加速',
   NOT_FOUND: '找不到该固定修订', FRAME_MISMATCH: '请在同一坐标系内选择两点',
 };

@@ -42,7 +42,10 @@ function resolveLicense(
 ) {
   const detected = dataUsage.find(entry => entry.type?.toLowerCase() === 'license' && entry.name?.trim())?.name?.trim();
   const license = input.license?.trim() || detected || 'CC0-1.0';
-  const redistribution = input.redistribution ?? (license.toLowerCase() === 'restricted' ? 'restricted' : 'allowed');
+  if (license.toLowerCase() === 'restricted' && input.redistribution === 'allowed') {
+    fail('INVALID_INPUT', 'Restricted license cannot declare allowed redistribution.', ['redistribution']);
+  }
+  const redistribution = license.toLowerCase() === 'restricted' ? 'restricted' : (input.redistribution ?? 'allowed');
   return { license, redistribution } as const;
 }
 
@@ -75,6 +78,9 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     const { idempotencyKey, version = '1.0.0' } = options;
     if (typeof idempotencyKey !== 'string' || !idempotencyKey.trim()) fail('INVALID_INPUT', 'Provide an idempotency key.');
     if (license !== undefined && !license.trim()) fail('INVALID_INPUT', 'Provide a non-empty license.', ['license']);
+    if (license?.trim().toLowerCase() === 'restricted' && input.redistribution === 'allowed') {
+      fail('INVALID_INPUT', 'Restricted license cannot declare allowed redistribution.', ['redistribution']);
+    }
     if (source !== undefined && !source.trim()) fail('INVALID_INPUT', 'Provide a non-empty source.', ['source']);
     if (attribution !== undefined && !attribution.trim()) fail('INVALID_INPUT', 'Provide a non-empty attribution.', ['attribution']);
     const context = { actorId, projectId, idempotencyKey };

@@ -467,7 +467,36 @@ test('AC4: project.export & project.import honor declared licenses (CC-BY-4.0, C
       scene: { structure: afRef, selection: afSel, annotations: [], measurements: [], display: { color: 'plddt' } },
     }, key('af-scene')).ref;
 
-    // 2. Proprietary restricted structure + derived scene
+    // 2. Contradictory policy (license: 'restricted' + redistribution: 'allowed') MUST be rejected at import
+    await assert.rejects(
+      core.operations.invoke('structure.import', {
+        projectId, ...core.uploads.stage({ projectId, bytes: zc9Bytes }),
+        name: 'contradictory.cif', format: 'mmCIF',
+        license: 'restricted', redistribution: 'allowed',
+      }, key('contradictory-lower')),
+      { code: 'INVALID_INPUT', missing: ['redistribution'] },
+    );
+    await assert.rejects(
+      core.operations.invoke('structure.import', {
+        projectId, ...core.uploads.stage({ projectId, bytes: zc9Bytes }),
+        name: 'contradictory-case.cif', format: 'mmCIF',
+        license: 'Restricted', redistribution: 'allowed',
+      }, key('contradictory-upper')),
+      { code: 'INVALID_INPUT', missing: ['redistribution'] },
+    );
+    // Implicit restricted redistribution when license === 'restricted' (without explicit redistribution)
+    const implicitRestrictedRef = (await core.operations.invoke('structure.import', {
+      projectId, ...core.uploads.stage({ projectId, bytes: zc9Bytes }),
+      name: 'implicit-restricted.cif', format: 'mmCIF',
+      license: 'restricted',
+    }, key('implicit-restricted'))).receipt.resultRefs[0];
+    assert.equal(core.artifacts.get({ projectId, ref: implicitRestrictedRef }).payload.redistribution, 'restricted');
+    await assert.rejects(
+      core.projects.export({ projectId, mode: 'share', refs: [implicitRestrictedRef] }),
+      { code: 'PERMISSION_DENIED', missing: [`${implicitRestrictedRef.id}/${implicitRestrictedRef.revision}`] },
+    );
+
+    // 3. Proprietary restricted structure + derived scene
     const restrictedRef = (await core.operations.invoke('structure.import', {
       projectId, ...core.uploads.stage({ projectId, bytes: zc9Bytes }),
       name: 'proprietary.cif', format: 'mmCIF',
@@ -515,6 +544,35 @@ test('AC4: project.export & project.import honor declared licenses (CC-BY-4.0, C
       assert.equal(recovered.payload.redistribution, 'allowed');
       assert.equal(recovered.payload.parserVersion, 'structure-v2');
       assert.deepEqual(targetShare.selections.resolve({ projectId: imported.projectId, anchor: afAnchor }), { anchor: afAnchor });
+
+      // Tampering manifest.assets[].license on disk (CC-BY-4.0 -> CC0-1.0) MUST be rejected with PERMISSION_DENIED
+      const tamperedAssetManifest = structuredClone(shared.manifest);
+      const afRawAsset = tamperedAssetManifest.assets.find(a => a.sha256 === afDoc.assets[0].sha256);
+      assert.equal(afRawAsset.license, 'CC-BY-4.0');
+      afRawAsset.license = 'CC0-1.0';
+      const tamperedAssetBytes = Buffer.from(JSON.stringify(tamperedAssetManifest));
+      const tamperedAssetId = sha256(tamperedAssetBytes);
+      const tamperedAssetDir = join(shareTargetWs, 'imports', tamperedAssetId);
+      cpSync(join(sourceWs, 'exports', shared.packageId), tamperedAssetDir, { recursive: true });
+      writeFileSync(join(tamperedAssetDir, 'manifest.json'), tamperedAssetBytes);
+      await assert.rejects(
+        targetShare.projects.import({ packageId: tamperedAssetId }),
+        { code: 'PERMISSION_DENIED', missing: [afRawAsset.path] },
+      );
+
+      // Legacy Stage 1 manifest omitting manifest.assets[].license / redistribution remains backward compatible
+      const legacyCompatManifest = structuredClone(shared.manifest);
+      for (const a of legacyCompatManifest.assets) {
+        delete a.license;
+        delete a.redistribution;
+      }
+      const legacyCompatBytes = Buffer.from(JSON.stringify(legacyCompatManifest));
+      const legacyCompatId = sha256(legacyCompatBytes);
+      const legacyCompatDir = join(shareTargetWs, 'imports', legacyCompatId);
+      cpSync(join(sourceWs, 'exports', shared.packageId), legacyCompatDir, { recursive: true });
+      writeFileSync(join(legacyCompatDir, 'manifest.json'), legacyCompatBytes);
+      const legacyImported = await targetShare.projects.import({ packageId: legacyCompatId });
+      assert.equal(targetShare.artifacts.get({ projectId: legacyImported.projectId, ref: afRef }).payload.license, 'CC-BY-4.0');
     } finally {
       await targetShare.close();
     }
@@ -546,6 +604,21 @@ test('AC4: project.export & project.import honor declared licenses (CC-BY-4.0, C
       cpSync(join(sourceWs, 'exports', full.packageId), tamperedDir, { recursive: true });
       writeFileSync(join(tamperedDir, 'manifest.json'), tamperedBytes);
       await assert.rejects(targetFull.projects.import({ packageId: tamperedId }), { code: 'PERMISSION_DENIED' });
+
+      // Tampering manifest.assets[].redistribution (restricted -> allowed) on full export MUST also be rejected
+      const tamperedRedistManifest = structuredClone(full.manifest);
+      const restAsset = tamperedRedistManifest.assets.find(a => a.redistribution === 'restricted');
+      assert.ok(restAsset, 'Expected restricted asset in full export manifest');
+      restAsset.redistribution = 'allowed';
+      const tamperedRedistBytes = Buffer.from(JSON.stringify(tamperedRedistManifest));
+      const tamperedRedistId = sha256(tamperedRedistBytes);
+      const tamperedRedistDir = join(fullTargetWs, 'imports', tamperedRedistId);
+      cpSync(join(sourceWs, 'exports', full.packageId), tamperedRedistDir, { recursive: true });
+      writeFileSync(join(tamperedRedistDir, 'manifest.json'), tamperedRedistBytes);
+      await assert.rejects(
+        targetFull.projects.import({ packageId: tamperedRedistId }),
+        { code: 'PERMISSION_DENIED', missing: [restAsset.path] },
+      );
     } finally {
       await targetFull.close();
     }
@@ -677,6 +750,96 @@ print(json.dumps(checks))
 
     assert.deepEqual(core.artifacts.list({ projectId }).refs, []);
     assert.equal(core.events.read({ projectId, after: 0 }).cursor, beforeEvents);
+
+    // 4. MVS sceneSources negative validation (wrong/omitted model_index, bare structure-v2 instance_id, omitted assembly instance_id)
+    const e0lM2Bytes = readFileSync(join(stage2Dir, '1E0L.cif'));
+    const e0lM2Ref = (await core.operations.invoke('structure.import', {
+      projectId, ...core.uploads.stage({ projectId, bytes: e0lM2Bytes }),
+      name: '1E0L.cif', format: 'mmCIF', modelId: '2',
+    }, key('mvs-neg-1e0l'))).receipt.resultRefs[0];
+    const vh8Op2Bytes = readFileSync(join(stage2Dir, '7VH8.cif'));
+    const vh8Op2Ref = (await core.operations.invoke('structure.import', {
+      projectId, ...core.uploads.stage({ projectId, bytes: vh8Op2Bytes }),
+      name: '7VH8.cif', format: 'mmCIF', assemblyId: '1', operatorId: '2',
+    }, key('mvs-neg-7vh8'))).receipt.resultRefs[0];
+
+    const makeMvsDoc = (url, format, structureParams, selector) => ({
+      metadata: { version: '1', timestamp: '2026-04-01T00:00:00Z' },
+      root: {
+        kind: 'root',
+        children: [
+          {
+            kind: 'download',
+            params: { url },
+            children: [{
+              kind: 'parse',
+              params: { format },
+              children: [{
+                kind: 'structure',
+                params: structureParams,
+                children: [
+                  {
+                    kind: 'component',
+                    params: { selector: 'all' },
+                    children: [{
+                      kind: 'representation',
+                      params: { type: 'cartoon' },
+                      children: [{ kind: 'color', params: { color: '#00b8ae' } }],
+                    }],
+                  },
+                  {
+                    kind: 'component',
+                    params: { selector },
+                    children: [{ kind: 'label', params: { text: 'Test' } }],
+                  },
+                ],
+              }],
+            }],
+          },
+          { kind: 'camera', params: { position: [0, 0, 80], target: [0, 0, 0], up: [0, 1, 0] } },
+        ],
+      },
+    });
+
+    // (a) Omitted model_index on modelId: '2' MUST fail closed (would silently load Model 1 in Mol*)
+    assert.throws(() => core.scenes.create({
+      projectId, name: 'Missing model_index',
+      scene: { structure: e0lM2Ref, annotations: [], measurements: [], display: {}, mvs: makeMvsDoc('1E0L.cif', 'mmcif', { type: 'model' }, 'all') },
+    }, key('mvs-missing-model-idx')), { code: 'INVALID_INPUT', missing: ['scene.structure', 'scene.mvs'] });
+    // Explicit matching model_index: 1 succeeds
+    const validM2Scene = core.scenes.create({
+      projectId, name: 'Valid model_index 1',
+      scene: { structure: e0lM2Ref, annotations: [], measurements: [], display: {}, mvs: makeMvsDoc('1E0L.cif', 'mmcif', { type: 'model', model_index: 1 }, 'all') },
+    }, key('mvs-valid-model-idx'));
+    assert.ok(validM2Scene.ref.id);
+
+    // (b) Legacy bare instance_id: '2' on structure-v2 assembly MUST fail closed (hits 0 atoms in Mol* loadMVS)
+    assert.throws(() => core.scenes.create({
+      projectId, name: 'Bare instance_id on v2',
+      scene: { structure: vh8Op2Ref, annotations: [], measurements: [], display: {}, mvs: makeMvsDoc('7VH8.cif', 'mmcif', { type: 'assembly', assembly_id: '1' }, { instance_id: '2', label_asym_id: 'A' }) },
+    }, key('mvs-bare-instance-id')), { code: 'INVALID_INPUT', missing: ['scene.mvs'] });
+
+    // (c) Omitted instance_id on operator-pinned assembly (selector: 'all' or { label_asym_id: 'A' }) MUST fail closed
+    assert.throws(() => core.scenes.create({
+      projectId, name: 'Assembly selector all',
+      scene: { structure: vh8Op2Ref, annotations: [], measurements: [], display: {}, mvs: makeMvsDoc('7VH8.cif', 'mmcif', { type: 'assembly', assembly_id: '1' }, 'all') },
+    }, key('mvs-asm-selector-all')), { code: 'INVALID_INPUT', missing: ['scene.structure', 'scene.mvs'] });
+    assert.throws(() => core.scenes.create({
+      projectId, name: 'Assembly selector without instance_id',
+      scene: { structure: vh8Op2Ref, annotations: [], measurements: [], display: {}, mvs: makeMvsDoc('7VH8.cif', 'mmcif', { type: 'assembly', assembly_id: '1' }, { label_asym_id: 'A' }) },
+    }, key('mvs-asm-missing-instance-id')), { code: 'INVALID_INPUT', missing: ['scene.structure', 'scene.mvs'] });
+    // Explicit standard ASM-2 succeeds
+    const validAsmScene = core.scenes.create({
+      projectId, name: 'Valid ASM-2',
+      scene: { structure: vh8Op2Ref, annotations: [], measurements: [], display: {}, mvs: makeMvsDoc('7VH8.cif', 'mmcif', { type: 'assembly', assembly_id: '1' }, { instance_id: 'ASM-2', label_asym_id: 'A' }) },
+    }, key('mvs-valid-asm'));
+    assert.ok(validAsmScene.ref.id);
+    negativeReport.push(
+      { surface: 'library', case: 'mvs-omitted-model-index', expectedError: 'INVALID_INPUT', passed: true },
+      { surface: 'library', case: 'mvs-bare-instance-id-v2', expectedError: 'INVALID_INPUT', passed: true },
+      { surface: 'library', case: 'mvs-omitted-assembly-instance-id', expectedError: 'INVALID_INPUT', passed: true },
+    );
+
     recordEvidence('ac5-negatives.json', negativeReport);
   } finally {
     await core.close();

@@ -159,6 +159,16 @@ async function runOfflineMvsVerification() {
       }, { mvsj: badMvsj });
       assert.match(errMsg ?? '', /EXTERNAL_URI_BLOCKED/);
     }
+    // Prototype key lookup must fail closed with ASSET_MISSING (Object.hasOwn check)
+    const protoMvsj = vh8Case.exported.mvsj.replace('"7VH8.cif"', '"toString"');
+    const protoErr = await page.evaluate(async ({ mvsj }) => {
+      const { loadMVSOffline } = await import('/viewer.js');
+      try {
+        await loadMVSOffline(document.getElementById('stage'), mvsj, {});
+        return null;
+      } catch (e) { return e.message; }
+    }, { mvsj: protoMvsj });
+    assert.equal(protoErr, 'ASSET_MISSING');
     assert.deepEqual(externalRequests, []);
     assert.deepEqual(pageErrors, []);
   } finally {
@@ -308,6 +318,130 @@ async function runViewerStage2Verification() {
       report.viewerStage2.push({ case: c.label, atomCount: outcome.atomCount, targetsVerified: c.targets.length });
       console.log('Viewer Stage 2 verified:', c.label, 'atoms=', outcome.atomCount);
     }
+
+    // Regression: Single-operator assembly (7VH8 assembly 1 op 2 only) MUST NOT forge/select un-imported monomer 1 on click!
+    const lig4WiOp2 = vh8Op2.idx.atoms.filter(a => a.authCompId === '4WI').map(a => a.objectId).sort();
+    const lig4WiOp1 = vh8Op1.idx.atoms.filter(a => a.authCompId === '4WI').map(a => a.objectId).sort();
+
+    const singleOpSource = {
+      ...vh8Op2.ref, format: 'mmCIF', parserVersion: 'structure-v2', sha256: vh8Op2.doc.assets[0].sha256,
+      modelId: '1', assemblyId: '1', operatorId: '2', copies: { '2': vh8Op2.ref },
+    };
+
+    const beforeClickState = await page.evaluate(async ({ source, b64, lig4WiOp2, lig4WiOp1 }) => {
+      const { createViewer } = await import('/viewer.js');
+      const host = document.getElementById('stage');
+      host.replaceChildren();
+      const bytes = Uint8Array.fromBase64(b64);
+      window.__singleOpEvents = [];
+      const viewer = createViewer(host, {
+        read: async () => bytes,
+        emit: e => window.__singleOpEvents.push(e),
+      });
+      window.__singleOpViewer = viewer;
+      await viewer.load(source);
+      viewer.setGranularity('residue');
+      // Programmatic selection of un-imported op 1 MUST fail closed with INSTANCE_MISMATCH
+      let op1SelectErr = null;
+      try {
+        viewer.select({ instanceId: 'assembly:1/operator:1', objectIds: lig4WiOp1, granularity: 'residue' });
+      } catch (e) { op1SelectErr = e.message; }
+      // Select 4WI on imported op 2
+      viewer.select({ instanceId: 'assembly:1/operator:2', objectIds: lig4WiOp2, granularity: 'residue' });
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return { op1SelectErr, state: viewer.viewState() };
+    }, { source: singleOpSource, b64: vh8Op2.bytes.toString('base64'), lig4WiOp2, lig4WiOp1 });
+
+    assert.equal(beforeClickState.op1SelectErr, 'INSTANCE_MISMATCH');
+    assert.equal(beforeClickState.state.selection.instance.instanceId, 'assembly:1/operator:2');
+    assert.deepEqual(beforeClickState.state.selection.objectIds, lig4WiOp2);
+
+    // Move pointer to empty background corner and capture WebGL canvas before clicking un-imported monomer 1
+    const stageCanvas = page.locator('#stage canvas');
+    const stageBox = await stageCanvas.boundingBox();
+    await page.mouse.move(stageBox.x + 5, stageBox.y + 5);
+    await page.waitForTimeout(500);
+    const beforeOp1Png = await stageCanvas.screenshot();
+
+    // Click un-imported monomer 1 directly on the WebGL canvas (bottom-left monomer in default biological assembly view)
+    let hitUnimported = false;
+    for (const [fx, fy] of [[0.37, 0.72], [0.36, 0.71], [0.38, 0.73], [0.35, 0.68], [0.40, 0.70]]) {
+      await page.mouse.click(stageBox.x + stageBox.width * fx, stageBox.y + stageBox.height * fy);
+      await page.waitForTimeout(150);
+      hitUnimported = await page.evaluate(() => window.__singleOpEvents.some(e => e.type === 'error' && e.code === 'INSTANCE_MISMATCH'));
+      if (hitUnimported) break;
+    }
+    assert.ok(hitUnimported, 'Expected real canvas click on un-imported monomer 1 to emit INSTANCE_MISMATCH');
+
+    // Move pointer back to empty corner and confirm monomer 1 region had ZERO WebGL highlight change
+    await page.mouse.move(stageBox.x + 5, stageBox.y + 5);
+    await page.waitForTimeout(500);
+    const afterOp1Png = await stageCanvas.screenshot();
+    const monomer1ChangedPixels = await page.evaluate(async ([d1, d2]) => {
+      const load = async b64 => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+        return ctx.getImageData(0, 0, c.width, c.height);
+      };
+      const i1 = await load(d1), i2 = await load(d2);
+      let changed = 0;
+      for (let py = Math.floor(i1.height * 0.5); py < i1.height; py++) {
+        for (let px = 0; px < Math.floor(i1.width * 0.48); px++) {
+          const idx = (py * i1.width + px) * 4;
+          const m = Math.max(
+            Math.abs(i1.data[idx] - i2.data[idx]),
+            Math.abs(i1.data[idx + 1] - i2.data[idx + 1]),
+            Math.abs(i1.data[idx + 2] - i2.data[idx + 2]),
+          );
+          if (m > 10) changed++;
+        }
+      }
+      return changed;
+    }, [beforeOp1Png.toString('base64'), afterOp1Png.toString('base64')]);
+    assert.equal(monomer1ChangedPixels, 0, 'Clicking un-imported monomer 1 must not highlight it in WebGL');
+
+    const afterOp1Click = await page.evaluate(() => ({
+      events: window.__singleOpEvents,
+      state: window.__singleOpViewer.viewState(),
+    }));
+    // ZERO selection events emitted on un-imported monomer 1; viewState still holds monomer 2's 4WI intact!
+    assert.equal(afterOp1Click.events.filter(e => e.type === 'selection').length, 0);
+    assert.equal(afterOp1Click.state.selection.instance.instanceId, 'assembly:1/operator:2');
+    assert.deepEqual(afterOp1Click.state.selection.objectIds, lig4WiOp2);
+    assert.deepEqual(afterOp1Click.state.selection.instance.structure, vh8Op2.ref);
+
+    // Clear selection, then click imported monomer 2 (top-right monomer) -> MUST pick cleanly on assembly:1/operator:2!
+    await page.evaluate(async () => {
+      window.__singleOpViewer.clearSelection();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    });
+
+    let pickedOp2 = null;
+    for (const [fx, fy] of [[0.63, 0.35], [0.62, 0.36], [0.64, 0.34], [0.60, 0.38], [0.65, 0.40]]) {
+      await page.mouse.click(stageBox.x + stageBox.width * fx, stageBox.y + stageBox.height * fy);
+      await page.waitForTimeout(150);
+      pickedOp2 = await page.evaluate(() => window.__singleOpEvents.find(e => e.type === 'selection') ?? null);
+      if (pickedOp2) break;
+    }
+    assert.ok(pickedOp2, 'Expected real canvas click on imported monomer 2 to emit selection event');
+    assert.equal(pickedOp2.instanceId, 'assembly:1/operator:2');
+    const op2ViewState = await page.evaluate(() => {
+      const s = window.__singleOpViewer.viewState();
+      window.__singleOpViewer.dispose();
+      delete window.__singleOpViewer;
+      return s;
+    });
+    assert.equal(op2ViewState.selection.instance.instanceId, 'assembly:1/operator:2');
+    assert.deepEqual(op2ViewState.selection.instance.structure, vh8Op2.ref);
+    assert.deepEqual(core.selections.resolve({ projectId, anchor: op2ViewState.selection }).anchor.objectIds, pickedOp2.objectIds);
+    report.viewerStage2.push({
+      case: '7VH8-single-op2-unimported-op1-click-blocked',
+      op1ErrorCode: 'INSTANCE_MISMATCH',
+      op2PickedInstanceId: pickedOp2.instanceId,
+      op2PickedCount: pickedOp2.objectIds.length,
+    });
+    console.log('Viewer Stage 2 verified: single-operator 7VH8 op 2 blocks un-imported op 1 click & picks op 2 cleanly');
     assert.deepEqual(pageErrors, []);
   } finally {
     await page.close();

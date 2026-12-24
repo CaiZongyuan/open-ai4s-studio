@@ -5,7 +5,7 @@ import { artifactSchemas, projectHistory, projectManifest, type Artifact, type A
   type ArtifactSchemaRegistry, type OperationInput, type OperationOutput, type ProjectHistory, type ProjectManifest } from '@open-ai4s/contracts';
 import { digest, fail, type ImportAsset } from './assets.js';
 import type { Identity } from './access.js';
-import { artifactPolicy, references } from './export.js';
+import { artifactPolicy, mergeAssetPolicy, references } from './export.js';
 import { loadStructure } from './ingest.js';
 import type { openStore } from './store.js';
 
@@ -106,7 +106,6 @@ export async function loadPackage(
   if (!decoded.success) return invalid(history.path);
   validateHistory(manifest.data, decoded.data);
   const assets = new Map<string, ImportAsset>();
-  const assetPolicies = new Map<string, { license?: string; redistribution?: 'allowed' | 'restricted' }>();
   for (const { path, assetId, sha256, byteLength, mediaType, license, redistribution } of manifest.data.assets) {
     if (assetId !== sha256 || path !== 'assets/' + sha256) invalid('assets.path');
     if (manifest.data.mode === 'share' &&
@@ -114,10 +113,10 @@ export async function loadPackage(
       fail('PERMISSION_DENIED', 'Restricted asset cannot be imported from a share package.', [path]);
     }
     assets.set(sha256, { bytes: read(path, sha256, byteLength), sha256, byteLength, mediaType });
-    assetPolicies.set(sha256, { license, redistribution });
   }
   const docs = new Map<string, Artifact>();
   const used = new Set<string>();
+  const expectedAssetPolicies = new Map<string, { license: string; redistribution: 'allowed' | 'restricted' }>();
   for (const entry of artifacts) {
     if (!/^[A-Za-z0-9_-]+$/.test(entry.ref.id) || entry.path !== 'artifacts/' + key(entry.ref) + '.json') invalid('artifacts.path');
     if (!entry.license.trim()) {
@@ -131,9 +130,10 @@ export async function loadPackage(
     const doc = parsed.data;
     if (entry.kind !== doc.kind || key(entry.ref) !== key(doc)) invalid(entry.path);
     const expected = artifactPolicy(doc);
-    const declaredRedistribution = entry.redistribution ??
-      (entry.license.trim().toLowerCase() === 'restricted' ? 'restricted' : 'allowed');
-    if (entry.license !== expected.license || declaredRedistribution !== expected.redistribution) {
+    const entryIsRestricted = entry.license.trim().toLowerCase() === 'restricted';
+    const declaredRedistribution = entryIsRestricted ? 'restricted' : (entry.redistribution ?? 'allowed');
+    if (entry.license !== expected.license || declaredRedistribution !== expected.redistribution ||
+        (entryIsRestricted && entry.redistribution === 'allowed')) {
       fail('PERMISSION_DENIED', 'Declared license or redistribution policy does not match artifact metadata.', [entry.path]);
     }
     if (manifest.data.mode === 'share' && expected.redistribution === 'restricted') {
@@ -148,15 +148,25 @@ export async function loadPackage(
     for (const file of doc.assets) {
       const source = assets.get(file.sha256);
       if (!source || file.assetId !== source.sha256 || file.byteLength !== source.byteLength || file.mediaType !== source.mediaType) invalid('assets');
-      if (assetPolicies.get(file.sha256)?.redistribution === 'allowed' && expected.redistribution === 'restricted') {
-        fail('PERMISSION_DENIED', 'Asset redistribution policy conflicts with restricted artifact.', [entry.path]);
-      }
+      expectedAssetPolicies.set(file.sha256, mergeAssetPolicy(expectedAssetPolicies.get(file.sha256), expected));
       used.add(file.sha256);
     }
     if (doc.kind === 'structure') await verifyStructure(doc, assets);
     docs.set(key(doc), doc);
   }
   if (files.size || used.size !== assets.size) invalid('unlisted-members');
+  for (const { path, sha256, license, redistribution } of manifest.data.assets) {
+    const expectedAsset = expectedAssetPolicies.get(sha256)!;
+    if (license !== undefined && (!license.trim() || license !== expectedAsset.license)) {
+      fail('PERMISSION_DENIED', 'Manifest asset license does not match referencing artifact metadata.', [path]);
+    }
+    if (redistribution !== undefined && redistribution !== expectedAsset.redistribution) {
+      fail('PERMISSION_DENIED', 'Manifest asset redistribution policy does not match referencing artifact metadata.', [path]);
+    }
+    if (manifest.data.mode === 'share' && expectedAsset.redistribution === 'restricted') {
+      fail('PERMISSION_DENIED', 'Restricted asset cannot be imported from a share package.', [path]);
+    }
+  }
   const reachable = new Set<string>();
   const pending = [...roots, ...references(decoded.data)];
   for (const ref of pending) {

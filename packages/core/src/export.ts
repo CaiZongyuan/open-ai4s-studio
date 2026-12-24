@@ -20,7 +20,9 @@ export function artifactPolicy(document: Artifact): {
 } {
   if (document.kind === 'structure') {
     const license = document.payload.license?.trim() || 'CC0-1.0';
-    const redistribution = document.payload.redistribution ?? (license.toLowerCase() === 'restricted' ? 'restricted' : 'allowed');
+    const redistribution = license.toLowerCase() === 'restricted'
+      ? 'restricted'
+      : (document.payload.redistribution ?? 'allowed');
     return {
       license,
       redistribution,
@@ -29,6 +31,22 @@ export function artifactPolicy(document: Artifact): {
     };
   }
   return { license: 'project-grant', redistribution: 'allowed' };
+}
+
+export function mergeAssetPolicy(
+  existing: { license: string; redistribution: 'allowed' | 'restricted' } | undefined,
+  policy: { license: string; redistribution: 'allowed' | 'restricted' },
+): { license: string; redistribution: 'allowed' | 'restricted' } {
+  if (!existing) return { license: policy.license, redistribution: policy.redistribution };
+  const redistribution = existing.redistribution === 'restricted' || policy.redistribution === 'restricted'
+    ? 'restricted' : 'allowed';
+  let license = existing.license;
+  if (policy.redistribution === 'restricted' && existing.redistribution !== 'restricted') {
+    license = policy.license;
+  } else if (existing.license === 'project-grant' && policy.license !== 'project-grant') {
+    license = policy.license;
+  }
+  return { license, redistribution };
 }
 
 // Only the canonical references are traversed. Labels and file contents are opaque.
@@ -158,11 +176,15 @@ function capture(storage: Store, get: (input: OperationInput<'artifact.get'>) =>
           fail('NOT_FOUND', 'Missing or damaged asset.', [asset.sha256]);
         }
         add(path, bytes);
-        assets.set(asset.sha256, { ...asset, path, license: policy.license, redistribution: policy.redistribution });
+        assets.set(asset.sha256, { ...asset, path, ...mergeAssetPolicy(undefined, policy) });
       } else {
         const existing = assets.get(asset.sha256)!;
-        if (policy.redistribution === 'restricted') existing.redistribution = 'restricted';
-        if (existing.license === 'project-grant' && policy.license !== 'project-grant') existing.license = policy.license;
+        const merged = mergeAssetPolicy(
+          { license: existing.license ?? policy.license, redistribution: existing.redistribution ?? 'allowed' },
+          policy,
+        );
+        existing.license = merged.license;
+        existing.redistribution = merged.redistribution;
       }
       if (members.get(path)!.length !== asset.byteLength) fail('INVALID_INPUT', 'Asset length mismatch.', [asset.sha256]);
     }

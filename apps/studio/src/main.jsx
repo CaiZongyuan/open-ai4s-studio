@@ -249,7 +249,10 @@ function Workbench({ session, projectId, projectMenu, imports, empty, fail, offl
     return () => { active = false; window.removeEventListener('studio-locate', locateSaved); };
   }, [session, ready, projectId, model, visible]);
   handlePick.current = event => {
-    if (ready && visible) locate(anchorFor(model.indexes.get(event.instanceId), event.objectIds, event.granularity), false, true);
+    if (!ready || !visible) return;
+    const target = model?.indexes.get(event.instanceId);
+    if (!target) return fail(Error('INSTANCE_MISMATCH'));
+    locate(anchorFor(target, event.objectIds, event.granularity), false, true);
   };
   useEffect(() => {
     if (!writable) return;

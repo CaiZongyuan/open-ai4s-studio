@@ -65,7 +65,7 @@ export function Inspector(props) {
       <div id="feedback" role="status"></div>
     </div>
     {atom && <div className="group"><h3>对象属性</h3><dl>
-      <dt>作者编号</dt><dd>{atom.authSeqId}</dd><dt>链</dt><dd><i className={'dot ' + atom.authAsymId}/>{atom.authAsymId}</dd>
+      <dt>作者编号</dt><dd>{atom.authSeqId}{atom.insertionCode ?? ''}</dd><dt>链</dt><dd><i className={'dot ' + atom.authAsymId}/>{atom.authAsymId}</dd>
       <dt>原子位置</dt><dd>{anchor.objectIds.length}</dd><dt>结构实例</dt><dd>{source.instanceId}</dd>
     </dl><details><summary>对象 ID</summary><code>{anchor.objectIds.join(' ')}</code></details></div>}
     <div className="group"><h3>标注 <small>{notes.length}</small></h3>{notes.map(doc => <button key={doc.id} className="row" onClick={() => jump(doc.payload.anchor)}><Bookmark/>{doc.payload.text}</button>)}</div>

@@ -28,6 +28,7 @@ function message(error) {
     PERMISSION_DENIED: '当前身份无读取权限，请恢复授权后重试。',
     PROJECT_MISMATCH: '引用来自其他项目，请切换到原项目。',
     AMBIGUOUS_OPERATOR: '两个实例都有 HEM 143，请在左栏选择实例。',
+    INSTANCE_MISMATCH: '该对称实例未导入当前项目，无法拾取。',
     HIDDEN: '目标已隐藏，显示结构后可重新定位。',
     NOT_FOUND: '来源版本已更换，请重新选择当前结构。',
     UNRESOLVED_SELECTION: '来源或对象已改变，请重新选择。',
@@ -99,7 +100,9 @@ async function locate(pin, focus = false, fromCanvas = false) {
 }
 
 function pick({ instanceId, objectIds, granularity }, fromCanvas = false) {
-  const { instance, parserVersion } = copies.get(instanceId);
+  const target = copies.get(instanceId);
+  if (!target) return message(new Error('INSTANCE_MISMATCH'));
+  const { instance, parserVersion } = target;
   return locate({ projectId, workspaceId,
     anchor: { kind: 'molecular-object', instance, parserVersion, objectIds, granularity } }, false, fromCanvas);
 }
