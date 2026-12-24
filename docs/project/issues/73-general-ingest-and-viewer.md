@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** integrated
 
 **Owner:** dev-73-ingest-viewer
 
-**Integrated commit:** pending
+**Integrated commit:** bb263e0f6e02e04ace0cc66bdd4f3726e2881412
 
 **阶段** M6 · INGEST-02 · US-73  
 **验收依据** [Stage 2 规划](../../stage2-plan.md) §1–3，[Stage 2 规格](../stage2-spec.md) S2-D02、S2-D03，[ADR-0007](../../adr/0007-core-studio-and-open-artifacts-boundary.md)  
@@ -25,11 +25,11 @@
 
 ## Acceptance criteria
 
-- [ ] 通过 Library、Service、TS SDK、Python SDK 与 CLI 分别导入 70 中的真实新结构（至少覆盖多链+插入码+alt loc 复合物、多模型结构、AlphaFold/Boltz 预测结构与列重排 mmCIF），在 `@open-ai4s/molecular-viewer` 与 Studio 中成功渲染、点击拾取、保存选区与标注、重启后按原固定引用 100% 读回一致对象集合。
-- [ ] 不修改一份冻结的 Stage 1（`archive-v1`）历史工作区，直接用新版 Core/Service/Viewer 打开：原有 `1HHO`/`1AKE` 选区、标注、测量与场景全部可读可恢复，且可在同一项目内新导入 `structure-v2` 结构共存而无静默重解释。
-- [ ] MVS 导出/解码不再锁死 `1HHO.cif`，且装配实例选择器使用标准 `'ASM-*'` 格式并经真实 Mol* `loadMVS` 验证可命中对应实例（无静默 0 原子匹配），同时阻断未授权外部 HTTP URI。
-- [ ] 完整项目包与成果分享包支持带声明数据许可（如 `CC-BY-4.0`、`CC0-1.0` 等）的 `structure-v2` 导出与跨工作区离线导入；未获分发授权的受限资产打入 `share` 包时明确报错阻塞。
-- [ ] 不支持的格式、损坏文件、越界 PDB 与跨版本无映射锚点在所有入口均返回明确错误码，无静默回退或半提交。
+- [x] 通过 Library、Service、TS SDK、Python SDK 与 CLI 分别导入 70 中的真实新结构（至少覆盖多链+插入码+alt loc 复合物、多模型结构、AlphaFold/Boltz 预测结构与列重排 mmCIF），在 `@open-ai4s/molecular-viewer` 与 Studio 中成功渲染、点击拾取、保存选区与标注、重启后按原固定引用 100% 读回一致对象集合。
+- [x] 不修改一份冻结的 Stage 1（`archive-v1`）历史工作区，直接用新版 Core/Service/Viewer 打开：原有 `1HHO`/`1AKE` 选区、标注、测量与场景全部可读可恢复，且可在同一项目内新导入 `structure-v2` 结构共存而无静默重解释。
+- [x] MVS 导出/解码不再锁死 `1HHO.cif`，且装配实例选择器使用标准 `'ASM-*'` 格式并经真实 Mol* `loadMVS` 验证可命中对应实例（无静默 0 原子匹配），同时阻断未授权外部 HTTP URI。
+- [x] 完整项目包与成果分享包支持带声明数据许可（如 `CC-BY-4.0`、`CC0-1.0` 等）的 `structure-v2` 导出与跨工作区离线导入；未获分发授权的受限资产打入 `share` 包时明确报错阻塞。
+- [x] 不支持的格式、损坏文件、越界 PDB 与跨版本无映射锚点在所有入口均返回明确错误码，无静默回退或半提交。
 
 ## 复验与交接
 
@@ -48,3 +48,7 @@
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
 
 2026-12-24 PM claimed `30b649323e0666bd930bf3676f0e7a2e82abf0f8` `dev/73-general-ingest-and-viewer`, isolated worktree `.worktrees/73-general-ingest-and-viewer`, evidence `.scratch/stage2-m6/73`. Upstreams `#71` (`30b649323e0666bd930bf3676f0e7a2e82abf0f8`) and `#72` (`25f4736990eab6a35204131f6f30e71218040a6d`) integrated on `main`.
+
+2026-12-24 PM in-review `9edcd9a19558fe87d46aea3a94dcd7fcb6ddffa9` Two independent reviewers (`reviewer-73-standards`, `reviewer-73-spec`) confirmed visual screenshots and core paths, flagged 4 blocking defects (un-imported assembly operator click forging anchor/desyncing WebGL, MVS omitted model_index & bare structure-v2 instance_id & omitted assembly instance_id, contradictory restricted+allowed license policy, tampered manifest.assets[].license bypass); batched back to `dev-73-ingest-viewer`.
+
+2026-12-24 PM integrated `bb263e0f6e02e04ace0cc66bdd4f3726e2881412` (repaired candidate `e90b5ea15012d4f0e90153f85a5aa48ed92e526c`). Both independent reviewers refreshed and passed Standards & Spec (including real Chromium single-operator `7VH8` pick check, `loadMVSOffline` `ASM-*` proof, and license tampering checks). PM replayed `pnpm build`, `pnpm test:packages`, `stage2-ingest.mjs`, `versioning.mjs`, Chromium `stage2-viewer.mjs`, `cli`, and `python/sdk` on integrated `main` (all passed). Unblocks `#74`.

@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-**Progress:** open
+**Progress:** claimed
 
-**Owner:** unassigned
+**Owner:** dev-74-perf
 
 **Integrated commit:** pending
 
@@ -46,3 +46,5 @@
 ## Comments
 
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
+
+2026-12-24 PM claimed `bb263e0f6e02e04ace0cc66bdd4f3726e2881412` `dev/74-m6-perf-baseline`, isolated worktree `.worktrees/74-m6-perf-baseline`, evidence `.scratch/stage2-m6/74`. Upstream `#73` integrated at `bb263e0f6e02e04ace0cc66bdd4f3726e2881412`. Exclusive benchmark device slot reserved.
