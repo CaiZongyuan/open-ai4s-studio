@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -10,13 +10,15 @@ import { promisify } from 'node:util';
 import { z } from '../../contracts/node_modules/zod/index.js';
 import { createCore } from '@open-ai4s/core';
 import {
-  artifactSchemas, defineOperation, operations as definitions, versionedEnvelope,
+  artifactSchemas, defineOperation, getOperation, operations as definitions, versionedEnvelope,
 } from '@open-ai4s/contracts';
 import catalog from '@open-ai4s/contracts/catalog.json' with { type: 'json' };
 import { mountService } from '../../../apps/server/dist/index.js';
+import { startStudio } from '../../../apps/studio/server.mjs';
 import { connect } from '../../../packages/sdk/dist/index.js';
 import { openStore } from '../dist/store.js';
 import { createRegistry } from '../dist/registry.js';
+import { ingestion } from '../dist/ingest.js';
 import { currentIdentity } from './sample.mjs';
 
 const run = promisify(execFile);
@@ -166,6 +168,19 @@ test('multi-version operations coexist and route accurately across Library, HTTP
   assert.throws(() => registry.operations.invoke('test.versioned', { projectId, tag: 'x' }, { version: '3.0.0' }), { code: 'NOT_FOUND' });
   assert.throws(() => registry.operations.invoke('test.v2only', { projectId }, { version: '1.0.0' }), { code: 'NOT_FOUND' });
   assert.throws(() => registry.operations.invoke('test.versioned', { projectId, tag: 'x' }, { version: '2.0.0' }), { code: 'INVALID_INPUT' });
+
+  // Explicit operation.describe coverage for dual-version operation: omitted, 1.0.0, 2.0.0, and undeclared 9.9.9
+  const descDefault = registry.operations.call('operation.describe', { projectId, id: 'test.versioned' });
+  const descV1 = registry.operations.call('operation.describe', { projectId, id: 'test.versioned', version: '1.0.0' });
+  const descV2 = registry.operations.call('operation.describe', { projectId, id: 'test.versioned', version: '2.0.0' });
+  assert.equal(descDefault.version, '1.0.0');
+  assert.deepEqual(descV1, descDefault);
+  assert.equal(descV1.inputSchema.properties.mode, undefined);
+  assert.equal(descV2.version, '2.0.0');
+  assert.ok(descV2.inputSchema.properties.mode);
+  assert.throws(() => registry.operations.call('operation.describe', { projectId, id: 'test.versioned', version: '9.9.9' }), {
+    code: 'NOT_FOUND',
+  });
 
   // Per-version permission enforcement
   const adminIdentity = identity;
@@ -721,6 +736,385 @@ with Client.discover(os.environ["WS"], os.environ["DISC"]) as client:
     writeFileSync(process.env.AI4S_DISCOVERY_REPORT, JSON.stringify(report, null, 2) + '\n');
   }
   } finally {
+    await core.close();
+    rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test('readIndex, viewer.snapshot and project.export/import enforce schemaRegistry across StoredRevision and unified structure rows', async () => {
+  const root = makeScratch('ai4s-schema-consumers-');
+  const sourceWorkspace = join(root, 'source');
+  const evolvedTarget = join(root, 'evolved-target');
+  const defaultTarget = join(root, 'default-target');
+  for (const dir of [sourceWorkspace, evolvedTarget, defaultTarget]) mkdirSync(dir, { recursive: true });
+  const key = idempotencyKey => ({ idempotencyKey });
+  const identity = () => ({ actorId: 'owner', actorType: 'human', can: () => true });
+
+  const v1Annotation = artifactSchemas.schemaFor('annotation', 1);
+  const v2Annotation = versionedEnvelope(2).extend({
+    kind: z.literal('annotation'),
+    payload: v1Annotation.shape.payload.extend({ tag: z.string().min(1) }),
+  });
+  const v1Structure = artifactSchemas.schemaFor('structure', 1);
+  const v2Structure = versionedEnvelope(2).extend({
+    kind: z.literal('structure'),
+    payload: v1Structure.shape.payload,
+  });
+
+  const evolvedAnnotationRegistry = artifactSchemas.extend([{
+    kind: 'annotation',
+    defaultSchemaVersion: 2,
+    supportedSchemaVersions: [1, 2],
+    migration: 'upcast-v1-to-v2-on-read',
+    versions: { 1: v1Annotation, 2: v2Annotation },
+    readAdapters: {
+      1: doc => ({ ...doc, schemaVersion: 2, payload: { ...doc.payload, tag: 'from-v1' } }),
+    },
+  }]);
+
+  const adaptedStructureRegistry = artifactSchemas.extend([{
+    kind: 'structure',
+    defaultSchemaVersion: 2,
+    supportedSchemaVersions: [1, 2],
+    migration: 'adapt-structure-v1-to-v2',
+    versions: { 1: v1Structure, 2: v2Structure },
+    readAdapters: {
+      1: doc => ({ ...doc, schemaVersion: 2, payload: { ...doc.payload, parserVersion: 'archive-v1-adapted' } }),
+    },
+  }]);
+
+  // Seed source workspace using evolved annotation registry
+  let storage = openStore(sourceWorkspace, identity, { schemaRegistry: evolvedAnnotationRegistry });
+  let registry = createRegistry(storage, identity);
+  let projectId, legacyStructRef, unifiedStructRef, v2NoteRef, unifiedSceneRef, anchor, exported;
+  try {
+    projectId = registry.operations.call('project.create', { name: 'Evolved' }, key('proj')).projectId;
+    const { uploadId } = registry.stage({ projectId, bytes: bytesOf('1HHO.cif') });
+    const imported = await registry.operations.invoke('structure.import', {
+      projectId, uploadId, name: '1HHO', format: 'mmCIF',
+    }, key('1hho'));
+    legacyStructRef = imported.receipt.resultRefs[0];
+    const legacyDoc = registry.operations.call('artifact.get', { projectId, ref: legacyStructRef });
+    const index = JSON.parse(Buffer.from(registry.operations.call('asset.read', {
+      projectId, assetId: legacyDoc.assets[1].assetId,
+    }).base64, 'base64'));
+    anchor = {
+      kind: 'molecular-object',
+      parserVersion: 'archive-v1',
+      instance: legacyDoc.payload.instance,
+      granularity: 'atom',
+      objectIds: [index.atoms[0].objectId],
+    };
+
+    // Write a schemaVersion: 2 annotation + scene referencing legacy structure, then export via project.export
+    v2NoteRef = { id: 'note-v2-export', revision: 1 };
+    storage.appendRevision(projectId, {
+      ...v2NoteRef,
+      schemaVersion: 2,
+      kind: 'annotation',
+      name: 'V2 note',
+      sources: [legacyStructRef],
+      assets: [],
+      provenance: {
+        actorId: 'owner',
+        createdAt: new Date().toISOString(),
+        operationId: 'annotation.create',
+        operationVersion: '2.0.0',
+        inputs: [legacyStructRef],
+        parametersHash: 'a'.repeat(64),
+      },
+      payload: { anchor, label: 'V2', text: 'Evolved annotation', tag: 'm7-tag' },
+    });
+    exported = await registry.operations.call('project.export', { projectId, mode: 'share', refs: [v2NoteRef] });
+
+    // Create a unified full-envelope structure row + scene and verify viewer.snapshot succeeds on it
+    unifiedStructRef = { id: 'structure-unified-viewer', revision: 1 };
+    const unifiedInstance = { ...legacyDoc.payload.instance, structure: unifiedStructRef };
+    storage.appendRevision(projectId, {
+      ...legacyDoc,
+      ...unifiedStructRef,
+      name: '1HHO Unified',
+      payload: { ...legacyDoc.payload, instance: unifiedInstance },
+    });
+    unifiedSceneRef = registry.operations.call('scene.create', {
+      projectId, name: 'Unified Scene',
+      scene: { structure: unifiedStructRef, annotations: [], measurements: [], display: {} },
+    }, key('unified-scene')).ref;
+
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64').toString('base64');
+    const detach = registry.attachViewer({
+      actorId: 'owner',
+      viewerId: 'viewer-unified',
+      projectId,
+      scene: unifiedSceneRef,
+      capture: async () => ({
+        projectId,
+        viewerId: 'viewer-unified',
+        renderer: 'test',
+        rendererVersion: 'test-1',
+        scene: unifiedSceneRef,
+        structure: unifiedStructRef,
+        frameId: unifiedInstance.frameId,
+        camera: {},
+        createdAt: new Date().toISOString(),
+        mediaType: 'image/png',
+        base64: png,
+        width: 1,
+        height: 1,
+      }),
+    });
+    try {
+      const snap = await registry.operations.call('viewer.snapshot', { projectId, viewerId: 'viewer-unified' });
+      assert.equal(snap.width, 1);
+      assert.deepEqual(snap.sources, [unifiedSceneRef, unifiedStructRef]);
+    } finally {
+      detach();
+    }
+  } finally {
+    registry.clear();
+    storage.close();
+  }
+
+  // Defect #2: project.import succeeds when target store uses the evolved registry and rejects with UNSUPPORTED_FORMAT on default v1-only registry
+  const exportDir = join(sourceWorkspace, 'exports', exported.packageId);
+  cpSync(exportDir, join(evolvedTarget, 'imports', exported.packageId), { recursive: true });
+  cpSync(exportDir, join(defaultTarget, 'imports', exported.packageId), { recursive: true });
+
+  const targetEvolvedStore = openStore(evolvedTarget, identity, { schemaRegistry: evolvedAnnotationRegistry });
+  const targetEvolvedReg = createRegistry(targetEvolvedStore, identity);
+  try {
+    const importedCopy = await targetEvolvedReg.operations.call('project.import', { packageId: exported.packageId });
+    const roundtripped = targetEvolvedStore.readArtifactDocument(importedCopy.projectId, v2NoteRef);
+    assert.equal(roundtripped.schemaVersion, 2);
+    assert.equal(roundtripped.payload.tag, 'm7-tag');
+  } finally {
+    targetEvolvedReg.clear();
+    targetEvolvedStore.close();
+  }
+
+  const targetDefaultCore = await createCore({ workspace: defaultTarget, currentIdentity: identity });
+  try {
+    await assert.rejects(targetDefaultCore.projects.import({ packageId: exported.packageId }), { code: 'UNSUPPORTED_FORMAT' });
+    assert.deepEqual(targetDefaultCore.projects.list().projects, []);
+  } finally {
+    await targetDefaultCore.close();
+  }
+
+  // Defect #1: structure readAdapters apply consistently via readIndex/selection.resolve for BOTH StoredRevision and unified full-envelope structure rows
+  const adaptedStore = openStore(sourceWorkspace, identity, { schemaRegistry: adaptedStructureRegistry });
+  const adaptedReg = createRegistry(adaptedStore, identity);
+  try {
+    for (const ref of [legacyStructRef, unifiedStructRef]) {
+      const adaptedAnchor = {
+        ...anchor,
+        parserVersion: 'archive-v1-adapted',
+        instance: { ...anchor.instance, structure: ref },
+      };
+      assert.deepEqual(adaptedReg.operations.call('selection.resolve', { projectId, anchor: adaptedAnchor }), { anchor: adaptedAnchor });
+      assert.throws(() => adaptedReg.operations.call('selection.resolve', {
+        projectId,
+        anchor: { ...adaptedAnchor, parserVersion: 'archive-v1' },
+      }), { code: 'UNRESOLVED_SELECTION', missing: ['anchor.parserVersion'] });
+    }
+  } finally {
+    adaptedReg.clear();
+    adaptedStore.close();
+  }
+
+  // Defect #1 + #6: unsupported details.schemaVersion: 2 on StoredRevision fails with UNSUPPORTED_FORMAT in selection.resolve, artifact.get, structure.inspect, and viewer.snapshot
+  const db = new DatabaseSync(join(sourceWorkspace, 'core.sqlite'));
+  try {
+    const row = db.prepare('SELECT content FROM revision WHERE project_id=? AND id=? AND revision=1').get(projectId, legacyStructRef.id);
+    const stored = JSON.parse(String(row.content));
+    stored.details.schemaVersion = 2;
+    db.prepare('UPDATE revision SET content=? WHERE project_id=? AND id=? AND revision=1')
+      .run(JSON.stringify(stored), projectId, legacyStructRef.id);
+  } finally {
+    db.close();
+  }
+
+  const defaultStore = openStore(sourceWorkspace, identity);
+  const defaultReg = createRegistry(defaultStore, identity);
+  try {
+    assert.throws(() => defaultReg.operations.call('artifact.get', { projectId, ref: legacyStructRef }), {
+      code: 'UNSUPPORTED_FORMAT', missing: ['schemaVersion'],
+    });
+    assert.throws(() => defaultReg.operations.call('structure.inspect', { projectId, ref: legacyStructRef }), {
+      code: 'UNSUPPORTED_FORMAT', missing: ['schemaVersion'],
+    });
+    assert.throws(() => defaultReg.operations.call('selection.resolve', { projectId, anchor }), {
+      code: 'UNSUPPORTED_FORMAT', missing: ['schemaVersion'],
+    });
+    const legacyScene = { id: 'scene-legacy-v2', revision: 1 };
+    defaultStore.appendRevision(projectId, {
+      ...legacyScene,
+      schemaVersion: 1,
+      kind: 'scene',
+      name: 'Legacy Scene',
+      sources: [legacyStructRef],
+      assets: [],
+      provenance: {
+        actorId: 'owner',
+        createdAt: new Date().toISOString(),
+        operationId: 'scene.create',
+        operationVersion: '1.0.0',
+        inputs: [legacyStructRef],
+        parametersHash: 'b'.repeat(64),
+      },
+      payload: { structure: legacyStructRef, annotations: [], measurements: [], display: {} },
+    });
+    const detach = defaultReg.attachViewer({
+      actorId: 'owner', viewerId: 'v-bad', projectId, scene: legacyScene,
+      capture: async () => { throw new Error('Should not capture'); },
+    });
+    try {
+      await assert.rejects(async () => defaultReg.operations.call('viewer.snapshot', { projectId, viewerId: 'v-bad' }), {
+        code: 'UNSUPPORTED_FORMAT', missing: ['schemaVersion'],
+      });
+    } finally {
+      detach();
+    }
+  } finally {
+    defaultReg.clear();
+    defaultStore.close();
+    rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test('background structure.import job idempotency is scoped by operationVersion', async () => {
+  const root = makeScratch('ai4s-job-ver-');
+  const workspace = join(root, 'workspace');
+  mkdirSync(workspace, { recursive: true });
+  const identity = () => ({ actorId: 'owner', actorType: 'human', can: () => true });
+
+  const v1Def = getOperation('structure.import', '1.0.0');
+  const v2Def = defineOperation({
+    id: 'structure.import',
+    version: '2.0.0',
+    description: v1Def.description,
+    effect: v1Def.effect,
+    permissions: [...v1Def.permissions],
+    mode: 'job',
+    kinds: [...v1Def.kinds],
+    errors: ['UNSUPPORTED_FORMAT', 'UNSUPPORTED_ASSEMBLY', 'LIMIT_EXCEEDED', 'CANCELLED'],
+    input: v1Def.input,
+    output: v1Def.output,
+  });
+
+  const beforeCount = definitions.length;
+  definitions.push(v2Def);
+  const storage = openStore(workspace, identity);
+  const registry = createRegistry(storage, identity);
+  const v2Ingest = ingestion(storage, identity);
+  try {
+    registry.bind('structure.import', '2.0.0', v2Ingest.importStructure);
+    const { projectId } = registry.operations.call('project.create', { name: 'Jobs' }, { idempotencyKey: 'proj' });
+
+    // Start and cancel a 1.0.0 background import job
+    const up1 = registry.stage({ projectId, bytes: bytesOf('1HHO.cif') });
+    const req1 = { projectId, name: '1HHO', format: 'mmCIF', uploadId: up1.uploadId };
+    const queuedV1 = await registry.operations.invoke('structure.import', req1, {
+      version: '1.0.0', idempotencyKey: 'shared-bg', background: true,
+    });
+    assert.equal(queuedV1.receipt.operationVersion, '1.0.0');
+    registry.operations.call('job.cancel', { projectId, jobId: queuedV1.output.jobId }, { idempotencyKey: 'cancel-v1' });
+
+    // Same-version replay returns the same 1.0.0 job handle
+    const replayV1 = await registry.operations.invoke('structure.import', req1, {
+      version: '1.0.0', idempotencyKey: 'shared-bg', background: true,
+    });
+    assert.equal(replayV1.output.jobId, queuedV1.output.jobId);
+    assert.equal(replayV1.receipt.operationVersion, '1.0.0');
+
+    // Cross-version call with the same idempotencyKey must fail INVALID_INPUT (both background and foreground)
+    await assert.rejects(
+      registry.operations.invoke('structure.import', req1, { version: '2.0.0', idempotencyKey: 'shared-bg', background: true }),
+      { code: 'INVALID_INPUT' },
+    );
+    await assert.rejects(
+      registry.operations.invoke('structure.import', req1, { version: '2.0.0', idempotencyKey: 'shared-bg' }),
+      { code: 'INVALID_INPUT' },
+    );
+
+    // Enqueue a genuine 2.0.0 background job and verify same-version replay + completion + cross-version rejection
+    const up2 = v2Ingest.stage({ projectId, bytes: bytesOf('1HHO.cif') });
+    const req2 = { projectId, name: '1HHO-v2', format: 'mmCIF', uploadId: up2.uploadId };
+    const queuedV2 = await registry.operations.invoke('structure.import', req2, {
+      version: '2.0.0', idempotencyKey: 'bg-v2', background: true,
+    });
+    assert.equal(queuedV2.receipt.operationVersion, '2.0.0');
+    const replayV2 = await registry.operations.invoke('structure.import', req2, {
+      version: '2.0.0', idempotencyKey: 'bg-v2', background: true,
+    });
+    assert.equal(replayV2.output.jobId, queuedV2.output.jobId);
+    assert.equal(replayV2.receipt.operationVersion, '2.0.0');
+
+    await assert.rejects(
+      registry.operations.invoke('structure.import', req2, { version: '1.0.0', idempotencyKey: 'bg-v2', background: true }),
+      { code: 'INVALID_INPUT' },
+    );
+
+    const deadline = Date.now() + 10000;
+    let job;
+    while (Date.now() < deadline) {
+      job = registry.operations.call('job.get', { projectId, jobId: queuedV2.output.jobId });
+      if (job.status !== 'queued' && job.status !== 'running') break;
+      await new Promise(resolvePromise => setTimeout(resolvePromise, 20));
+    }
+    assert.equal(job.status, 'succeeded');
+    assert.equal(job.receipt.operationVersion, '2.0.0');
+    const doc = registry.operations.call('artifact.get', { projectId, ref: job.receipt.resultRefs[0] });
+    assert.equal(doc.provenance.operationVersion, '2.0.0');
+  } finally {
+    definitions.length = beforeCount;
+    v2Ingest.clear();
+    registry.clear();
+    storage.close();
+    rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test('Studio iframe grant proxy filters workspace.inspect availableOperations identically to operation.list', async () => {
+  const root = makeScratch('ai4s-studio-grant-');
+  const workspace = join(root, 'workspace');
+  const discoveryDir = join(root, 'discovery');
+  const core = await createCore({ workspace, currentIdentity: () => ({ actorId: 'owner', actorType: 'human', can: () => true }) });
+  let studio;
+  try {
+    const workspaceId = core.workspace.inspect().workspaceId;
+    const { projectId } = core.projects.create({ name: 'Embedded' }, { idempotencyKey: 'proj' });
+    await mountService({ core, discoveryDir });
+    studio = await startStudio({ workspace, discoveryDir, embedOrigin: 'http://127.0.0.1:41234' });
+
+    async function callGrant(grant, id, input) {
+      const response = await fetch(studio.url + '/call', {
+        method: 'POST',
+        headers: {
+          origin: studio.url,
+          'content-type': 'application/json',
+          'x-editor-grant': grant.secret,
+          'x-editor-session': grant.sessionId,
+        },
+        body: JSON.stringify({ id, input }),
+      });
+      assert.equal(response.status, 200);
+      return response.json();
+    }
+
+    const readGrant = await studio.frames.issue({ workspaceId, projectId, access: 'read', expiresAt: Date.now() + 60000 });
+    const readList = (await callGrant(readGrant, 'operation.list', { projectId, detail: 'summary' })).output.operations;
+    const readInspect = (await callGrant(readGrant, 'workspace.inspect', { projectId, includeOperations: true })).output.availableOperations;
+    assert.deepEqual(readInspect, readList);
+    assert.ok(!readInspect.some(op => ['scene.save', 'annotation.create', 'project.create', 'candidate.accept'].includes(op.id)));
+
+    const editGrant = await studio.frames.issue({ workspaceId, projectId, access: 'edit', expiresAt: Date.now() + 60000 });
+    const editList = (await callGrant(editGrant, 'operation.list', { projectId, detail: 'summary' })).output.operations;
+    const editInspect = (await callGrant(editGrant, 'workspace.inspect', { projectId, includeOperations: true })).output.availableOperations;
+    assert.deepEqual(editInspect, editList);
+    assert.ok(editInspect.some(op => op.id === 'scene.save'));
+    assert.ok(!editInspect.some(op => op.id === 'project.create'));
+  } finally {
+    await studio?.close();
     await core.close();
     rmSync(root, { recursive: true, force: true, maxRetries: 3 });
   }

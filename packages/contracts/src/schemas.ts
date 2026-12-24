@@ -245,10 +245,7 @@ export function createArtifactSchemaRegistry<T = Artifact>(
     }
     const header = headerSchema.safeParse(value);
     if (!header.success) {
-      const hasKindIssue = header.error.issues.some(issue => issue.path[0] === 'kind');
-      const hasVersionIssue = header.error.issues.some(issue => issue.path[0] === 'schemaVersion');
-      const reason = hasKindIssue ? 'unknown-kind' : hasVersionIssue ? 'unsupported-version' : 'invalid-envelope';
-      return { success: false, error: header.error, reason };
+      return { success: false, error: header.error, reason: 'invalid-envelope' };
     }
     const { kind, schemaVersion } = header.data;
     const spec = byKind.get(kind);

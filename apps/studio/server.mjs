@@ -85,9 +85,15 @@ export async function startStudio({ workspace, discoveryDir, readOnly = false, p
       if (!reads.has(id) && (restricted || !writes.has(id))) return denied();
       const result = await client.operations.invokeDynamic(id, input, options);
       if (grant && !frames.valid(grant)) return denied();
-      if (grant && id === 'operation.list') {
-        result.output.operations = result.output.operations.filter(item => reads.has(item.id) ||
-          (!restricted && item.id !== 'project.create' && writes.has(item.id)));
+      if (grant) {
+        const permitted = item => reads.has(item.id) ||
+          (!restricted && item.id !== 'project.create' && writes.has(item.id));
+        if (id === 'operation.list' && Array.isArray(result.output?.operations)) {
+          result.output.operations = result.output.operations.filter(permitted);
+        }
+        if (id === 'workspace.inspect' && Array.isArray(result.output?.availableOperations)) {
+          result.output.availableOperations = result.output.availableOperations.filter(permitted);
+        }
       }
       return respond(result);
     } catch (error) {

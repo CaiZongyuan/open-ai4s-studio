@@ -120,21 +120,27 @@ export function importJobs(db: DatabaseSync, currentIdentity?: CurrentIdentity) 
       .run(jobId, receipt.receiptId);
   }
 
-  function lookup(context: Context, requestDigest: string) {
+  function jobDigest(requestDigest: string, operationVersion = '1.0.0') {
+    return operationVersion === '1.0.0' ? requestDigest : digest(JSON.stringify([operationVersion, requestDigest]));
+  }
+
+  function lookup(context: Context, requestDigest: string, operationVersion = '1.0.0') {
     const job = db.prepare(`SELECT job_id, status, digest FROM import_job
       WHERE project_id=? AND actor_id=? AND request_key=?`)
       .get(context.projectId, context.actorId, context.idempotencyKey);
     if (!job) return;
-    if (job.digest !== requestDigest) fail('INVALID_INPUT', 'Idempotency key already used for different input.');
+    if (job.digest !== jobDigest(requestDigest, operationVersion)) {
+      fail('INVALID_INPUT', 'Idempotency key already used for different input.');
+    }
     return { jobId: String(job.job_id), status: String(job.status) };
   }
 
-  function enqueue(context: Context, requestDigest: string, bytes: Uint8Array) {
+  function enqueue(context: Context, requestDigest: string, bytes: Uint8Array, operationVersion = '1.0.0') {
     const { projectId, actorId, idempotencyKey } = context;
     const jobId = randomUUID();
     const created = db.prepare(`INSERT INTO import_job(job_id, project_id, actor_id, request_key, digest, status, source, total)
       SELECT ?, project_id, ?, ?, ?, 'queued', ?, ? FROM project WHERE project_id=?`)
-      .run(jobId, actorId, idempotencyKey, requestDigest, bytes, bytes.length, projectId);
+      .run(jobId, actorId, idempotencyKey, jobDigest(requestDigest, operationVersion), bytes, bytes.length, projectId);
     if (!created.changes) fail('NOT_FOUND', 'Unknown project.');
     return jobId;
   }

@@ -288,7 +288,7 @@ function methods(
     };
     const requestDigest = details?.requestDigest ?? digest(JSON.stringify(revision));
     // A background request may have claimed this key while the foreground parser yielded.
-    if (!jobId && jobs.lookup(context, requestDigest)) {
+    if (!jobId && jobs.lookup(context, requestDigest, operationVersion)) {
       fail('INVALID_INPUT', 'Replay the pending import by its original request.');
     }
     return commit(context, 'structure.import', requestDigest, () => {
@@ -510,19 +510,24 @@ function methods(
 
   function readIndex(projectId: string, ref: ArtifactRef) {
     const revision = readRevision(projectId, ref);
-    const entry = 'kind' in revision
-      ? (revision.kind === 'structure' && revision.assets.length >= 2
-          ? { payload: revision.payload, indexHash: revision.assets[1].sha256 }
-          : undefined)
-      : (revision.details
-          ? { payload: revision.details.payload, indexHash: revision.index.sha256 }
-          : undefined);
-    if (!entry) {
+    let structureDoc: Artifact;
+    if ('kind' in revision) {
+      if (revision.kind !== 'structure' || revision.assets.length < 2) {
+        fail('UNRESOLVED_SELECTION', 'Choose a verified structure revision.', ['anchor.instance.structure']);
+      }
+      structureDoc = revision;
+    } else {
+      if (!revision.details) {
+        fail('UNRESOLVED_SELECTION', 'Choose a verified structure revision.', ['anchor.instance.structure']);
+      }
+      structureDoc = materializeStructure(revision, ref);
+    }
+    if (structureDoc.kind !== 'structure' || structureDoc.assets.length < 2) {
       fail('UNRESOLVED_SELECTION', 'Choose a verified structure revision.', ['anchor.instance.structure']);
     }
-    const bytes = files.read(entry.indexHash);
+    const bytes = files.read(structureDoc.assets[1].sha256);
     const index: { atoms: { objectId: string; xyz?: number[] }[] } = JSON.parse(new TextDecoder().decode(bytes));
-    return { ...entry.payload, atoms: index.atoms };
+    return { ...structureDoc.payload, atoms: index.atoms };
   }
 
   function readAssetRecord(projectId: string, assetId: string) {

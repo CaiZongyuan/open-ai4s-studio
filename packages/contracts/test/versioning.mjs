@@ -120,6 +120,12 @@ test('artifact schema registry evolves per (kind, schemaVersion) without mutatin
     },
   };
 
+  assert.equal(artifactSchemas.safeParse({ kind: 'annotation' }).reason, 'invalid-envelope');
+  assert.equal(artifactSchemas.safeParse({ kind: 'annotation', schemaVersion: '1' }).reason, 'invalid-envelope');
+  assert.equal(artifactSchemas.safeParse({ kind: 'annotation', schemaVersion: 0 }).reason, 'invalid-envelope');
+  assert.equal(artifactSchemas.safeParse({ schemaVersion: 1 }).reason, 'invalid-envelope');
+  assert.equal(artifactSchemas.safeParse({ kind: '', schemaVersion: 1 }).reason, 'invalid-envelope');
+  assert.equal(artifactSchemas.safeParse({ kind: 'unknown-kind', schemaVersion: 1 }).reason, 'unknown-kind');
   assert.equal(artifactSchemas.safeParse({ ...v1Doc, schemaVersion: 2 }).reason, 'unsupported-version');
   assert.throws(() => artifactSchemas.parse({ ...v1Doc, schemaVersion: 2 }), /schemaVersion/);
 

@@ -52,7 +52,7 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
     const context = { actorId, projectId, idempotencyKey };
     const requestDigest = digest(JSON.stringify(input));
     const previous = storage.replayImport(context, requestDigest, version);
-    const job = storage.jobs.lookup(context, requestDigest);
+    const job = storage.jobs.lookup(context, requestDigest, version);
     if (job) {
       if (job.status === 'queued') launch(job.jobId);
       return storage.jobs.acknowledge(job.jobId, requestDigest, version);
@@ -63,7 +63,7 @@ export function ingestion(storage: ReturnType<typeof openStore>, currentIdentity
       fail('NOT_FOUND', 'Stage the source for this project and actor.', ['uploadId']);
     }
     if (options.background) {
-      const jobId = storage.jobs.enqueue(context, requestDigest, bytes);
+      const jobId = storage.jobs.enqueue(context, requestDigest, bytes, version);
       uploads.delete(uploadId);
       launch(jobId);
       return storage.jobs.acknowledge(jobId, requestDigest, version);
