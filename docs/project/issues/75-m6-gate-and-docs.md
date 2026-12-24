@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-**Progress:** claimed
+**Progress:** closed
 
 **Owner:** dev-75-gate
 
-**Integrated commit:** pending
+**Integrated commit:** 1049d712e0735068686a7ecfcabebd4ed378c48c
 
 **阶段** M6 · GATE-M6 · US-75  
 **验收依据** [Stage 2 规划](../../stage2-plan.md) §3，[Stage 2 规格](../stage2-spec.md) S2-D02–D03、Testing Decisions，[Issue #69](https://github.com/CaiZongyuan/open-ai4s-studio/issues/69) M6 Gate  
@@ -25,10 +25,10 @@
 
 ## Acceptance criteria
 
-- [ ] 完整复跑 `pnpm test:packages`、Gemmi 独立身份对照、Stage 1 历史工作区回归、M6 真实数据集性能基准与跨入口（Library / Service / TS SDK / Python SDK / CLI / Viewer）集成验收，全部绿灯并记录确切集成 SHA。
-- [ ] `packages/identity/README.md` 与用户/Agent 文档清晰列出 `structure-v2` 支持/拒绝矩阵、错误码、`archive-v1` 历史兼容规则与精简操作发现示例。
-- [ ] 留存 M6 关键操作无剪辑复现录屏及可复核报告（含环境、输入摘要、通过项、失败负例与未覆盖项）。
-- [ ] 输出 M6 门禁签核记录与 M7–M9 拆票前置检查清单（确认无未决 M6 契约阻塞项；独立记录 76 真人校准进展，不混淆技术门禁与人工走查）。
+- [x] 完整复跑 `pnpm test:packages`、Gemmi 独立身份对照、Stage 1 历史工作区回归、M6 真实数据集性能基准与跨入口（Library / Service / TS SDK / Python SDK / CLI / Viewer）集成验收，全部绿灯并记录确切集成 SHA。
+- [x] `packages/identity/README.md` 与用户/Agent 文档清晰列出 `structure-v2` 支持/拒绝矩阵、错误码、`archive-v1` 历史兼容规则与精简操作发现示例。
+- [x] 留存 M6 关键操作无剪辑复现录屏及可复核报告（含环境、输入摘要、通过项、失败负例与未覆盖项）。
+- [x] 输出 M6 门禁签核记录与 M7–M9 拆票前置检查清单（确认无未决 M6 契约阻塞项；独立记录 76 真人校准进展，不混淆技术门禁与人工走查）。
 
 ## 复验与交接
 
@@ -47,3 +47,5 @@ M6 门禁验收报告、更新后的开发者/Agent 文档、关键复现录屏�
 2026-12-24 PM created from Stage 2 planning baseline `f0ca7e18d1d47ac769833181405e70b438528d7c` (GitHub Issue #69).
 
 2026-12-24 PM claimed `78fcaa05ba71ccc9c4aecb89bea9530c75e024fd` `dev/75-m6-gate-and-docs`, isolated worktree `.worktrees/75-m6-gate-and-docs`, evidence `.scratch/stage2-m6/75`. Upstream `#74` integrated at `78fcaa05ba71ccc9c4aecb89bea9530c75e024fd`.
+
+2026-12-24 PM integrated repaired candidate `619e28fa830e08036008a12f938ed00385bbe844` into `main` at `1049d712e0735068686a7ecfcabebd4ed378c48c`. Two independent non-author reviewers (Docs/Command Replay + Gate Spec/Visual Evidence) caught 2 blocking defects on initial candidate `afc0c22` (1 corrupted 39-char commit SHA and 10 local absolute paths in `docs/research/m6-gate-signoff.md`), both fixed in `619e28f` and independently re-verified PASS (all 136/136 links, 15/15 40-char SHAs, 0 leaked local paths, README TS/CLI/Python/Gemmi commands replayed, 26.28 s unedited recording SHA-256 + 7 keyframe PNGs visually inspected). PM post-merge replay (`pnpm build`, `node docs/research/m6-gate-replay.mjs`, `pnpm test:packages`) passed on `main`. Worktree `.worktrees/75-m6-gate-and-docs` removed. M6 technical gate signed off (zero unresolved M6 contract blockers); `#76` (`ready-for-human`) tracked separately and remains open pending real researcher walk-through.
