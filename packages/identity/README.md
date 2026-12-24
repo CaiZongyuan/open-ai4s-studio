@@ -122,7 +122,7 @@ node --test packages/identity/test/identity.mjs packages/identity/test/structure
 uv run --offline --no-project --with gemmi==0.7.5 python examples/fixtures/reference.py --export ../reference-s1.jsonl
 node packages/identity/test/compare.mjs ../reference-s1.jsonl
 
-# Stage 2 独立 Gemmi 0.7.5 对照（随仓 21,571 行；追加 --benchmark-dir <cache> 可一并核验三档真实压力集共 363,253 行）
+# Stage 2 独立 Gemmi 0.7.5 对照（随仓 21,571 行；向两条命令同时追加 --benchmark-dir <cache> 可一并核验三档真实压力集共 363,253 行）
 uv run --offline --no-project --with gemmi==0.7.5 python examples/fixtures/stage2/reference.py --export ../reference-s2.jsonl
 node packages/identity/test/compare-stage2.mjs ../reference-s2.jsonl
 ```

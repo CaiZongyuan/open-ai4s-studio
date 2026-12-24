@@ -45,7 +45,7 @@
 
 - `structure.import` 输入支持可选 `modelId`、`assemblyId`、`operatorId`、`parserVersion`、`symmetryExpansion`、`source`、`license`、`redistribution`（`'allowed' | 'restricted'`）与 `attribution`。
 - `mvs`（[`src/mvs.ts`](src/mvs.ts)）不再硬编码 `1HHO.cif`：允许任意安全相对本地文件名（阻断 `http://`/`https://`/`file://`/`..`），支持 `assembly` 与 `model`（含可选 `model_index`）及通用组件选择器；标准装配实例选择器采用 `'ASM-*'`（读时兼容历史 Stage 1 `'1'`/`'2'`）。
-- `projectManifest`（[`src/project.ts`](src/project.ts)）在产物与资产条目上携带显式 `license`、`redistribution`（`'allowed' | 'restricted'`）、`source` 与 `attribution`，解除仅允许 `CC0-1.0` 的硬编码白名单。
+- `projectManifest`（[`src/project.ts`](src/project.ts)）在 `artifacts[]` 条目上携带显式 `license`、`redistribution`（`'allowed' | 'restricted'`）、`source` 与 `attribution`，在 `assets[]` 条目上携带可选 `license` 与 `redistribution`，解除仅允许 `CC0-1.0` 的硬编码白名单。
 
 ## 冻结错误码清单（`errorCode`）
 

@@ -12,7 +12,7 @@
 
 | 票号 | 范围 | 候选提交 SHA | 集成分支合并 SHA | 验收状态 |
 | --- | --- | --- | --- | :---: |
-| 基线 | Stage 1 `1.0.0-rc.1` 出口 / Stage 2 规划冻结 | `f0ca7e18d1d47ac769833181405e70b438528d7c` / `44bec85a4900e5e69833181405e70b438528d7c` | `44bec85a4900e5e69833181405e70b438528d7c` | 已冻结 |
+| 基线 | Stage 1 `1.0.0-rc.1` 出口 / Stage 2 规划冻结 | `f0ca7e18d1d47ac769833181405e70b438528d7c` / `44bec85a4900e5e69837b3f6da46139c3db89686` | `44bec85a4900e5e69837b3f6da46139c3db89686` | 已冻结 |
 | **#70** | Stage 2 离线可复核 AIDD 样例清单与 Gemmi 0.7.5 预言机 | `af7c97d6f93fa5e7162f9bfd330cd6c51a89dd7a` | `d9d01e4b0ae8e0df88e31c87f1984fead14de41e` | 已集成 |
 | **#71** | `structure-v2` 通用身份解析（纯 JS Mol* Reader）与 Metafile SBOM | `d4069db469b6077f589672782775d0f9878248f1` | `30b649323e0666bd930bf3676f0e7a2e82abf0f8` | 已集成 |
 | **#72** | 多版本操作路由、`(kind, schemaVersion)` 演进与精简按需发现 | `a468838c2efc093d0ba7bf486f79c1ff22750701` | `25f4736990eab6a35204131f6f30e71218040a6d` | 已集成 |
@@ -30,7 +30,7 @@
 | Node.js / pnpm / TypeScript | Node `v24.18.0`（内置 `node:sqlite`） · pnpm `11.22.0` · TypeScript `6.0.3` |
 | 渲染与解析依赖 | `molstar@5.14.0`（MIT） · `zod@4.6.7`（MIT） · `playwright@1.66.0`（Chromium `160.0.8195.19`） |
 | 独立 Python 预言机与 SDK | Python `3.13`（via `uv`） · `gemmi==0.7.5`（离线运行） · `ffprobe`（FFmpeg 9.1） |
-| 证据目录（不入 Git） | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\` |
+| 证据目录（不入 Git） | `.scratch/stage2-m6/75/` |
 
 ---
 
@@ -122,18 +122,18 @@
 
 ## 4. 无剪辑关键操作复现录屏与关键帧回执
 
-按 Stage 2 策略（M6 留存无剪辑关键操作复现录屏，不制作配音长片），由 `node docs/research/m6-gate-replay.mjs --record-dir D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75` 在真实硬件 WebGL2（Chrome ANGLE D3D11，`1440×900`）单次连续录制完成（二进制文件保存于 `.scratch/`，不提交至 Git）：
+按 Stage 2 策略（M6 留存无剪辑关键操作复现录屏，不制作配音长片），由 `node docs/research/m6-gate-replay.mjs --record-dir .scratch/stage2-m6/75` 在真实硬件 WebGL2（Chrome ANGLE D3D11，`1440×900`）单次连续录制完成（二进制文件保存于 `.scratch/`，不提交至 Git）：
 
-| 制品 | 本地绝对路径（不入 Git） | 大小 (bytes) | 时长 (`ffprobe`) | SHA-256 |
+| 制品 | 仓库相对路径（不入 Git） | 大小 (bytes) | 时长 (`ffprobe`) | SHA-256 |
 | --- | --- | ---: | ---: | --- |
-| **无剪辑主录屏** | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\recordings\m6-gate-walkthrough.webm` | `6,239,064` | `26.28 s` | `d85444975bb53b7a0fe911d57c3fa4ff631153eab5889fb645abbbcc8f438ca4` |
-| 关键帧 01 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\01-frozen-stage1-archive-v1.png` | `282,469` | — | `13e5e9182bd94875e97227e08835d0650611648ac5c831200b7c71387e73624d` |
-| 关键帧 02 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\02-2zc9-22u-picked-and-saved.png` | `291,676` | — | `472d85733214d795ff807344f05b1c715d0ade1d8ebda37af21dd47811ee3b07` |
-| 关键帧 03 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\03-cold-reopen-2zc9-restored.png` | `329,351` | — | `a6ef5da8f32937cabda59806e61294263b50377e85ea5159710397ddb41ea1a5` |
-| 关键帧 04 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\04-7vh8-unimported-mate-rejected.png` | `231,312` | — | `80350b45aa53185dec80efec0775ebc9d89f4d8801f7ffb7b3dd86d2da879bda` |
-| 关键帧 05 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\05-af-kras-cc-by-4.0.png` | `118,488` | — | `f9194e8dfd63008d21a6998e3cbc9299d437c5a3e48f512906a75798226877c7` |
-| 关键帧 06 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\06-malformed-cif-rejected.png` | `123,157` | — | `a0382054dafa9219ea7ddd664c86d2451a5ae0e6295b19f5f6cb531d6170dee0` |
-| 关键帧 07 | `D:\Projects\ai4s\open-ai4s-studio\.scratch\stage2-m6\75\screenshots\07-hybrid36-pdb-rejected.png` | `121,990` | — | `259c00eddc2405d67ed9fe9504389c8565434d88c46324bb93ff1d68a8a6a00e` |
+| **无剪辑主录屏** | `.scratch/stage2-m6/75/recordings/m6-gate-walkthrough.webm` | `6,239,064` | `26.28 s` | `d85444975bb53b7a0fe911d57c3fa4ff631153eab5889fb645abbbcc8f438ca4` |
+| 关键帧 01 | `.scratch/stage2-m6/75/screenshots/01-frozen-stage1-archive-v1.png` | `282,469` | — | `13e5e9182bd94875e97227e08835d0650611648ac5c831200b7c71387e73624d` |
+| 关键帧 02 | `.scratch/stage2-m6/75/screenshots/02-2zc9-22u-picked-and-saved.png` | `291,676` | — | `472d85733214d795ff807344f05b1c715d0ade1d8ebda37af21dd47811ee3b07` |
+| 关键帧 03 | `.scratch/stage2-m6/75/screenshots/03-cold-reopen-2zc9-restored.png` | `329,351` | — | `a6ef5da8f32937cabda59806e61294263b50377e85ea5159710397ddb41ea1a5` |
+| 关键帧 04 | `.scratch/stage2-m6/75/screenshots/04-7vh8-unimported-mate-rejected.png` | `231,312` | — | `80350b45aa53185dec80efec0775ebc9d89f4d8801f7ffb7b3dd86d2da879bda` |
+| 关键帧 05 | `.scratch/stage2-m6/75/screenshots/05-af-kras-cc-by-4.0.png` | `118,488` | — | `f9194e8dfd63008d21a6998e3cbc9299d437c5a3e48f512906a75798226877c7` |
+| 关键帧 06 | `.scratch/stage2-m6/75/screenshots/06-malformed-cif-rejected.png` | `123,157` | — | `a0382054dafa9219ea7ddd664c86d2451a5ae0e6295b19f5f6cb531d6170dee0` |
+| 关键帧 07 | `.scratch/stage2-m6/75/screenshots/07-hybrid36-pdb-rejected.png` | `121,990` | — | `259c00eddc2405d67ed9fe9504389c8565434d88c46324bb93ff1d68a8a6a00e` |
 
 ### 录屏时间轴（连续无剪辑单镜）
 

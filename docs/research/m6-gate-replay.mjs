@@ -75,7 +75,7 @@ async function runCli(args, workspace, discoveryDir, expectedExit = 0) {
 
 async function runPython(script, envExtra = {}) {
   const python = findPython();
-  const env = { ...process.env, PYTHONPATH: PYTHON_SDK_SRC, PYTHONUTF8: '1', ...envExtra };
+  const env = { ...process.env, PYTHONPATH: PYTHON_SDK_SRC, PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1', ...envExtra };
   const { stdout } = await execFileAsync(python, ['-X', 'utf8', '-c', script], {
     env, timeout: 30000, maxBuffer: 4 * 1024 * 1024,
   });
@@ -670,7 +670,7 @@ async function part4StudioWalkthroughAndRecording(root, recordDir) {
   if (screenshotsDir) mkdirSync(screenshotsDir, { recursive: true });
 
   const browser = await chromium.launch({
-    args: ['--use-angle=d3d11', '--force-high-performance-gpu'],
+    args: [...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--force-high-performance-gpu'],
   });
   let studio = await startStudio(location);
   const videoStart = Date.now();
