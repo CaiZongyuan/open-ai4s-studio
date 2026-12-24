@@ -1,0 +1,11 @@
+HEADER    NEGATIVE FIXTURE / HYBRID-36 SERIAL     24-DEC-26   N001              
+TITLE     NEGATIVE TEST: PDB >99,999 ATOMS / HYBRID-36 SERIAL (A0000)           
+REMARK   1 SYNTHETIC NEGATIVE FIXTURE (CC0-1.0) FOR OPEN AI4S STUDIO STAGE 2.   
+REMARK   1 COLUMNS 7-11 USE HYBRID-36 SERIAL A0000 (=100000) AND A0001.         
+REMARK   1 EXPECTED: FAIL-CLOSED UNSUPPORTED_FORMAT (GUIDE USER TO MMCIF).      
+MODEL        1                                                                  
+ATOM  99999  N   ALA A   1      11.104  13.207   2.100  1.00 20.00           N  
+ATOM  A0000  CA  ALA A   1      12.560  13.207   2.100  1.00 20.00           C  
+ATOM  A0001  C   ALA A   1      13.090  14.620   2.100  1.00 20.00           C  
+ENDMDL                                                                          
+END                                                                             

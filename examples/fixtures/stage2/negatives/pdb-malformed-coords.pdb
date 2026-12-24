@@ -1,0 +1,9 @@
+HEADER    NEGATIVE FIXTURE / MALFORMED COORDS     24-DEC-26   N003              
+TITLE     NEGATIVE TEST: PDB NAN AND NON-NUMERIC COORDINATES                    
+REMARK   1 SYNTHETIC NEGATIVE FIXTURE (CC0-1.0) FOR OPEN AI4S STUDIO STAGE 2.   
+REMARK   1 CONTAINS NAN AND NON-NUMERIC COORDINATE FIELDS IN COLUMNS 31-54.     
+REMARK   1 EXPECTED: FAIL-CLOSED INVALID_INPUT (NO SILENT COORDINATE REPAIR).   
+ATOM      1  N   ALA A   1      11.104  13.207   2.100  1.00 20.00           N  
+ATOM      2  CA  ALA A   1         NaN  13.207   2.100  1.00 20.00           C  
+ATOM      3  C   ALA A   1      13.090     ERR          1.00 20.00           C  
+END                                                                             
