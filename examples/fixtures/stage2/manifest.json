@@ -1,0 +1,773 @@
+{
+  "version": 2,
+  "stage": "stage2-m6",
+  "frame": "deposited asymmetric unit",
+  "coordinateUnit": "Å",
+  "policies": {
+    "CC0-1.0": {
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "notes": "wwPDB archive data files are dedicated to the public domain under CC0 1.0 Universal and may be freely redistributed and adapted."
+    },
+    "CC-BY-4.0": {
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "policyUrl": "https://alphafold.ebi.ac.uk/faq",
+      "notes": "AlphaFold Protein Structure Database files (EMBL-EBI / Google DeepMind) are licensed under CC-BY-4.0 and require attribution and citation."
+    }
+  },
+  "entries": {
+    "2ZC9": {
+      "title": "Thrombin in complex with Inhibitor",
+      "revision": "1.7",
+      "revisionDate": "2024-10-30",
+      "authors": [
+        "Baum, B.",
+        "Heine, A.",
+        "Klebe, G."
+      ],
+      "citation": [
+        "https://doi.org/10.1016/j.jmb.2009.06.016"
+      ],
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "attribution": "wwPDB / RCSB PDB entry 2ZC9 (Baum, B., Heine, A., Klebe, G.; DOI 10.1016/j.jmb.2009.06.016), CC0-1.0.",
+      "models": [
+        1
+      ],
+      "atomSites": 2657,
+      "chains": [
+        "L",
+        "H",
+        "I"
+      ],
+      "insertionCodeResidues": 37,
+      "altLocAtoms": 26,
+      "nonPolymerLigands": [
+        "22U",
+        "NA"
+      ],
+      "assemblies": [
+        {
+          "assemblyId": "1",
+          "operExpression": "1",
+          "operators": [
+            "1"
+          ]
+        }
+      ],
+      "hasExperimentalRefine": true,
+      "coverage": "Multi-chain human alpha-thrombin complex (L/H/I), non-trivial chymotrypsinogen numbering (1C-1A, 16.., 54..), 37 insertion-code residues, 26 A/B alternate-location atom rows, and non-heme small-molecule inhibitor 22U (27 heavy atoms)."
+    },
+    "7VH8": {
+      "title": "Crystal structure of SARS-CoV-2 main protease in complex with protease inhibitor PF-07321332",
+      "revision": "3.2",
+      "revisionDate": "2024-11-06",
+      "authors": [
+        "Zhao, Y.",
+        "Zhang, Q.",
+        "Yang, H.",
+        "Rao, Z."
+      ],
+      "citation": [
+        "https://doi.org/10.1007/s13238-021-00883-2"
+      ],
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "attribution": "wwPDB / RCSB PDB entry 7VH8 (Zhao, Y., Zhang, Q., Yang, H., Rao, Z.; DOI 10.1007/s13238-021-00883-2), CC0-1.0.",
+      "models": [
+        1
+      ],
+      "atomSites": 2800,
+      "chains": [
+        "A"
+      ],
+      "insertionCodeResidues": 0,
+      "altLocAtoms": 44,
+      "nonPolymerLigands": [
+        "4WI",
+        "DMS"
+      ],
+      "assemblies": [
+        {
+          "assemblyId": "1",
+          "operExpression": "1,2",
+          "operators": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "hasExperimentalRefine": true,
+      "coverage": "SARS-CoV-2 Mpro bound to antiviral drug nirmatrelvir (PF-07321332, ligand 4WI, 35 heavy atoms), 44 A/B alternate-location atom rows, and multi-operator biological assembly 1 (operators 1 identity and 2 crystallographic 2-fold dimer -x,-y+1,z)."
+    },
+    "1E0L": {
+      "title": "FBP28WW domain from Mus musculus",
+      "revision": "1.3",
+      "revisionDate": "2024-05-15",
+      "authors": [
+        "Macias, M.J.",
+        "Gervais, V.",
+        "Civera, C.",
+        "Oschkinat, H."
+      ],
+      "citation": [
+        "https://doi.org/10.1038/75144"
+      ],
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "attribution": "wwPDB / RCSB PDB entry 1E0L (Macias, M.J., Gervais, V., Civera, C., Oschkinat, H.; DOI 10.1038/75144), CC0-1.0.",
+      "models": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "atomSites": 5970,
+      "chains": [
+        "A"
+      ],
+      "insertionCodeResidues": 0,
+      "altLocAtoms": 0,
+      "nonPolymerLigands": [],
+      "assemblies": [
+        {
+          "assemblyId": "1",
+          "operExpression": "1",
+          "operators": [
+            "1"
+          ]
+        }
+      ],
+      "hasExperimentalRefine": false,
+      "coverage": "Real 10-model NMR conformational ensemble (597 atom sites per model, 5,970 total) bundled in both mmCIF and standard PDB subset with 100% cross-format coordinate parity."
+    },
+    "AF-P01116-F1": {
+      "title": "AlphaFold Monomer v2.0 prediction for GTPase KRas (Homo sapiens, UniProt P01116)",
+      "revision": "6.0",
+      "revisionDate": "2025-08-01",
+      "authors": [
+        "Jumper, John",
+        "Evans, Richard",
+        "Pritzel, Alexander",
+        "Green, Tim",
+        "Figurnov, Michael",
+        "Ronneberger, Olaf",
+        "Tunyasuvunakool, Kathryn",
+        "Bates, Russ",
+        "Zidek, Augustin",
+        "Potapenko, Anna",
+        "Bridgland, Alex",
+        "Meyer, Clemens",
+        "Kohl, Simon A. A.",
+        "Ballard, Andrew J.",
+        "Cowie, Andrew",
+        "Romera-Paredes, Bernardino",
+        "Nikolov, Stanislav",
+        "Jain, Rishub",
+        "Adler, Jonas",
+        "Back, Trevor",
+        "Petersen, Stig",
+        "Reiman, David",
+        "Clancy, Ellen",
+        "Zielinski, Michal",
+        "Steinegger, Martin",
+        "Pacholska, Michalina",
+        "Berghammer, Tamas",
+        "Silver, David",
+        "Vinyals, Oriol",
+        "Senior, Andrew W.",
+        "Kavukcuoglu, Koray",
+        "Kohli, Pushmeet",
+        "Hassabis, Demis"
+      ],
+      "citation": [
+        "https://doi.org/10.1038/s41586-021-03819-2",
+        "https://doi.org/10.1093/nar/gkad1011"
+      ],
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "policyUrl": "https://alphafold.ebi.ac.uk/faq",
+      "attribution": "AlphaFold Protein Structure Database (EMBL-EBI & Google DeepMind), entry AF-P01116-F1 v6 (UniProt P01116, Human KRAS), Copyright (2021) DeepMind Technologies Limited, CC-BY-4.0. Cite Jumper et al. (2021) Nature DOI 10.1038/s41586-021-03819-2 and Varadi et al. (2024) NAR DOI 10.1093/nar/gkad1011.",
+      "models": [
+        1
+      ],
+      "atomSites": 1517,
+      "chains": [
+        "A"
+      ],
+      "insertionCodeResidues": 0,
+      "altLocAtoms": 0,
+      "nonPolymerLigands": [],
+      "assemblies": [],
+      "hasExperimentalRefine": false,
+      "plddt": {
+        "residues": 189,
+        "global": 91.52,
+        "min": 45.16,
+        "max": 98.94
+      },
+      "pae": {
+        "shape": [
+          189,
+          189
+        ],
+        "maxPredictedAlignedError": 31.75
+      },
+      "coverage": "External AlphaFold DB v6 predicted mmCIF (lacks experimental _refine header; pLDDT in _ma_qa_metric_local and B_iso_or_equiv spanning 45.16-98.94 across all four confidence bands) paired with real 189x189 PAE JSON."
+    },
+    "6VXX": {
+      "title": "Structure of the SARS-CoV-2 spike glycoprotein (closed state)",
+      "revision": "2.2",
+      "revisionDate": "2024-11-06",
+      "authors": [
+        "Walls, A.C.",
+        "Park, Y.J.",
+        "Tortorici, M.A.",
+        "Wall, A.",
+        "Seattle Structural Genomics Center for Infectious Disease (SSGCID)",
+        "McGuire, A.T.",
+        "Veesler, D."
+      ],
+      "citation": [
+        "https://doi.org/10.1016/j.cell.2020.02.058"
+      ],
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "attribution": "wwPDB / RCSB PDB entry 6VXX (Walls, A.C. et al.; DOI 10.1016/j.cell.2020.02.058), CC0-1.0.",
+      "models": [
+        1
+      ],
+      "atomSites": 23694,
+      "chainCount": 18,
+      "insertionCodeResidues": 0,
+      "altLocAtoms": 0,
+      "nonPolymerLigands": [
+        "NAG"
+      ],
+      "assemblies": [
+        {
+          "assemblyId": "1",
+          "operExpression": "1",
+          "operators": [
+            "1"
+          ]
+        }
+      ],
+      "hasExperimentalRefine": false,
+      "coverage": "Benchmark small tier (~23.7k real atom sites): cryo-EM trimeric SARS-CoV-2 spike glycoprotein with N-linked glycans."
+    },
+    "5GJQ": {
+      "title": "Structure of the human 26S proteasome bound to USP14-UbAl",
+      "revision": "1.1",
+      "revisionDate": "2025-04-09",
+      "authors": [
+        "Huang, X.L.",
+        "Luan, B.",
+        "Wu, J.P.",
+        "Shi, Y.G."
+      ],
+      "citation": [
+        "https://doi.org/10.1038/nsmb.3273"
+      ],
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "attribution": "wwPDB / RCSB PDB entry 5GJQ (Huang, X.L., Luan, B., Wu, J.P., Shi, Y.G.; DOI 10.1038/nsmb.3273), CC0-1.0.",
+      "models": [
+        1
+      ],
+      "atomSites": 98461,
+      "chainCount": 48,
+      "insertionCodeResidues": 0,
+      "altLocAtoms": 0,
+      "nonPolymerLigands": [
+        "ADP"
+      ],
+      "assemblies": [
+        {
+          "assemblyId": "1",
+          "operExpression": "1",
+          "operators": [
+            "1"
+          ]
+        }
+      ],
+      "hasExperimentalRefine": true,
+      "coverage": "Benchmark medium tier (~98.5k real atom sites): single real 48-chain human 26S proteasome-USP14 complex replacing Stage 1 paired fixtures."
+    },
+    "6QZP": {
+      "title": "High-resolution cryo-EM structure of the human 80S ribosome",
+      "revision": "4.0",
+      "revisionDate": "2026-06-24",
+      "authors": [
+        "Natchiar, S.K.",
+        "Myasnikov, A.G.",
+        "Kratzat, H.",
+        "Hazemann, I.",
+        "Klaholz, B.P."
+      ],
+      "citation": [
+        "https://doi.org/10.1038/nature24482"
+      ],
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "attribution": "wwPDB / RCSB PDB entry 6QZP (Natchiar, S.K. et al.; DOI 10.1038/nature24482), CC0-1.0.",
+      "models": [
+        1
+      ],
+      "atomSites": 219527,
+      "chainCount": 81,
+      "insertionCodeResidues": 0,
+      "altLocAtoms": 128,
+      "nonPolymerLigands": [
+        "HMT",
+        "HYG",
+        "MG",
+        "ZN"
+      ],
+      "assemblies": [
+        {
+          "assemblyId": "1",
+          "operExpression": "1",
+          "operators": [
+            "1"
+          ]
+        }
+      ],
+      "hasExperimentalRefine": false,
+      "coverage": "Benchmark large stress tier (~219.5k real atom sites, 81 multi-character chains, 128 alt-loc atoms, small-molecule antibiotics HMT/HYG): single real human 80S ribosome replacing Stage 1 synthetic 4x1AON."
+    }
+  },
+  "files": [
+    {
+      "name": "2ZC9.cif",
+      "accession": "2ZC9",
+      "version": "1.7",
+      "category": "complex",
+      "tier": "bundled",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/2ZC9.cif",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "bundled-original",
+      "attribution": "wwPDB / RCSB PDB entry 2ZC9 (Baum, B., Heine, A., Klebe, G.; DOI 10.1016/j.jmb.2009.06.016), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1016/j.jmb.2009.06.016"
+      ],
+      "downloadedAt": "2026-12-24T06:03:15Z",
+      "bytes": 336897,
+      "sha256": "313b391fa4908573da249afcbdcf9ff92b80da47c89135b02104643f7e2151db",
+      "models": [
+        1
+      ],
+      "atomSites": 2657
+    },
+    {
+      "name": "2ZC9.reordered.cif",
+      "accession": "2ZC9",
+      "version": "1.7-reordered",
+      "category": "reordered-cif",
+      "tier": "bundled",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/2ZC9.cif",
+      "derivedFrom": "2ZC9.cif",
+      "derivation": "Deterministic permutation of all 21 _atom_site columns of 2ZC9.cif (Cartn_z/y/x and auth_* placed before label_*; group_PDB and id moved last) preserving identical rows and header blocks.",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "bundled-derived-cc0",
+      "attribution": "Derived under CC0-1.0 from wwPDB / RCSB PDB entry 2ZC9 (Baum, B., Heine, A., Klebe, G.; DOI 10.1016/j.jmb.2009.06.016).",
+      "citation": [
+        "https://doi.org/10.1016/j.jmb.2009.06.016"
+      ],
+      "downloadedAt": "2026-12-24T06:03:15Z",
+      "bytes": 303824,
+      "sha256": "5bc8265f37296ddb8848df25f2c70c016c4bcf1bc1a5066119ada73ddde9d673",
+      "models": [
+        1
+      ],
+      "atomSites": 2657
+    },
+    {
+      "name": "7VH8.cif",
+      "accession": "7VH8",
+      "version": "3.2",
+      "category": "complex-assembly",
+      "tier": "bundled",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/7VH8.cif",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "bundled-original",
+      "attribution": "wwPDB / RCSB PDB entry 7VH8 (Zhao, Y., Zhang, Q., Yang, H., Rao, Z.; DOI 10.1007/s13238-021-00883-2), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1007/s13238-021-00883-2"
+      ],
+      "downloadedAt": "2026-12-24T06:03:18Z",
+      "bytes": 348574,
+      "sha256": "08a9c4557d1ee8720056e65c20e415141e427022a8eb53d5d8c0c44d04d01144",
+      "models": [
+        1
+      ],
+      "atomSites": 2800
+    },
+    {
+      "name": "1E0L.cif",
+      "accession": "1E0L",
+      "version": "1.3",
+      "category": "multi-model",
+      "tier": "bundled",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/1E0L.cif",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "bundled-original",
+      "attribution": "wwPDB / RCSB PDB entry 1E0L (Macias, M.J., Gervais, V., Civera, C., Oschkinat, H.; DOI 10.1038/75144), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1038/75144"
+      ],
+      "downloadedAt": "2026-12-24T06:03:22Z",
+      "bytes": 552432,
+      "sha256": "4ce2086d660df1862de32d24f93ea0419576d03de007d7e90f910c7208138ba5",
+      "models": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "atomSites": 5970
+    },
+    {
+      "name": "1E0L.pdb",
+      "accession": "1E0L",
+      "version": "REVDAT 3",
+      "category": "multi-model",
+      "tier": "bundled",
+      "format": "PDB",
+      "source": "https://files.rcsb.org/download/1E0L.pdb",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "bundled-original",
+      "attribution": "wwPDB / RCSB PDB entry 1E0L (Macias, M.J., Gervais, V., Civera, C., Oschkinat, H.; DOI 10.1038/75144), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1038/75144"
+      ],
+      "downloadedAt": "2026-12-24T06:03:23Z",
+      "bytes": 503658,
+      "sha256": "bdebcf8d1e81159c2dc0818aa011ba23d3c2340fa03eb50c7750c250c0ccf5ac",
+      "models": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "atomSites": 5970
+    },
+    {
+      "name": "AF-P01116-F1-model_v6.cif",
+      "accession": "AF-P01116-F1",
+      "version": "v6",
+      "category": "predicted",
+      "tier": "bundled",
+      "format": "mmCIF",
+      "source": "https://alphafold.ebi.ac.uk/files/AF-P01116-F1-model_v6.cif",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "policyUrl": "https://alphafold.ebi.ac.uk/faq",
+      "redistribution": "bundled-original",
+      "attribution": "AlphaFold Protein Structure Database (EMBL-EBI & Google DeepMind), AF-P01116-F1 v6 (Human KRAS, UniProt P01116), Copyright (2021) DeepMind Technologies Limited, CC-BY-4.0.",
+      "citation": [
+        "https://doi.org/10.1038/s41586-021-03819-2",
+        "https://doi.org/10.1093/nar/gkad1011"
+      ],
+      "downloadedAt": "2026-12-24T06:03:26Z",
+      "bytes": 187244,
+      "sha256": "d29432ea1f30b0480282631fe536b20a4be49dc2ee9269a6c80671c1ecc5b301",
+      "models": [
+        1
+      ],
+      "atomSites": 1517
+    },
+    {
+      "name": "AF-P01116-F1-predicted_aligned_error_v6.json",
+      "accession": "AF-P01116-F1",
+      "version": "v6",
+      "category": "predicted-pae",
+      "tier": "bundled",
+      "format": "PAE-JSON",
+      "companionStructure": "AF-P01116-F1-model_v6.cif",
+      "source": "https://alphafold.ebi.ac.uk/files/AF-P01116-F1-predicted_aligned_error_v6.json",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "policyUrl": "https://alphafold.ebi.ac.uk/faq",
+      "redistribution": "bundled-original",
+      "attribution": "AlphaFold Protein Structure Database (EMBL-EBI & Google DeepMind), AF-P01116-F1 v6 PAE matrix (Human KRAS, UniProt P01116), Copyright (2021) DeepMind Technologies Limited, CC-BY-4.0.",
+      "citation": [
+        "https://doi.org/10.1038/s41586-021-03819-2",
+        "https://doi.org/10.1093/nar/gkad1011"
+      ],
+      "downloadedAt": "2026-12-24T06:03:27Z",
+      "bytes": 80663,
+      "sha256": "a4dca538f5069292a6b6984e5ffce09f48f9a22baa20a535af49068b6430c04b",
+      "matrixShape": [
+        189,
+        189
+      ],
+      "maxPredictedAlignedError": 31.75
+    },
+    {
+      "name": "6VXX.cif",
+      "accession": "6VXX",
+      "version": "2.2",
+      "category": "benchmark-small",
+      "benchmarkTier": "small",
+      "tier": "benchmark-fetch",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/6VXX.cif",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "fetch-on-demand",
+      "attribution": "wwPDB / RCSB PDB entry 6VXX (Walls, A.C. et al.; DOI 10.1016/j.cell.2020.02.058), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1016/j.cell.2020.02.058"
+      ],
+      "downloadedAt": "2026-12-24T06:04:30Z",
+      "bytes": 2560152,
+      "sha256": "74ceac62dc45e34818f7c6f32fc12690f250ad803b999c1d7399a362ecd86984",
+      "models": [
+        1
+      ],
+      "atomSites": 23694
+    },
+    {
+      "name": "5GJQ.cif",
+      "accession": "5GJQ",
+      "version": "1.1",
+      "category": "benchmark-medium",
+      "benchmarkTier": "medium",
+      "tier": "benchmark-fetch",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/5GJQ.cif",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "fetch-on-demand",
+      "attribution": "wwPDB / RCSB PDB entry 5GJQ (Huang, X.L., Luan, B., Wu, J.P., Shi, Y.G.; DOI 10.1038/nsmb.3273), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1038/nsmb.3273"
+      ],
+      "downloadedAt": "2026-12-24T06:04:34Z",
+      "bytes": 10996636,
+      "sha256": "5e82babe2d3ad4d048bd2b1c5af46206e31dad1ed5e577b9f7b6cc42a1af6c16",
+      "models": [
+        1
+      ],
+      "atomSites": 98461
+    },
+    {
+      "name": "6QZP.cif",
+      "accession": "6QZP",
+      "version": "4.0",
+      "category": "benchmark-large",
+      "benchmarkTier": "large",
+      "tier": "benchmark-fetch",
+      "format": "mmCIF",
+      "source": "https://files.rcsb.org/download/6QZP.cif",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "policyUrl": "https://www.rcsb.org/pages/policies",
+      "redistribution": "fetch-on-demand",
+      "attribution": "wwPDB / RCSB PDB entry 6QZP (Natchiar, S.K. et al.; DOI 10.1038/nature24482), CC0-1.0.",
+      "citation": [
+        "https://doi.org/10.1038/nature24482"
+      ],
+      "downloadedAt": "2026-12-24T06:04:40Z",
+      "bytes": 25332866,
+      "sha256": "4ded31832628c935847965d2f9472b9e6ebace23504afe86256d2ba2d5bbc2ee",
+      "models": [
+        1
+      ],
+      "atomSites": 219527
+    }
+  ],
+  "negatives": [
+    {
+      "name": "pdb-hybrid36-serial.pdb",
+      "category": "negative-pdb-hybrid36",
+      "format": "PDB",
+      "source": "synthetic:stage2-m6",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open AI4S Studio Stage 2 synthetic negative test fixture (CC0-1.0).",
+      "downloadedAt": "2026-12-24T06:08:00Z",
+      "bytes": 891,
+      "sha256": "93ed2484624e3c00f602aee71d8c045219fac9d82c221f1d235499ef1e943693",
+      "expectedError": "UNSUPPORTED_FORMAT",
+      "violation": "hybrid36-serial",
+      "reason": "PDB columns 7-11 use Hybrid-36 atom serials A0000/A0001 (>99,999 atoms); must fail closed and guide user to mmCIF."
+    },
+    {
+      "name": "pdb-out-of-range-columns.pdb",
+      "category": "negative-pdb-columns",
+      "format": "PDB",
+      "source": "synthetic:stage2-m6",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open AI4S Studio Stage 2 synthetic negative test fixture (CC0-1.0).",
+      "downloadedAt": "2026-12-24T06:08:00Z",
+      "bytes": 695,
+      "sha256": "c064a5e50f3659beae2dcb7feceda4ce6ee1e8306e15ca9ee27439c42930314a",
+      "expectedError": "UNSUPPORTED_FORMAT",
+      "violation": "column-overflow-and-truncation",
+      "reason": "PDB serial 100000 overflows fixed columns 7-11 and subsequent ATOM line truncates before column 54."
+    },
+    {
+      "name": "pdb-malformed-coords.pdb",
+      "category": "negative-pdb-coords",
+      "format": "PDB",
+      "source": "synthetic:stage2-m6",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open AI4S Studio Stage 2 synthetic negative test fixture (CC0-1.0).",
+      "downloadedAt": "2026-12-24T06:08:00Z",
+      "bytes": 729,
+      "sha256": "02c2d69eaaab1da16c9d94864c45757b3f8723e501296c1d72ac96dd606b7dee",
+      "expectedError": "INVALID_INPUT",
+      "violation": "non-finite-or-missing-coords",
+      "reason": "PDB coordinate columns 31-54 contain NaN, non-numeric text (ERR), and blank Z; must fail closed without silent zero-fill."
+    },
+    {
+      "name": "cif-missing-coords.cif",
+      "category": "negative-cif-coords",
+      "format": "mmCIF",
+      "source": "synthetic:stage2-m6",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open AI4S Studio Stage 2 synthetic negative test fixture (CC0-1.0).",
+      "downloadedAt": "2026-12-24T06:08:00Z",
+      "bytes": 1071,
+      "sha256": "8cc703cdfffeff5797f79d043522c7d06b9af17f7da79014012102c6e61b325d",
+      "expectedError": "INVALID_INPUT",
+      "violation": "missing-or-nan-coords",
+      "reason": "Valid mmCIF syntax whose _atom_site rows contain '?', '.', and NaN in Cartn_x/y/z; must fail closed without silent coordinate repair."
+    },
+    {
+      "name": "cif-truncated-syntax.cif",
+      "category": "negative-cif-syntax",
+      "format": "mmCIF",
+      "source": "synthetic:stage2-m6",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Open AI4S Studio Stage 2 synthetic negative test fixture (CC0-1.0).",
+      "downloadedAt": "2026-12-24T06:08:00Z",
+      "bytes": 848,
+      "sha256": "504cc7d914c8a0c7228bedddc0d36662316ee7a0f4e6bda51154f7424a65f19e",
+      "expectedError": "INVALID_INPUT",
+      "violation": "truncated-cif-syntax",
+      "reason": "Truncated mmCIF with incomplete _atom_site loop row and unterminated single-quoted token."
+    }
+  ],
+  "negativeRequests": [
+    {
+      "id": "undefined-assembly-cif",
+      "file": "2ZC9.cif",
+      "format": "mmCIF",
+      "request": {
+        "assemblyId": "99",
+        "operatorId": "1"
+      },
+      "expectedError": "UNSUPPORTED_ASSEMBLY",
+      "reason": "Assembly 99 is not declared in 2ZC9 _pdbx_struct_assembly_gen."
+    },
+    {
+      "id": "undefined-operator-cif",
+      "file": "7VH8.cif",
+      "format": "mmCIF",
+      "request": {
+        "assemblyId": "1",
+        "operatorId": "99"
+      },
+      "expectedError": "UNSUPPORTED_ASSEMBLY",
+      "reason": "Operator 99 is not declared in 7VH8 _pdbx_struct_oper_list (only operators 1 and 2 exist)."
+    },
+    {
+      "id": "assembly-on-pdb",
+      "file": "1E0L.pdb",
+      "format": "PDB",
+      "request": {
+        "assemblyId": "1",
+        "operatorId": "1"
+      },
+      "expectedError": "UNSUPPORTED_ASSEMBLY",
+      "reason": "Restricted PDB subset does not define mmCIF biological assembly operator tables."
+    },
+    {
+      "id": "unknown-model-cif",
+      "file": "1E0L.cif",
+      "format": "mmCIF",
+      "request": {
+        "modelId": "99"
+      },
+      "expectedError": "UNSUPPORTED_MODEL",
+      "reason": "1E0L.cif contains models 1..10 only; model 99 does not exist."
+    },
+    {
+      "id": "unknown-model-pdb",
+      "file": "1E0L.pdb",
+      "format": "PDB",
+      "request": {
+        "modelId": "99"
+      },
+      "expectedError": "UNSUPPORTED_MODEL",
+      "reason": "1E0L.pdb contains models 1..10 only; model 99 does not exist."
+    },
+    {
+      "id": "crystal-symmetry-unsupported",
+      "file": "2ZC9.cif",
+      "format": "mmCIF",
+      "request": {
+        "symmetryExpansion": "crystal"
+      },
+      "expectedError": "UNSUPPORTED_FEATURE",
+      "reason": "Crystallographic symmetry expansion is explicitly deferred/rejected in Stage 2 (S2-D02)."
+    },
+    {
+      "id": "archive-v1-stage2-source-mismatch",
+      "file": "2ZC9.cif",
+      "format": "mmCIF",
+      "request": {
+        "parserVersion": "archive-v1"
+      },
+      "expectedError": "UNSUPPORTED_SOURCE",
+      "reason": "Stage 2 fixtures are outside frozen archive-v1 digests and must never be silently reinterpreted across parser versions."
+    }
+  ]
+}
